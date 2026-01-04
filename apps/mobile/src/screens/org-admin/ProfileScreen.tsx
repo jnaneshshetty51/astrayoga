@@ -59,8 +59,8 @@ export function OrgAdminProfileScreen() {
           <View style={styles.profileHeader}>
             <Avatar
               name={user?.name || 'Admin'}
-              size={80}
-              imageUri={user?.profileImage}
+              size="xl"
+              source={user?.profileImage ? { uri: user.profileImage } : undefined}
             />
             <Text style={styles.profileName}>{user?.name || 'Admin User'}</Text>
             <Text style={styles.profileRole}>
@@ -94,12 +94,11 @@ export function OrgAdminProfileScreen() {
           )}
 
           <Button
+            title="Edit Profile"
             variant="secondary"
             onPress={() => navigation.navigate('EditProfile' as never)}
             style={styles.editButton}
-          >
-            Edit Profile
-          </Button>
+          />
         </Card>
 
         {/* Menu Items */}

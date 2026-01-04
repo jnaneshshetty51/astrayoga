@@ -32,15 +32,14 @@ export function OrgAdminLocationsScreen() {
           </Text>
         </View>
         <Button
+          title="Add"
           variant="primary"
           size="sm"
-          icon={Plus}
+          icon={<Plus size={20} color={colors.text.inverse} />}
           onPress={() => {
             // TODO: Navigate to add location screen
           }}
-        >
-          Add
-        </Button>
+        />
       </View>
 
       <ScrollView
@@ -166,7 +165,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   locationCity: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.disabled,
   },
   locationStats: {
@@ -185,7 +184,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   statLabel: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.secondary,
   },
 });

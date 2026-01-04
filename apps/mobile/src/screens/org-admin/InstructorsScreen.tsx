@@ -26,7 +26,7 @@ export function OrgAdminInstructorsScreen() {
   const filteredInstructors = instructors.filter((instructor) =>
     searchQuery
       ? instructor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        instructor.email.toLowerCase().includes(searchQuery.toLowerCase())
+      instructor.email.toLowerCase().includes(searchQuery.toLowerCase())
       : true
   );
 
@@ -40,15 +40,14 @@ export function OrgAdminInstructorsScreen() {
           </Text>
         </View>
         <Button
+          title="Add"
           variant="primary"
           size="sm"
-          icon={Plus}
+          icon={<Plus size={20} color={colors.text.inverse} />}
           onPress={() => {
             // TODO: Navigate to add instructor screen
           }}
-        >
-          Add
-        </Button>
+        />
       </View>
 
       {/* Search */}
@@ -80,8 +79,8 @@ export function OrgAdminInstructorsScreen() {
               <View style={styles.instructorHeader}>
                 <Avatar
                   name={instructor.name}
-                  size={56}
-                  imageUri={undefined}
+                  size="lg"
+                  source={undefined}
                 />
                 <View style={styles.instructorInfo}>
                   <Text style={styles.instructorName}>{instructor.name}</Text>
@@ -213,7 +212,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   instructorPhone: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.disabled,
   },
   specializations: {
@@ -229,7 +228,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.sage[100],
   },
   specializationText: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.sage[700],
   },
   instructorStats: {
@@ -248,7 +247,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   statLabel: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.secondary,
   },
 });

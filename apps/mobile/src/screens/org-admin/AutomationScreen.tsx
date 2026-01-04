@@ -134,7 +134,7 @@ export function OrgAdminAutomationScreen() {
   const filteredRules = rules.filter((rule) =>
     searchQuery
       ? rule.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        rule.description.toLowerCase().includes(searchQuery.toLowerCase())
+      rule.description.toLowerCase().includes(searchQuery.toLowerCase())
       : true
   );
 
@@ -284,9 +284,13 @@ export function OrgAdminAutomationScreen() {
             {activeRules.length} active • {pausedRules.length} paused
           </Text>
         </View>
-        <Button variant="primary" size="sm" icon={Plus} onPress={handleCreateRule}>
-          Create
-        </Button>
+        <Button
+          title="Create"
+          variant="primary"
+          size="sm"
+          icon={<Plus size={20} color={colors.text.inverse} />}
+          onPress={handleCreateRule}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -332,9 +336,12 @@ export function OrgAdminAutomationScreen() {
             <Text style={styles.emptySubtitle}>
               Create your first automation to streamline workflows
             </Text>
-            <Button variant="primary" onPress={handleCreateRule} style={styles.emptyButton}>
-              Create Automation
-            </Button>
+            <Button
+              title="Create Automation"
+              variant="primary"
+              onPress={handleCreateRule}
+              style={styles.emptyButton}
+            />
           </Card>
         )}
       </ScrollView>

@@ -211,7 +211,7 @@ export function LiveChatScreen() {
             style={[
               styles.sendButton,
               (!messageText.trim() || isSending || !chatId) &&
-                styles.sendButtonDisabled,
+              styles.sendButtonDisabled,
             ]}
             onPress={handleSend}
             disabled={!messageText.trim() || isSending || !chatId}
@@ -297,11 +297,11 @@ const styles = StyleSheet.create({
   },
   userMessageBubble: {
     backgroundColor: colors.sage[500],
-    borderBottomRightRadius: borderRadius.xs,
+    borderBottomRightRadius: borderRadius.sm,
   },
   supportMessageBubble: {
     backgroundColor: colors.background.secondary,
-    borderBottomLeftRadius: borderRadius.xs,
+    borderBottomLeftRadius: borderRadius.sm,
     borderWidth: 1,
     borderColor: colors.border.light,
   },

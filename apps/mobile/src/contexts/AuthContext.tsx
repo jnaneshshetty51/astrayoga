@@ -32,6 +32,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   clearError: () => void;
   userRole: UserRole | null;
+  updateUser: (userData: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -147,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await storage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user));
       setUser(response.user);
       setPendingPhone(null);
-      
+
       // Track successful login
       Analytics.setUserId(response.user.id);
       Analytics.setUserProperties(response.user.id, {
@@ -164,27 +165,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
         userId: response.user.id,
       });
-      
+
       return true;
     } catch (err) {
       console.error('OTP verification error:', err);
       const apiError = err as ApiError;
       setError(apiError.message || 'Invalid OTP');
-      
+
       // Track login error
       Analytics.trackError({
         errorMessage: apiError.message || 'Invalid OTP',
         errorCode: 'LOGIN_ERROR',
         screenName: 'OtpVerify',
       });
-      
+
       return false;
     }
   }, [pendingPhone]);
 
   const logout = useCallback(async () => {
     const currentUser = user;
-    
+
     try {
       // Track logout
       if (currentUser) {
@@ -197,7 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           userId: currentUser.id,
         });
       }
-      
+
       await AuthService.logout();
     } catch (err) {
       console.error('Logout error:', err);
@@ -206,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setPendingPhone(null);
       await storage.removeItem(USER_STORAGE_KEY);
-      
+
       // Reset analytics
       Analytics.setUserId(null);
       Analytics.reset();
@@ -215,6 +216,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearError = useCallback(() => {
     setError(null);
+  }, []);
+
+  const updateUser = useCallback((userData: Partial<User>) => {
+    setUser(prev => {
+      if (!prev) return null;
+      const updated = { ...prev, ...userData };
+      storage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   const value: AuthContextType = {
@@ -228,6 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout,
     clearError,
     userRole: user?.role ?? null,
+    updateUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -12,10 +12,10 @@ type TabType = 'bookings' | 'payments';
 export function OrgAdminBookingsScreen() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState<TabType>('bookings');
-    
+
     // Fetch payment history for organization
     const { data: paymentData, isLoading: isLoadingPayments } = usePaymentHistory();
-    const payments = paymentData?.payments || [];
+    const payments = paymentData || [];
 
     const bookings = [
         { id: '1', client: 'Amit Shah', class: 'Hatha Yoga', date: 'Oct 25, 2023', time: '08:00 AM', location: 'Main Studio', status: 'confirmed' },

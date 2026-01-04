@@ -68,7 +68,7 @@ const formatTimeAgo = (dateString: string): string => {
 
 export function NotificationsScreen() {
   const navigation = useNavigation();
-  
+
   // API hooks
   const {
     data: notifications,
@@ -85,7 +85,7 @@ export function NotificationsScreen() {
 
   const handleNotificationPress = (notification: Notification) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    
+
     // Mark as read
     if (!notification.read) {
       markAsRead.mutate(notification.id);
@@ -93,7 +93,7 @@ export function NotificationsScreen() {
 
     // Navigate based on notification type
     if (notification.data?.classId) {
-      navigation.navigate('ClassDetail' as never, { classId: notification.data.classId } as never);
+      navigation.navigate('ClassDetail' as any, { classId: notification.data.classId } as any);
     }
   };
 

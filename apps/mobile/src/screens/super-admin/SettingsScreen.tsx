@@ -149,13 +149,12 @@ export function SuperAdminSettingsScreen() {
         </Card>
 
         <Button
+          title={isUpdating ? 'Saving...' : 'Save Changes'}
           variant="primary"
           onPress={handleSave}
           disabled={isUpdating || isLoading}
           style={styles.saveButton}
-        >
-          {isUpdating ? 'Saving...' : 'Save Changes'}
-        </Button>
+        />
       </ScrollView>
     </View>
   );

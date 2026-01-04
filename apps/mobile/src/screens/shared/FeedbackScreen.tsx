@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRoute, RouteProp } from '@react-navigation/native';
+import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 import { colors, spacing, typography, borderRadius } from '../../theme';
 import { Card, Button, Avatar } from '../../components/ui';
 import {
@@ -45,6 +45,7 @@ const FEEDBACK_TAGS = [
 
 export function FeedbackScreen() {
   const navigateToRootStack = useNavigateToRootStack();
+  const navigation = useNavigation();
   const route = useRoute<RouteProps>();
   const { classId } = route.params || {};
 
@@ -78,7 +79,7 @@ export function FeedbackScreen() {
 
   const handleAddImage = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    
+
     if (images.length >= 3) {
       Alert.alert('Limit Reached', 'You can add up to 3 images');
       return;
@@ -143,19 +144,19 @@ export function FeedbackScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      
+
       // Track error
       analytics.trackError(error, {
         screenName: 'Feedback',
         action: 'submit_feedback',
       });
-      
+
       Alert.alert('Error', error.message || 'Failed to submit feedback. Please try again.');
     }
   };
 
   const handleDone = () => {
-    navigateToRootStack.goBack();
+    navigation.goBack();
   };
 
   // Show success screen after submission
@@ -212,14 +213,14 @@ export function FeedbackScreen() {
             {rating === 0
               ? 'Tap to rate'
               : rating === 1
-              ? 'Poor'
-              : rating === 2
-              ? 'Fair'
-              : rating === 3
-              ? 'Good'
-              : rating === 4
-              ? 'Great'
-              : 'Excellent!'}
+                ? 'Poor'
+                : rating === 2
+                  ? 'Fair'
+                  : rating === 3
+                    ? 'Good'
+                    : rating === 4
+                      ? 'Great'
+                      : 'Excellent!'}
           </Text>
         </View>
 
@@ -234,7 +235,7 @@ export function FeedbackScreen() {
                 style={[
                   styles.tag,
                   selectedTags.includes(tag.id) &&
-                    (tag.negative ? styles.tagSelectedNegative : styles.tagSelected),
+                  (tag.negative ? styles.tagSelectedNegative : styles.tagSelected),
                 ]}
                 onPress={() => toggleTag(tag.id)}
               >
@@ -242,9 +243,9 @@ export function FeedbackScreen() {
                   style={[
                     styles.tagText,
                     selectedTags.includes(tag.id) &&
-                      (tag.negative
-                        ? styles.tagTextSelectedNegative
-                        : styles.tagTextSelected),
+                    (tag.negative
+                      ? styles.tagTextSelectedNegative
+                      : styles.tagTextSelected),
                   ]}
                 >
                   {tag.label}
@@ -334,7 +335,7 @@ export function FeedbackScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Add Photos (Optional)</Text>
           <Text style={styles.sectionSubtitle}>Share photos of your experience (up to 3)</Text>
-          
+
           <View style={styles.imagesContainer}>
             {images.map((uri, index) => (
               <View key={index} style={styles.imageWrapper}>
@@ -347,7 +348,7 @@ export function FeedbackScreen() {
                 </TouchableOpacity>
               </View>
             ))}
-            
+
             {images.length < 3 && (
               <TouchableOpacity
                 style={[

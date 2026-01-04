@@ -59,8 +59,8 @@ export function SuperAdminProfileScreen() {
           <View style={styles.profileHeader}>
             <Avatar
               name={user?.name || 'Super Admin'}
-              size={80}
-              imageUri={user?.profileImage}
+              size="xl"
+              source={user?.profileImage ? { uri: user.profileImage } : undefined}
             />
             <View style={styles.badgeContainer}>
               <Shield size={16} color={colors.sage[600]} />
@@ -87,12 +87,11 @@ export function SuperAdminProfileScreen() {
           )}
 
           <Button
+            title="Edit Profile"
             variant="secondary"
             onPress={() => navigation.navigate('EditProfile' as never)}
             style={styles.editButton}
-          >
-            Edit Profile
-          </Button>
+          />
         </Card>
 
         {/* Menu Items */}

@@ -19,11 +19,13 @@ import { Camera, User, X } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useUserProfile, useUpdateProfile } from '../../hooks';
 import { useNavigateToRootStack } from '../../navigation/hooks';
+import { useNavigation } from '@react-navigation/native';
 import { pickAndUploadImage } from '../../services/imageUpload';
 import { UpdateProfileRequest } from '../../api/types';
 
 export function EditProfileScreen() {
   const navigateToRootStack = useNavigateToRootStack();
+  const navigation = useNavigation();
   const { user: authUser, updateUser } = useAuth();
 
   // Fetch current profile from API
@@ -97,13 +99,12 @@ export function EditProfileScreen() {
       const updatedUser = await updateProfileMutation.mutateAsync(updateData);
 
       // Update auth context with new user data
-      // The mutation hook should handle cache updates, but we can also update auth context
-      // Note: AuthContext doesn't expose updateUser, so we rely on refetch
+      updateUser(updatedUser);
       await refetchProfile();
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert('Success', 'Profile updated successfully', [
-        { text: 'OK', onPress: () => navigateToRootStack.goBack() },
+        { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -274,12 +275,12 @@ export function EditProfileScreen() {
                     Phone number is used for login and cannot be changed here
                   </Text>
                 </View>
-          </Card>
+              </Card>
 
-          {/* Emergency Contact (for yoga studios) */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Emergency Contact (Optional)</Text>
-          </View>
+              {/* Emergency Contact (for yoga studios) */}
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Emergency Contact (Optional)</Text>
+              </View>
 
               <Card variant="outlined" style={styles.formCard}>
                 <Input
@@ -306,10 +307,10 @@ export function EditProfileScreen() {
                 />
               </Card>
 
-          {/* Health Information */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Health Information (Optional)</Text>
-          </View>
+              {/* Health Information */}
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Health Information (Optional)</Text>
+              </View>
 
               <Card variant="outlined" style={styles.formCard}>
                 <Input

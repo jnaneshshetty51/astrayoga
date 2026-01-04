@@ -24,10 +24,12 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useCurrentMembership, useMembershipPlans, useValidatePromoCode, calculateDiscount } from '../../hooks';
 import { useNavigateToRootStack } from '../../navigation/hooks';
+import { useNavigation } from '@react-navigation/native';
 import { RazorpayPaymentService } from '../../services/paymentService';
 import { useAuth } from '../../contexts/AuthContext';
 import { ValidatePromoCodeResponse } from '../../api/types';
 import { useScreenTracking, useAnalytics } from '../../hooks';
+import { Analytics } from '../../services/analytics';
 
 const PAYMENT_METHODS = [
   { id: 'upi', name: 'UPI', icon: Smartphone },
@@ -37,14 +39,16 @@ const PAYMENT_METHODS = [
 
 export function MembershipRenewalScreen() {
   const navigateToRootStack = useNavigateToRootStack();
+  const navigation = useNavigation();
   const { user } = useAuth();
+  const analytics = useAnalytics();
 
   // Fetch data from API
   const { data: membershipData } = useCurrentMembership();
   const { data: plansData, isLoading: isLoadingPlans } = useMembershipPlans();
 
-  const membership = membershipData?.membership;
-  const plans = plansData?.plans || [];
+  const membership = membershipData;
+  const plans = plansData || [];
 
   const [selectedPlanId, setSelectedPlanId] = useState<string>(plans[0]?.id || '');
   const [selectedPayment, setSelectedPayment] = useState<string>('upi');
@@ -188,7 +192,7 @@ export function MembershipRenewalScreen() {
           [
             {
               text: 'OK',
-              onPress: () => navigateToRootStack.goBack(),
+              onPress: () => navigation.goBack(),
             },
           ]
         );
@@ -282,7 +286,7 @@ export function MembershipRenewalScreen() {
             <Text style={styles.loadingText}>Loading plans...</Text>
           </View>
         ) : plans.length > 0 ? (
-          plans.map((plan) => (
+          plans.map((plan: any) => (
             <TouchableOpacity
               key={plan.id}
               onPress={() => {
@@ -768,11 +772,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  promoAppliedText: {
-    ...typography.body,
-    color: colors.success.main,
-    fontWeight: '500',
   },
   removePromoText: {
     ...typography.bodySm,

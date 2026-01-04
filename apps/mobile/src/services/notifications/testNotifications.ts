@@ -25,14 +25,14 @@ export async function testImmediateNotification() {
  */
 export async function testClassReminder() {
   const futureTime = new Date(Date.now() + 10 * 1000); // 10 seconds from now
-  
+
   const id = await notificationService.scheduleClassReminder(
     'test-class-1',
     'Morning Vinyasa',
     futureTime,
     0 // 0 minutes before = at class time
   );
-  
+
   console.log('Scheduled class reminder:', id);
   return id;
 }
@@ -121,16 +121,16 @@ export async function testPromotion() {
  */
 export async function testScheduledNotification() {
   const trigger = new Date(Date.now() + 5 * 1000); // 5 seconds from now
-  
+
   const id = await notificationService.scheduleLocalNotification(
     {
       title: 'Scheduled Test 📅',
       body: 'This notification was scheduled 5 seconds ago!',
       data: { type: 'general' },
     },
-    { date: trigger }
+    { type: 'date', date: trigger } as any
   );
-  
+
   console.log('Scheduled notification for:', trigger.toLocaleTimeString());
   return id;
 }
@@ -160,24 +160,24 @@ export async function cancelAll() {
  */
 export async function runAllTests() {
   console.log('\n=== Running Notification Tests ===\n');
-  
+
   await testImmediateNotification();
   await new Promise(r => setTimeout(r, 1000));
-  
+
   await testBookingConfirmation();
   await new Promise(r => setTimeout(r, 1000));
-  
+
   await testWaitlistAvailable();
   await new Promise(r => setTimeout(r, 1000));
-  
+
   await testPaymentSuccess();
   await new Promise(r => setTimeout(r, 1000));
-  
+
   await testMembershipExpiring();
   await new Promise(r => setTimeout(r, 1000));
-  
+
   await testPromotion();
-  
+
   console.log('\n=== Tests Complete ===\n');
 }
 

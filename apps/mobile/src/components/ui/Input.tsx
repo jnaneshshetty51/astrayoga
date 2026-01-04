@@ -5,6 +5,8 @@ import {
   Text,
   StyleSheet,
   ViewStyle,
+  TextStyle,
+  StyleProp,
   TextInputProps,
 } from 'react-native';
 import { colors, spacing, borderRadius, typography } from '../../theme';
@@ -13,8 +15,8 @@ interface InputProps extends Omit<TextInputProps, 'style'> {
   label?: string;
   error?: string;
   hint?: string;
-  containerStyle?: ViewStyle;
-  inputStyle?: ViewStyle;
+  containerStyle?: StyleProp<ViewStyle>;
+  inputStyle?: StyleProp<TextStyle>;
 }
 
 export function Input({

@@ -41,7 +41,7 @@ export async function requestImagePermissions(): Promise<boolean> {
 export async function pickImageFromLibrary(): Promise<ImagePicker.ImagePickerResult> {
   const hasPermission = await requestImagePermissions();
   if (!hasPermission) {
-    return { cancelled: true };
+    return { canceled: true, assets: null };
   }
 
   return await ImagePicker.launchImageLibraryAsync({
@@ -59,7 +59,7 @@ export async function pickImageFromLibrary(): Promise<ImagePicker.ImagePickerRes
 export async function takePhoto(): Promise<ImagePicker.ImagePickerResult> {
   const hasPermission = await requestImagePermissions();
   if (!hasPermission) {
-    return { cancelled: true };
+    return { canceled: true, assets: null };
   }
 
   return await ImagePicker.launchCameraAsync({
@@ -77,7 +77,7 @@ export async function uploadImage(uri: string): Promise<ImageUploadResult> {
   try {
     // Create FormData for file upload
     const formData = new FormData();
-    
+
     // Extract filename from URI
     const filename = uri.split('/').pop() || 'image.jpg';
     const match = /\.(\w+)$/.exec(filename);
@@ -130,7 +130,7 @@ export async function pickAndUploadImage(
       result = await pickImageFromLibrary();
     }
 
-    if (result.cancelled || !result.assets || result.assets.length === 0) {
+    if (result.canceled || !result.assets || result.assets.length === 0) {
       return null;
     }
 

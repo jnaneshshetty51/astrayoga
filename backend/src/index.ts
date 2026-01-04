@@ -40,9 +40,55 @@ const limiter = rateLimit({
 })
 app.use('/api/', limiter)
 
+// Root route
+app.get('/', (req, res) => {
+  res.json({
+    name: 'AstraYoga API',
+    version: '1.0.0',
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      health: '/health',
+      api: '/api',
+      auth: '/api/auth',
+      apiStatus: '/api/status',
+    },
+  })
+})
+
 // Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
+})
+
+// API info route
+app.get('/api', (req, res) => {
+  res.json({
+    name: 'AstraYoga API',
+    version: '1.0.0',
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      auth: '/api/auth',
+      users: '/api/user',
+      classes: '/api/classes',
+      clients: '/api/clients',
+      instructors: '/api/instructors',
+      payments: '/api/payments',
+      bookings: '/api/bookings',
+      superAdmin: '/api/super-admin',
+    },
+  })
+})
+
+// API status route
+app.get('/api/status', (req, res) => {
+  res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    environment: env.NODE_ENV,
+    version: '1.0.0',
+  })
 })
 
 // API routes
