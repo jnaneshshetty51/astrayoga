@@ -1,0 +1,71 @@
+import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import rateLimit from 'express-rate-limit'
+import { env } from './config/env.js'
+import { errorHandler } from './middleware/errorHandler.js'
+import { notFoundHandler } from './middleware/notFoundHandler.js'
+
+// Import routes
+import authRoutes from './routes/auth.routes.js'
+import userRoutes from './routes/user.routes.js'
+import classRoutes from './routes/class.routes.js'
+import clientRoutes from './routes/client.routes.js'
+import instructorRoutes from './routes/instructor.routes.js'
+import paymentRoutes from './routes/payment.routes.js'
+import bookingRoutes from './routes/booking.routes.js'
+import superAdminRoutes from './routes/super-admin.routes.js'
+
+const app = express()
+
+// Security middleware
+app.use(helmet())
+
+// CORS
+const corsOptions = {
+  origin: env.CORS_ORIGIN.split(','),
+  credentials: true,
+}
+app.use(cors(corsOptions))
+
+// Body parsing
+app.use(express.json({ limit: '10mb' }))
+app.use(express.urlencoded({ extended: true, limit: '10mb' }))
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  message: 'Too many requests from this IP, please try again later.',
+})
+app.use('/api/', limiter)
+
+// Health check
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() })
+})
+
+// API routes
+app.use('/api/auth', authRoutes)
+app.use('/api/user', userRoutes)
+app.use('/api/classes', classRoutes)
+app.use('/api/clients', clientRoutes)
+app.use('/api/instructors', instructorRoutes)
+app.use('/api/payments', paymentRoutes)
+app.use('/api/bookings', bookingRoutes)
+app.use('/api/super-admin', superAdminRoutes)
+
+// 404 handler
+app.use(notFoundHandler)
+
+// Error handler (must be last)
+app.use(errorHandler)
+
+const PORT = env.PORT
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`)
+  console.log(`📡 API available at ${env.API_URL}`)
+  console.log(`🌍 Environment: ${env.NODE_ENV}`)
+})
+

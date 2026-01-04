@@ -1,0 +1,118 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+  
+  body {
+    @apply bg-sand text-text-primary font-sans;
+  }
+
+  /* Custom scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    @apply w-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-sage-soft rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-sage;
+  }
+}
+
+@layer components {
+  /* Card component */
+  .card {
+    @apply bg-white rounded-card shadow-card p-5 transition-shadow duration-200;
+  }
+
+  .card:hover {
+    @apply shadow-card-hover;
+  }
+
+  /* Button variants */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-button font-medium text-body transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+
+  .btn-primary {
+    @apply btn bg-sage text-white hover:bg-sage-deep focus:ring-sage;
+  }
+
+  .btn-secondary {
+    @apply btn bg-sage-tint text-sage-deep hover:bg-sage-soft focus:ring-sage;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-text-secondary hover:bg-sage-tint hover:text-text-primary focus:ring-sage;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full px-4 py-3 bg-white border border-border rounded-input text-body text-text-primary placeholder:text-text-disabled transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sage focus:border-sage;
+  }
+
+  /* Status badges */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-body-sm font-medium;
+  }
+
+  .badge-success {
+    @apply badge bg-status-success/20 text-sage-deep;
+  }
+
+  .badge-warning {
+    @apply badge bg-status-warning/20 text-text-primary;
+  }
+
+  .badge-error {
+    @apply badge bg-status-error/20 text-text-primary;
+  }
+
+  .badge-info {
+    @apply badge bg-status-info/20 text-text-primary;
+  }
+
+  /* Table styles */
+  .table-container {
+    @apply bg-white rounded-card shadow-card overflow-hidden;
+  }
+
+  .table-header {
+    @apply px-5 py-3 text-left text-body-sm font-medium text-text-secondary bg-sage-tint border-b border-border;
+  }
+
+  .table-cell {
+    @apply px-5 py-4 text-body text-text-primary border-b border-border last:border-b-0;
+  }
+}
+
+@layer utilities {
+  /* Animation delays for staggered reveals */
+  .animation-delay-100 {
+    animation-delay: 100ms;
+  }
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  .animation-delay-300 {
+    animation-delay: 300ms;
+  }
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+  .animation-delay-500 {
+    animation-delay: 500ms;
+  }
+}

@@ -1,0 +1,302 @@
+// Prisma Schema for AstraYoga
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Users
+model User {
+  id        String   @id @default(uuid())
+  email     String?  @unique
+  phone     String?  @unique
+  name      String
+  password  String?  // For password-based auth (optional)
+  role      UserRole @default(CLIENT)
+  avatar    String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  locationId     String?
+  location       Location?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  // Relations
+  memberships     Membership[]
+  bookings        Booking[]
+  payments        Payment[]
+  attendance      Attendance[]
+  instructorClasses Class[]    @relation("InstructorClasses")
+  refreshTokens   RefreshToken[]
+  auditLogs       AuditLog[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([organizationId])
+  @@index([locationId])
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ORG_ADMIN
+  LOCATION_MANAGER
+  FINANCE
+  INSTRUCTOR
+  CLIENT
+}
+
+// Platform Settings (Global)
+model PlatformSettings {
+  id                String   @id @default("global")
+  maintenanceMode   Boolean  @default(false)
+  signupEnabled     Boolean  @default(true)
+  baseCommission    Decimal  @default(0.0) @db.Decimal(5, 2)
+  supportEmail      String?
+  termsVersion      String?
+  privacyVersion    String?
+  updatedAt         DateTime @updatedAt
+}
+
+// Organizations
+model Organization {
+  id          String   @id @default(uuid())
+  name        String
+  email       String?
+  phone       String?
+  address     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users    User[]
+  locations Location[]
+  classes  Class[]
+  auditLogs AuditLog[]
+
+  @@index([name])
+}
+
+// Locations
+model Location {
+  id          String   @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name        String
+  address     String?
+  city        String?
+  phone       String?
+  email       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users   User[]
+  classes Class[]
+
+  @@index([organizationId])
+}
+
+// Classes
+model Class {
+  id          String   @id @default(uuid())
+  locationId  String?
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  instructorId String
+  instructor  User     @relation("InstructorClasses", fields: [instructorId], references: [id])
+  name        String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  capacity    Int      @default(20)
+  price       Decimal  @default(0) @db.Decimal(10, 2)
+  status      ClassStatus @default(SCHEDULED)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookings Booking[]
+  attendance Attendance[]
+
+  @@index([locationId])
+  @@index([instructorId])
+  @@index([startTime])
+}
+
+enum ClassStatus {
+  SCHEDULED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+// Memberships
+model Membership {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        MembershipType
+  startDate   DateTime
+  endDate     DateTime
+  status      MembershipStatus @default(ACTIVE)
+  price       Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([endDate])
+}
+
+enum MembershipType {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  PACKAGE
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+// Bookings
+model Booking {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  status      BookingStatus @default(CONFIRMED)
+  paymentId   String?
+  payment     Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([classId])
+  @@index([status])
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+// Payments
+model Payment {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("INR")
+  status        PaymentStatus @default(PENDING)
+  mode          PaymentMode
+  razorpayOrderId String? @unique
+  razorpayPaymentId String? @unique
+  razorpaySignature String?
+  description   String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMode {
+  ONLINE
+  CASH
+  UPI
+  CARD
+}
+
+// Attendance
+model Attendance {
+  id          String   @id @default(uuid())
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      AttendanceStatus @default(PRESENT)
+  checkInTime DateTime @default(now())
+  notes       String?
+
+  @@unique([classId, userId])
+  @@index([classId])
+  @@index([userId])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+// Refresh Tokens
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+// Audit Logs - Comprehensive audit trail for platform activities
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?  // User who performed the action (null for system actions)
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organizationId String? // Organization context (null for platform-level actions)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  action       String   // Action type: created, updated, deleted, viewed, suspended, etc.
+  resource     String   // Resource type: User, Organization, Payment, Class, etc.
+  resourceId   String?  // ID of the affected resource
+  details      String?  // Additional details or description
+  ipAddress    String?  // IP address of the request
+  userAgent    String?  // User agent string
+  status       AuditLogStatus @default(SUCCESS) // Success, Warning, Error, Info
+  metadata     Json?    // Additional structured data
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([action])
+  @@index([resource])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+enum AuditLogStatus {
+  SUCCESS
+  WARNING
+  ERROR
+  INFO
+}
+

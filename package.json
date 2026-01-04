@@ -1,0 +1,25 @@
+{
+  "name": "astrayoga",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@astrayoga/web",
+    "dev:web": "npm run dev --workspace=@astrayoga/web",
+    "dev:mobile": "npm run start --workspace=@astrayoga/mobile",
+    "build": "npm run build --workspace=@astrayoga/web",
+    "build:web": "npm run build --workspace=@astrayoga/web",
+    "start": "npm run start --workspace=@astrayoga/web",
+    "lint": "npm run lint --workspace=@astrayoga/web",
+    "install:web": "npm install --workspace=@astrayoga/web",
+    "install:mobile": "npm install --legacy-peer-deps --workspace=@astrayoga/mobile"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}
