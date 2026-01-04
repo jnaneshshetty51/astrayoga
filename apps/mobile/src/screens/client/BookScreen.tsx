@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography, borderRadius } from '../../theme';
-import { Card, Badge, Input, Avatar, SkeletonCard, SuccessAnimation } from '../../components/ui';
+import { Card, Badge, Input, Avatar, SkeletonCard, SuccessAnimation, Button } from '../../components/ui';
 import { AnimatedRefreshControl } from '../../components/ui/AnimatedRefreshControl';
 import { Search, Clock, MapPin, User, ChevronRight, Star, Filter, X } from 'lucide-react-native';
 import { useClasses, useBookClass, useScreenTracking, useAnalytics } from '../../hooks';
@@ -91,7 +91,7 @@ export function BookScreen() {
         const isMorning = classHour >= 6 && classHour < 12;
         const isAfternoon = classHour >= 12 && classHour < 17;
         const isEvening = classHour >= 17 && classHour < 22;
-        
+
         if (filterTime === 'morning' && !isMorning) return false;
         if (filterTime === 'afternoon' && !isAfternoon) return false;
         if (filterTime === 'evening' && !isEvening) return false;
@@ -156,21 +156,21 @@ export function BookScreen() {
   const handleQuickBook = async (classItem: ClassType, e: any) => {
     e?.stopPropagation();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    
+
     try {
       const result = await bookClass.mutateAsync(classItem.id);
-      
+
       // Show success animation
       setShowSuccess(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      
+
       // Track booking creation
       analytics.trackBooking('created', {
         bookingId: result.booking.id,
         classId: classItem.id,
         className: classItem.name,
       });
-      
+
       // Navigate after animation
       setTimeout(() => {
         setShowSuccess(false);
@@ -211,10 +211,10 @@ export function BookScreen() {
               classItem.level === 'Beginner'
                 ? 'sage'
                 : classItem.level === 'Intermediate'
-                ? 'info'
-                : classItem.level === 'Advanced'
-                ? 'warning'
-                : 'neutral'
+                  ? 'info'
+                  : classItem.level === 'Advanced'
+                    ? 'warning'
+                    : 'neutral'
             }
             size="sm"
           />
@@ -223,10 +223,10 @@ export function BookScreen() {
         {/* Class Name & Type */}
         <View style={styles.classNameSection}>
           <Text style={styles.className}>{classItem.name}</Text>
-          <Badge 
-            label={classItem.type} 
-            variant="neutral" 
-            size="sm" 
+          <Badge
+            label={classItem.type}
+            variant="neutral"
+            size="sm"
             style={styles.typeBadge}
           />
         </View>
@@ -330,10 +330,10 @@ export function BookScreen() {
           <Text style={styles.title}>Book a Class</Text>
           {selectedDayData && (
             <Text style={styles.subtitle}>
-              {selectedDayData.fullDate.toLocaleDateString('en-US', { 
-                weekday: 'long', 
-                month: 'long', 
-                day: 'numeric' 
+              {selectedDayData.fullDate.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
               })}
             </Text>
           )}
@@ -525,13 +525,12 @@ export function BookScreen() {
           )}
 
           <Button
+            title="Clear All Filters"
             variant="secondary"
             size="sm"
             onPress={clearFilters}
             style={styles.clearAllFiltersButton}
-          >
-            Clear All Filters
-          </Button>
+          />
         </Card>
       )}
 
@@ -1004,5 +1003,72 @@ const styles = StyleSheet.create({
     ...typography.bodySm,
     color: colors.sage[700],
     fontWeight: '600',
+  },
+  filterInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  filterInfoText: {
+    ...typography.bodyXs,
+    color: colors.text.muted,
+  },
+  showFiltersText: {
+    ...typography.bodyXs,
+    color: colors.sage[600],
+    fontWeight: '600',
+  },
+  filtersCard: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+  },
+  filtersHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  filtersTitle: {
+    ...typography.h5,
+    color: colors.text.primary,
+  },
+  filterGroup: {
+    marginBottom: spacing.md,
+  },
+  filterLabel: {
+    ...typography.labelSm,
+    color: colors.text.muted,
+    marginBottom: spacing.xs,
+  },
+  filterOptions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  filterOption: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs / 2,
+    borderRadius: borderRadius.sm,
+    backgroundColor: colors.background.secondary,
+    borderWidth: 1,
+    borderColor: colors.border.light,
+  },
+  filterOptionActive: {
+    backgroundColor: colors.sage[50],
+    borderColor: colors.sage[500],
+  },
+  filterOptionText: {
+    ...typography.bodyXs,
+    color: colors.text.muted,
+  },
+  filterOptionTextActive: {
+    color: colors.sage[600],
+    fontWeight: '600',
+  },
+  clearAllFiltersButton: {
+    marginTop: spacing.sm,
   },
 });

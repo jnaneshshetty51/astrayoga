@@ -136,17 +136,19 @@ export function RescheduleClassModal({
           </ScrollView>
 
           <View style={styles.actions}>
-            <Button variant="secondary" onPress={onClose} style={styles.cancelButton}>
-              Cancel
-            </Button>
             <Button
+              title="Cancel"
+              variant="secondary"
+              onPress={onClose}
+              style={styles.cancelButton}
+            />
+            <Button
+              title={isSubmitting ? 'Rescheduling...' : 'Confirm Reschedule'}
               variant="primary"
               onPress={handleConfirm}
               disabled={isSubmitting || !newDate || !newTime}
               style={styles.confirmButton}
-            >
-              {isSubmitting ? 'Rescheduling...' : 'Confirm Reschedule'}
-            </Button>
+            />
           </View>
         </Card>
       </View>

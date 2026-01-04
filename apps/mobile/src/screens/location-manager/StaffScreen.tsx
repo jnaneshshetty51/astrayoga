@@ -25,7 +25,7 @@ export function LocationStaffScreen() {
   const filteredStaff = staff.filter((member) =>
     searchQuery
       ? member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        member.email.toLowerCase().includes(searchQuery.toLowerCase())
+      member.email.toLowerCase().includes(searchQuery.toLowerCase())
       : true
   );
 
@@ -39,15 +39,14 @@ export function LocationStaffScreen() {
           </Text>
         </View>
         <Button
+          title="Assign"
           variant="primary"
           size="sm"
-          icon={Plus}
+          icon={<Plus size={20} color={colors.text.inverse} />}
           onPress={() => {
             // TODO: Navigate to assign staff screen
           }}
-        >
-          Assign
-        </Button>
+        />
       </View>
 
       {/* Search */}
@@ -82,8 +81,8 @@ export function LocationStaffScreen() {
               <View style={styles.staffHeader}>
                 <Avatar
                   name={member.name}
-                  size={56}
-                  imageUri={undefined}
+                  size="lg"
+                  source={undefined}
                 />
                 <View style={styles.staffInfo}>
                   <Text style={styles.staffName}>{member.name}</Text>
@@ -208,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   staffPhone: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.disabled,
   },
   staffDetails: {

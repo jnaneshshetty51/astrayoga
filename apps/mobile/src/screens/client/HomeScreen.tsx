@@ -158,7 +158,7 @@ export function HomeScreen() {
             <Text style={styles.greeting}>{getGreeting()},</Text>
             <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Yogi'}</Text>
           </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.notificationButton}
             onPress={() => navigate.toNotifications()}
           >
@@ -261,7 +261,7 @@ export function HomeScreen() {
             title="Browse Classes"
             variant="primary"
             size="md"
-            onPress={() => navigation.navigate('ClientMain' as never, { screen: 'Book' } as never)}
+            onPress={() => navigateToTab.toBook()}
           />
         </Card>
       </ScrollView>

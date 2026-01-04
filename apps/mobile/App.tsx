@@ -61,11 +61,13 @@ const queryClient = new QueryClient({
 });
 
 function AppContent() {
-  const { isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
+  const isLocationManager = user?.role?.toUpperCase() === 'LOCATION_MANAGER';
+  const isOrgAdmin = user?.role?.toUpperCase() === 'ORG_ADMIN';
   const { clearBadge } = useNotificationContext();
   const navigationRef = useRef<NavigationContainerRef<any>>(null);
   const appState = useRef(AppState.currentState);
-  
+
   // Enable offline sync
   useOfflineSync();
 
@@ -89,7 +91,7 @@ function AppContent() {
     const handleNotificationResponse = async (response: Notifications.NotificationResponse) => {
       const data = response.notification.request.content.data as NotificationData;
       const actionIdentifier = response.actionIdentifier;
-      
+
       // Handle action button taps
       if (actionIdentifier && navigationRef.current) {
         await handleNotificationAction(actionIdentifier, data, navigationRef.current);

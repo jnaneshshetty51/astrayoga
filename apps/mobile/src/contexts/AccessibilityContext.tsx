@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { useColorScheme, AccessibilityInfo, Appearance } from 'react-native';
+import { useColorScheme, AccessibilityInfo, Appearance, Platform } from 'react-native';
 
 interface AccessibilityContextType {
   isHighContrast: boolean;

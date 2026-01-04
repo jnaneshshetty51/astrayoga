@@ -8,7 +8,7 @@ export interface AppSettings {
   darkMode: boolean; // Deprecated, use theme instead
 }
 
-const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: AppSettings = {
   language: 'en',
   theme: 'light',
   darkMode: false,

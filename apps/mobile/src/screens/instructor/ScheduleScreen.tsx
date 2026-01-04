@@ -20,7 +20,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 export function InstructorScheduleScreen() {
   const navigateToRootStack = useNavigateToRootStack();
-  
+
   // Get the start of the current week (Monday)
   const getWeekStart = (date: Date): Date => {
     const d = new Date(date);
@@ -55,8 +55,8 @@ export function InstructorScheduleScreen() {
   const getTotalHours = useMemo(() => {
     const totalMinutes = Object.values(weekSchedule)
       .flat()
-      .reduce((sum, classes) => {
-        return sum + classes.reduce((classSum, c) => classSum + c.duration, 0);
+      .reduce((sum: number, c: InstructorClass) => {
+        return sum + c.duration;
       }, 0);
     return Math.round(totalMinutes / 60);
   }, [weekSchedule]);
@@ -64,8 +64,8 @@ export function InstructorScheduleScreen() {
   const getTotalStudents = useMemo(() => {
     return Object.values(weekSchedule)
       .flat()
-      .reduce((sum, classes) => {
-        return sum + classes.reduce((classSum, c) => classSum + c.totalStudents, 0);
+      .reduce((sum: number, c: InstructorClass) => {
+        return sum + c.totalStudents;
       }, 0);
   }, [weekSchedule]);
 
@@ -90,7 +90,7 @@ export function InstructorScheduleScreen() {
     const dayOfWeek = weekStartDay === 0 ? 6 : weekStartDay - 1; // Convert Sunday=0 to Monday=0
     const dayDate = new Date(currentWeekStart);
     dayDate.setDate(currentWeekStart.getDate() + dayIndex);
-    
+
     return (
       dayDate.getDate() === today.getDate() &&
       dayDate.getMonth() === today.getMonth() &&

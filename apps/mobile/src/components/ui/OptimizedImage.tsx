@@ -1,14 +1,9 @@
 import React from 'react';
-import { Image as ExpoImage, ImageProps, ImageStyle, StyleProp } from 'expo-image';
-import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { Image as ExpoImage, ImageProps, ImageStyle } from 'expo-image';
+import { ActivityIndicator, View, StyleSheet, StyleProp } from 'react-native';
 import { colors } from '../../theme';
 
-interface OptimizedImageProps extends Omit<ImageProps, 'source'> {
-  source: string | { uri: string } | number;
-  placeholder?: string | number;
-  fallback?: string | number;
-  style?: StyleProp<ImageStyle>;
-  resizeMode?: 'contain' | 'cover' | 'stretch' | 'center';
+interface OptimizedImageProps extends ImageProps {
   priority?: 'low' | 'normal' | 'high';
 }
 
@@ -23,21 +18,20 @@ interface OptimizedImageProps extends Omit<ImageProps, 'source'> {
 export function OptimizedImage({
   source,
   placeholder,
-  fallback,
   style,
-  resizeMode = 'cover',
+  contentFit = 'cover',
   priority = 'normal',
   ...props
 }: OptimizedImageProps) {
-  const sourceUri = typeof source === 'string' ? source : 'uri' in source ? source.uri : undefined;
+  const sourceUri = typeof source === 'object' && source !== null && 'uri' in source ? source.uri : (typeof source === 'string' ? source : undefined);
   const sourceAsset = typeof source === 'number' ? source : undefined;
 
   return (
     <ExpoImage
-      source={sourceUri ? { uri: sourceUri } : sourceAsset || source}
+      source={(sourceUri ? { uri: sourceUri } : sourceAsset || source) as any}
       placeholder={placeholder}
       placeholderContentFit="cover"
-      contentFit={resizeMode}
+      contentFit={contentFit}
       transition={200}
       cachePolicy="memory-disk"
       priority={priority}

@@ -8,17 +8,20 @@ import SuperAdminService, {
 } from '../api/services/super-admin';
 
 // Query keys
+const SUPER_ADMIN_ALL = ['super-admin'] as const;
+const ORGS_ALL = [...SUPER_ADMIN_ALL, 'organizations'] as const;
+
 export const superAdminKeys = {
-  all: ['super-admin'] as const,
+  all: SUPER_ADMIN_ALL,
   platform: {
-    stats: () => [...superAdminKeys.all, 'platform', 'stats'] as const,
-    health: () => [...superAdminKeys.all, 'platform', 'health'] as const,
-    settings: () => [...superAdminKeys.all, 'platform', 'settings'] as const,
+    stats: () => [...SUPER_ADMIN_ALL, 'platform', 'stats'] as const,
+    health: () => [...SUPER_ADMIN_ALL, 'platform', 'health'] as const,
+    settings: () => [...SUPER_ADMIN_ALL, 'platform', 'settings'] as const,
   },
   organizations: {
-    all: [...superAdminKeys.all, 'organizations'] as const,
-    lists: () => [...superAdminKeys.organizations.all, 'list'] as const,
-    list: (params?: GetOrganizationsParams) => [...superAdminKeys.organizations.lists(), params] as const,
+    all: ORGS_ALL,
+    lists: () => [...ORGS_ALL, 'list'] as const,
+    list: (params?: GetOrganizationsParams) => [...ORGS_ALL, 'list', params] as const,
   },
 };
 

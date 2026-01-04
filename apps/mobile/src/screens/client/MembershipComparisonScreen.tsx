@@ -12,6 +12,7 @@ import { colors, spacing, typography } from '../../theme';
 import { CheckCircle, Sparkles, TrendingUp, CreditCard } from 'lucide-react-native';
 import { useMembershipPlans } from '../../hooks';
 import { useNavigateToRootStack } from '../../navigation/hooks';
+import { MembershipPlan } from '../../api/types';
 
 export function MembershipComparisonScreen() {
   const insets = useSafeAreaInsets();
@@ -20,18 +21,18 @@ export function MembershipComparisonScreen() {
 
   // Fetch membership plans
   const { data: plansData, isLoading } = useMembershipPlans();
-  const plans = plansData?.plans || [];
+  const plans = plansData || [];
 
   const formatCurrency = (amount: number) => {
     return `₹${amount.toLocaleString('en-IN')}`;
   };
 
   // Calculate savings compared to monthly
-  const calculateSavings = (plan: typeof plans[0]) => {
+  const calculateSavings = (plan: MembershipPlan) => {
     if (!plans.length) return null;
-    const monthlyPlan = plans.find(p => p.durationLabel === 'month');
+    const monthlyPlan = plans.find((p: MembershipPlan) => p.durationLabel === 'month');
     if (!monthlyPlan) return null;
-    
+
     const monthlyCostPerClass = monthlyPlan.price / 30; // approximate
     const planCostPerClass = plan.price / plan.duration;
     const savings = ((monthlyCostPerClass - planCostPerClass) / monthlyCostPerClass) * 100;
@@ -65,7 +66,7 @@ export function MembershipComparisonScreen() {
             {/* Comparison Header */}
             <View style={styles.comparisonHeader}>
               <View style={styles.headerColumn} />
-              {plans.map((plan) => (
+              {plans.map((plan: MembershipPlan) => (
                 <View key={plan.id} style={styles.planColumn}>
                   {plan.popular && (
                     <Badge variant="warning" size="sm" style={styles.popularBadge}>
@@ -91,7 +92,7 @@ export function MembershipComparisonScreen() {
             <View style={styles.comparisonBody}>
               <View style={styles.featureRow}>
                 <Text style={styles.featureLabel}>Duration</Text>
-                {plans.map((plan) => (
+                {plans.map((plan: MembershipPlan) => (
                   <Text key={plan.id} style={styles.featureValue}>
                     {plan.duration} days
                   </Text>
@@ -100,7 +101,7 @@ export function MembershipComparisonScreen() {
 
               <View style={styles.featureRow}>
                 <Text style={styles.featureLabel}>Price</Text>
-                {plans.map((plan) => (
+                {plans.map((plan: MembershipPlan) => (
                   <Text key={plan.id} style={styles.featureValue}>
                     {formatCurrency(plan.price)}
                   </Text>
@@ -109,9 +110,9 @@ export function MembershipComparisonScreen() {
 
               <View style={styles.featureRow}>
                 <Text style={styles.featureLabel}>Features</Text>
-                {plans.map((plan) => (
+                {plans.map((plan: MembershipPlan) => (
                   <View key={plan.id} style={styles.featuresColumn}>
-                    {plan.features.map((feature, index) => (
+                    {plan.features.map((feature: string, index: number) => (
                       <View key={index} style={styles.featureItem}>
                         <CheckCircle size={16} color={colors.success.main} />
                         <Text style={styles.featureText}>{feature}</Text>
@@ -124,18 +125,17 @@ export function MembershipComparisonScreen() {
 
             {/* Select Plan Buttons */}
             <View style={styles.actionButtons}>
-              {plans.map((plan) => (
+              {plans.map((plan: any) => (
                 <Button
                   key={plan.id}
+                  title={`Select ${plan.name}`}
                   variant={plan.popular ? 'primary' : 'secondary'}
                   onPress={() => {
                     setSelectedPlan(plan.id);
                     navigate.toMembershipRenewal();
                   }}
                   style={styles.selectButton}
-                >
-                  Select {plan.name}
-                </Button>
+                />
               ))}
             </View>
           </View>

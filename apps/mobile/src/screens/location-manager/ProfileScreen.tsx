@@ -59,8 +59,8 @@ export function LocationManagerProfileScreen() {
           <View style={styles.profileHeader}>
             <Avatar
               name={user?.name || 'Manager'}
-              size={80}
-              imageUri={user?.profileImage}
+              size="xl"
+              source={user?.profileImage ? { uri: user.profileImage } : undefined}
             />
             <Text style={styles.profileName}>{user?.name || 'Location Manager'}</Text>
             <Text style={styles.profileRole}>Location Manager</Text>
@@ -90,12 +90,11 @@ export function LocationManagerProfileScreen() {
           )}
 
           <Button
+            title="Edit Profile"
             variant="secondary"
             onPress={() => navigation.navigate('EditProfile' as never)}
             style={styles.editButton}
-          >
-            Edit Profile
-          </Button>
+          />
         </Card>
 
         {/* Menu Items */}

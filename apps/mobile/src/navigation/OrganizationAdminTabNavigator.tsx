@@ -10,6 +10,7 @@ import {
   MoreHorizontal,
   ClipboardCheck,
   TrendingUp,
+  Zap,
 } from 'lucide-react-native';
 
 // Screens

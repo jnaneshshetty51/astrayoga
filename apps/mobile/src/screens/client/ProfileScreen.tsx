@@ -120,11 +120,11 @@ export function ProfileScreen() {
             <View style={styles.profileInfo}>
               <Text style={styles.profileName}>{user?.name || 'User'}</Text>
               <Text style={styles.profileRole}>
-                {user?.role === 'INSTRUCTOR' || user?.role === 'instructor' ? 'Instructor' :
-                  (user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin') ? 'Super Admin' :
-                    (user?.role === 'ORG_ADMIN' || user?.role === 'org_admin') ? 'Org Admin' :
-                      (user?.role === 'LOCATION_MANAGER' || user?.role === 'location_manager') ? 'Manager' :
-                        (user?.role === 'FINANCE' || user?.role === 'finance') ? 'Finance' : 'Member'}
+                {user?.role === 'INSTRUCTOR' ? 'Instructor' :
+                  user?.role === 'SUPER_ADMIN' ? 'Super Admin' :
+                    user?.role === 'ORG_ADMIN' ? 'Org Admin' :
+                      user?.role === 'LOCATION_MANAGER' ? 'Manager' :
+                        user?.role === 'FINANCE' ? 'Finance' : 'Member'}
               </Text>
             </View>
           </View>

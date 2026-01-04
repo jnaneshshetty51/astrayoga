@@ -17,8 +17,8 @@ export function LocationClassesScreen() {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'today' | 'upcoming' | 'past'>('all');
 
   // Fetch location classes
-  const { data: classesData, isLoading, refetch } = useLocationClasses({ 
-    filter: selectedFilter === 'today' ? 'today' : selectedFilter 
+  const { data: classesData, isLoading, refetch } = useLocationClasses({
+    filter: selectedFilter === 'today' ? 'today' : selectedFilter
   });
 
   const classes = classesData || [];
@@ -40,15 +40,14 @@ export function LocationClassesScreen() {
           </Text>
         </View>
         <Button
+          title="Add"
           variant="primary"
           size="sm"
-          icon={Plus}
+          icon={<Plus size={20} color={colors.text.inverse} />}
           onPress={() => {
             // TODO: Navigate to create class screen
           }}
-        >
-          Add
-        </Button>
+        />
       </View>
 
       {/* Filters */}

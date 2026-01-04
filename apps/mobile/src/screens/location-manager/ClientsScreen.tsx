@@ -24,7 +24,7 @@ export function LocationClientsScreen() {
   const filteredClients = clients.filter((client) =>
     searchQuery
       ? client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        client.email.toLowerCase().includes(searchQuery.toLowerCase())
+      client.email.toLowerCase().includes(searchQuery.toLowerCase())
       : true
   );
 
@@ -68,8 +68,8 @@ export function LocationClientsScreen() {
               <View style={styles.clientHeader}>
                 <Avatar
                   name={client.name}
-                  size={48}
-                  imageUri={undefined}
+                  size="md"
+                  source={undefined}
                 />
                 <View style={styles.clientInfo}>
                   <Text style={styles.clientName}>{client.name}</Text>
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   clientPhone: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.disabled,
   },
   clientStats: {
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   statLabel: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.secondary,
   },
 });

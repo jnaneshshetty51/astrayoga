@@ -177,11 +177,15 @@ export function QRScannerScreen() {
 
       {/* Camera View */}
       <View style={styles.cameraContainer}>
-        <BarCodeScanner
-          onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
-          style={StyleSheet.absoluteFillObject}
-          barCodeTypes={[BarCodeScanner.Constants.BarCodeType.qr]}
-        />
+        {(BarCodeScanner as any) && (
+          <View style={StyleSheet.absoluteFillObject}>
+            {React.createElement(BarCodeScanner as any, {
+              onBarCodeScanned: scanned ? undefined : (handleBarCodeScanned as any),
+              style: StyleSheet.absoluteFillObject,
+              barCodeTypes: [BarCodeScanner.Constants.BarCodeType.qr],
+            })}
+          </View>
+        )}
 
         {/* Overlay */}
         <View style={styles.overlay}>

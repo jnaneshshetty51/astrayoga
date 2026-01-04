@@ -53,7 +53,7 @@ export function InstructorTodayScreen() {
 
   const handleMarkAttendance = (classId: string, studentId: string, status: 'present' | 'absent') => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    
+
     if (bulkMode) {
       // Toggle selection in bulk mode
       setSelectedStudents((prev) => {
@@ -89,7 +89,7 @@ export function InstructorTodayScreen() {
     }));
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    
+
     markAttendance.mutate(
       { classId: classItem.id, attendance: attendanceRecords },
       {
@@ -129,7 +129,7 @@ export function InstructorTodayScreen() {
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    
+
     markAttendance.mutate(
       { classId: classItem.id, attendance: attendanceRecords },
       {
@@ -202,8 +202,8 @@ export function InstructorTodayScreen() {
                 isCompleted
                   ? 'Completed'
                   : classItem.status === 'in_progress'
-                  ? 'In Progress'
-                  : 'Upcoming'
+                    ? 'In Progress'
+                    : 'Upcoming'
               }
               variant={
                 isCompleted ? 'neutral' : classItem.status === 'in_progress' ? 'sage' : 'info'
@@ -280,7 +280,7 @@ export function InstructorTodayScreen() {
                         {isSelected && <Check size={12} color={colors.text.inverse} />}
                       </View>
                     )}
-                    <Avatar name={student.name} size="small" />
+                    <Avatar name={student.name} size="sm" />
                     <Text style={styles.studentName}>{student.name}</Text>
                   </View>
                   {!bulkMode && (
@@ -438,7 +438,7 @@ export function InstructorTodayScreen() {
 
         {/* Classes List */}
         <Text style={styles.sectionTitle}>Your Classes</Text>
-        
+
         {isLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={colors.sage[500]} />
@@ -676,6 +676,86 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text.muted,
     textAlign: 'center',
+  },
+  attendanceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+  },
+  bulkActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  bulkButton: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  bulkButtonText: {
+    ...typography.bodyXs,
+    color: colors.sage[600],
+    fontWeight: '600',
+  },
+  bulkCancelButton: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  bulkCancelText: {
+    ...typography.bodyXs,
+    color: colors.error.main,
+    fontWeight: '600',
+  },
+  bulkMarkActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  bulkMarkButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+  },
+  bulkMarkPresent: {
+    backgroundColor: colors.success.main,
+  },
+  bulkMarkAbsent: {
+    backgroundColor: colors.error.main,
+  },
+  bulkMarkText: {
+    ...typography.bodyXs,
+    color: colors.text.inverse,
+    fontWeight: '600',
+  },
+  studentRowSelected: {
+    backgroundColor: colors.sage[50],
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.sm,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: colors.border.default,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxSelected: {
+    backgroundColor: colors.sage[500],
+    borderColor: colors.sage[500],
+  },
+  selectButton: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  selectButtonText: {
+    ...typography.bodyXs,
+    color: colors.sage[600],
+    fontWeight: '500',
   },
 });
 

@@ -64,7 +64,10 @@ export function ScheduleScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await cancelBookingMutation.mutateAsync(booking.id);
+              await cancelBookingMutation.mutateAsync({
+                bookingId: booking.id,
+                classId: booking.classId
+              });
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
               // Track booking cancellation

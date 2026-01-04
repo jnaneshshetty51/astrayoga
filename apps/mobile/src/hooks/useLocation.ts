@@ -12,30 +12,35 @@ import LocationService, {
 } from '../api/services/location';
 
 // Query keys
+const LOCATION_ALL = ['location'] as const;
+const CLASSES_ALL = [...LOCATION_ALL, 'classes'] as const;
+const CLIENTS_ALL = [...LOCATION_ALL, 'clients'] as const;
+const STAFF_ALL = [...LOCATION_ALL, 'staff'] as const;
+
 export const locationKeys = {
-  all: ['location'] as const,
-  stats: (locationId?: string) => [...locationKeys.all, 'stats', locationId || 'current'] as const,
-  profile: (locationId?: string) => [...locationKeys.all, 'profile', locationId || 'current'] as const,
+  all: LOCATION_ALL,
+  stats: (locationId?: string) => [...LOCATION_ALL, 'stats', locationId || 'current'] as const,
+  profile: (locationId?: string) => [...LOCATION_ALL, 'profile', locationId || 'current'] as const,
   classes: {
-    all: [...locationKeys.all, 'classes'] as const,
-    lists: () => [...locationKeys.classes.all, 'list'] as const,
-    list: (params?: GetLocationClassesParams) => [...locationKeys.classes.lists(), params] as const,
-    details: () => [...locationKeys.classes.all, 'detail'] as const,
-    detail: (id: string) => [...locationKeys.classes.details(), id] as const,
+    all: CLASSES_ALL,
+    lists: () => [...CLASSES_ALL, 'list'] as const,
+    list: (params?: GetLocationClassesParams) => [...CLASSES_ALL, 'list', params] as const,
+    details: () => [...CLASSES_ALL, 'detail'] as const,
+    detail: (id: string) => [...CLASSES_ALL, 'detail', id] as const,
   },
   clients: {
-    all: [...locationKeys.all, 'clients'] as const,
-    lists: () => [...locationKeys.clients.all, 'list'] as const,
-    list: (params?: GetLocationClientsParams) => [...locationKeys.clients.lists(), params] as const,
-    details: () => [...locationKeys.clients.all, 'detail'] as const,
-    detail: (id: string) => [...locationKeys.clients.details(), id] as const,
+    all: CLIENTS_ALL,
+    lists: () => [...CLIENTS_ALL, 'list'] as const,
+    list: (params?: GetLocationClientsParams) => [...CLIENTS_ALL, 'list', params] as const,
+    details: () => [...CLIENTS_ALL, 'detail'] as const,
+    detail: (id: string) => [...CLIENTS_ALL, 'detail', id] as const,
   },
   staff: {
-    all: [...locationKeys.all, 'staff'] as const,
-    lists: () => [...locationKeys.staff.all, 'list'] as const,
-    list: (params?: GetLocationStaffParams) => [...locationKeys.staff.lists(), params] as const,
+    all: STAFF_ALL,
+    lists: () => [...STAFF_ALL, 'list'] as const,
+    list: (params?: GetLocationStaffParams) => [...STAFF_ALL, 'list', params] as const,
   },
-  settings: (locationId?: string) => [...locationKeys.all, 'settings', locationId || 'current'] as const,
+  settings: (locationId?: string) => [...LOCATION_ALL, 'settings', locationId || 'current'] as const,
 };
 
 /**

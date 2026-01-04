@@ -37,7 +37,11 @@ export function ClassManagementScreen() {
 
   // Fetch instructor classes
   const { data: classesData, isLoading, refetch } = useInstructorSchedule();
-  const classes = classesData || [];
+  const classes = React.useMemo(() => {
+    if (!classesData) return [];
+    if (Array.isArray(classesData)) return classesData;
+    return Object.values(classesData).flat();
+  }, [classesData]);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -57,7 +61,7 @@ export function ClassManagementScreen() {
       'This feature requires backend implementation. Would you like to navigate to web dashboard?',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Go to Web', onPress: () => {} },
+        { text: 'Go to Web', onPress: () => { } },
       ]
     );
     // TODO: Implement class creation
@@ -107,11 +111,11 @@ export function ClassManagementScreen() {
 
   const handleConfirmReschedule = async (newDate: string, newTime: string) => {
     if (!reschedulingClassId) return;
-    
+
     try {
       // TODO: Call API to reschedule class
       // await ClassService.rescheduleClass(reschedulingClassId, { date: newDate, time: newTime });
-      
+
       // For now, just show success
       Alert.alert('Success', 'Class has been rescheduled successfully');
       setReschedulingClassId(null);
@@ -121,7 +125,7 @@ export function ClassManagementScreen() {
     }
   };
 
-  const reschedulingClass = reschedulingClassId 
+  const reschedulingClass = reschedulingClassId
     ? classes.find(c => c.id === reschedulingClassId)
     : null;
 
@@ -135,9 +139,10 @@ export function ClassManagementScreen() {
           </Text>
         </View>
         <Button
+          title="Create"
           variant="primary"
           size="sm"
-          icon={Plus}
+          icon={<Plus size={20} color={colors.text.inverse} />}
           onPress={() => {
             setEditingClassId(null);
             setFormData({
@@ -153,9 +158,7 @@ export function ClassManagementScreen() {
             });
             setShowCreateForm(true);
           }}
-        >
-          Create
-        </Button>
+        />
       </View>
 
       {showCreateForm && (
@@ -241,13 +244,12 @@ export function ClassManagementScreen() {
             </View>
 
             <Button
+              title={editingClassId ? 'Update Class' : 'Create Class'}
               variant="primary"
-              icon={Save}
+              icon={<Save size={20} color={colors.text.inverse} />}
               onPress={handleCreateClass}
               style={styles.saveButton}
-            >
-              {editingClassId ? 'Update Class' : 'Create Class'}
-            </Button>
+            />
           </ScrollView>
         </Card>
       )}
@@ -277,8 +279,8 @@ export function ClassManagementScreen() {
                     classItem.status === 'completed'
                       ? 'neutral'
                       : classItem.status === 'cancelled'
-                      ? 'error'
-                      : 'success'
+                        ? 'error'
+                        : 'success'
                   }
                   size="sm"
                 >
@@ -317,29 +319,26 @@ export function ClassManagementScreen() {
                 {classItem.status === 'scheduled' && (
                   <>
                     <Button
+                      title="Edit"
                       variant="secondary"
                       size="sm"
-                      icon={Edit}
+                      icon={<Edit size={16} color={colors.sage[600]} />}
                       onPress={() => handleEditClass(classItem.id)}
-                    >
-                      Edit
-                    </Button>
+                    />
                     <Button
+                      title="Reschedule"
                       variant="secondary"
                       size="sm"
                       onPress={() => handleRescheduleClass(classItem.id)}
-                    >
-                      Reschedule
-                    </Button>
+                    />
                     <Button
+                      title="Cancel"
                       variant="secondary"
                       size="sm"
-                      icon={Trash2}
+                      icon={<Trash2 size={16} color={colors.error.main} />}
                       onPress={() => handleDeleteClass(classItem.id, classItem.name)}
                       style={styles.deleteButton}
-                    >
-                      Cancel
-                    </Button>
+                    />
                   </>
                 )}
               </View>

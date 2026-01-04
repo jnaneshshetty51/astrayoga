@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   statLabel: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.secondary,
   },
   dualCardRow: {

@@ -26,8 +26,8 @@ export function WaitlistScreen() {
 
   // Filter waitlist bookings
   const waitlistBookings = React.useMemo(() => {
-    const bookings = bookingsData?.bookings || [];
-    return bookings.filter((booking) => booking.status === 'waitlist');
+    const bookings = bookingsData?.items || [];
+    return bookings.filter((booking: Booking) => booking.status === 'waitlist');
   }, [bookingsData]);
 
   const onRefresh = React.useCallback(async () => {
@@ -84,7 +84,7 @@ export function WaitlistScreen() {
             </Text>
           </Card>
         ) : (
-          waitlistBookings.map((booking) => (
+          waitlistBookings.map((booking: Booking) => (
             <Card key={booking.id} style={styles.waitlistCard}>
               <View style={styles.cardHeader}>
                 <View style={styles.classInfo}>

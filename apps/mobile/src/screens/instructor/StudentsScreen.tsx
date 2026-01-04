@@ -11,7 +11,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, Avatar, Badge } from '../../components/ui';
 import { colors, spacing, typography } from '../../theme';
 import { GraduationCap, Search, Calendar, TrendingUp, Award } from 'lucide-react-native';
-import { useInstructor } from '../../hooks';
 
 // TODO: Create API endpoint and hook for student list
 // This is a placeholder - will need backend implementation
@@ -52,7 +51,7 @@ export function StudentsScreen() {
   const filteredStudents = students.filter((student) =>
     searchQuery
       ? student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        student.email.toLowerCase().includes(searchQuery.toLowerCase())
+      student.email.toLowerCase().includes(searchQuery.toLowerCase())
       : true
   );
 
@@ -102,8 +101,8 @@ export function StudentsScreen() {
               >
                 <Avatar
                   name={student.name}
-                  size={56}
-                  imageUri={student.profileImage}
+                  size="lg"
+                  source={student.profileImage ? { uri: student.profileImage } : undefined}
                 />
                 <View style={styles.studentInfo}>
                   <Text style={styles.studentName}>{student.name}</Text>
@@ -250,7 +249,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs / 2,
   },
   statLabel: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.secondary,
   },
   favoritesContainer: {
@@ -276,7 +275,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   favoriteText: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.sage[700],
   },
 });

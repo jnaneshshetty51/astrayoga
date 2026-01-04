@@ -75,9 +75,10 @@ export function RootNavigator() {
         }
 
         const currentRoute = navigationRef.getCurrentRoute();
+        const isAuthRoute = currentRoute?.name === 'Login' || currentRoute?.name === 'OtpVerify';
 
         // Only reset if we're on auth screen
-        if (currentRoute?.name === 'Auth') {
+        if (isAuthRoute) {
           navigationRef.reset({
             index: 0,
             routes: [{ name: mainScreen }],
@@ -109,7 +110,6 @@ export function RootNavigator() {
 
   return (
     <Stack.Navigator
-      ref={navigationRef}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background.primary },

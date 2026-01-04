@@ -64,8 +64,9 @@ export function useCancelBooking() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (bookingId: string) => BookingsService.cancelBooking(bookingId),
-    onSuccess: async (response) => {
+    mutationFn: ({ bookingId }: { bookingId: string; classId: string }) =>
+      BookingsService.cancelBooking(bookingId),
+    onSuccess: async (_data, { classId }) => {
       // Invalidate all booking queries
       queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
       // Also invalidate classes since booked count changes
@@ -73,9 +74,8 @@ export function useCancelBooking() {
 
       // Cancel scheduled reminder notification
       try {
-        const booking = response.booking;
-        if (booking?.classId) {
-          await notificationService.cancelClassReminder(booking.classId);
+        if (classId) {
+          await notificationService.cancelClassReminder(classId);
         }
       } catch (error) {
         console.warn('Failed to cancel class reminder:', error);

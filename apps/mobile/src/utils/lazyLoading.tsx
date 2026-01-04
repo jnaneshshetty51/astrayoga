@@ -16,7 +16,7 @@ export function ScreenLoadingFallback() {
 /**
  * Generic loading fallback component
  */
-export function LoadingFallback({ 
+export function LoadingFallback({
   size = 'large',
   color = colors.sage[500],
 }: {
@@ -38,7 +38,7 @@ export function withLazyLoading<P extends object>(
 ): ComponentType<P> {
   return (props: P) => (
     <Suspense fallback={<ScreenLoadingFallback />}>
-      <Component {...props} />
+      <Component {...(props as any)} />
     </Suspense>
   );
 }

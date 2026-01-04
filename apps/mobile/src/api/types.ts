@@ -40,12 +40,12 @@ export interface VerifyOtpResponse {
 
 // ============= USER =============
 
-export type UserRole = 
-  | 'CLIENT' 
-  | 'INSTRUCTOR' 
-  | 'ORG_ADMIN' 
-  | 'LOCATION_MANAGER' 
-  | 'FINANCE' 
+export type UserRole =
+  | 'CLIENT'
+  | 'INSTRUCTOR'
+  | 'ORG_ADMIN'
+  | 'LOCATION_MANAGER'
+  | 'FINANCE'
   | 'SUPER_ADMIN';
 
 export interface User {
@@ -90,6 +90,8 @@ export interface ClassType {
   waitlistCount: number;
   amenities: string[];
   status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+  imageUrl?: string;
+  location?: string;
 }
 
 export interface ClassListParams {
@@ -456,5 +458,38 @@ export interface GetMessagesResponse {
   chatId: string;
   hasMore: boolean;
   nextCursor?: string;
+}
+
+// ============= LOCATION =============
+
+export interface LocationStats {
+  activeStudents: number;
+  classesToday: number;
+  occupancyRate: number;
+  weeklyRevenue: number;
+  revenueStatus: 'up' | 'down' | 'stable';
+  attendanceTrend: 'up' | 'down' | 'stable';
+}
+
+export interface LocationSettings {
+  autoMarkAttendance: boolean;
+  allowWaitlist: boolean;
+  waitlistCapacity: number;
+  bookingWindowDays: number;
+  cancellationWindowHours: number;
+}
+
+export interface LocationProfile {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  description?: string;
+  amenities: string[];
+  images: string[];
+  capacity: number;
+  isActive: boolean;
+  settings: LocationSettings;
 }
 
