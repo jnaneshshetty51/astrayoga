@@ -16,7 +16,7 @@ export function AnimatedRefreshControl(props: AnimatedRefreshControlProps) {
       tintColor={colors.sage[600]}
       colors={Platform.OS === 'android' ? [colors.sage[600]] : undefined}
       progressBackgroundColor={Platform.OS === 'android' ? colors.background.primary : undefined}
-      size={Platform.OS === 'android' ? 'default' : undefined}
+      size={(RefreshControl as any).SIZE?.DEFAULT}
     />
   );
 }

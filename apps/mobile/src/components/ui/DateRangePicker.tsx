@@ -103,7 +103,7 @@ export function DateRangePicker({
   const isDateSelected = (day: number): 'start' | 'end' | 'range' | null => {
     if (!day) return null;
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    
+
     if (tempStart && tempStart.getTime() === date.getTime()) return 'start';
     if (tempEnd && tempEnd.getTime() === date.getTime()) return 'end';
     if (tempStart && tempEnd) {
@@ -118,7 +118,7 @@ export function DateRangePicker({
   const handleDatePress = (day: number) => {
     if (!day) return;
     const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    
+
     if (!tempStart || (tempStart && tempEnd)) {
       // Start new selection
       setTempStart(date);
@@ -142,7 +142,7 @@ export function DateRangePicker({
         onPress={() => setIsOpen(true)}
       >
         <Calendar size={20} color={colors.text.secondary} />
-        <Text style={[styles.triggerText, !value.startDate && !value.endDate && styles.triggerTextPlaceholder]}>
+        <Text style={[styles.triggerText, (!value.startDate && !value.endDate) ? styles.triggerTextPlaceholder : undefined]}>
           {formatRange()}
         </Text>
       </TouchableOpacity>
@@ -188,8 +188,8 @@ export function DateRangePicker({
               <View style={styles.daysGrid}>
                 {days.map((day, index) => {
                   const selection = day ? isDateSelected(day) : null;
-                  const isToday = day && 
-                    new Date().toDateString() === 
+                  const isToday = day &&
+                    new Date().toDateString() ===
                     new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day).toDateString();
 
                   return (
@@ -197,10 +197,10 @@ export function DateRangePicker({
                       key={index}
                       style={[
                         styles.dayCell,
-                        selection === 'start' && styles.dayCellStart,
-                        selection === 'end' && styles.dayCellEnd,
-                        selection === 'range' && styles.dayCellRange,
-                        isToday && styles.dayCellToday,
+                        selection === 'start' ? styles.dayCellStart : undefined,
+                        selection === 'end' ? styles.dayCellEnd : undefined,
+                        selection === 'range' ? styles.dayCellRange : undefined,
+                        isToday ? styles.dayCellToday : undefined,
                       ]}
                       onPress={() => handleDatePress(day || 0)}
                       disabled={!day}
@@ -209,8 +209,8 @@ export function DateRangePicker({
                         <Text
                           style={[
                             styles.dayText,
-                            selection && styles.dayTextSelected,
-                            isToday && !selection && styles.dayTextToday,
+                            selection ? styles.dayTextSelected : undefined,
+                            (isToday && !selection) ? styles.dayTextToday : undefined,
                           ]}
                         >
                           {day}
@@ -224,12 +224,18 @@ export function DateRangePicker({
 
             {/* Actions */}
             <View style={styles.actions}>
-              <Button variant="secondary" onPress={handleReset} style={styles.resetButton}>
-                Reset
-              </Button>
-              <Button variant="primary" onPress={handleApply} style={styles.applyButton}>
-                Apply
-              </Button>
+              <Button
+                variant="secondary"
+                title="Reset"
+                onPress={handleReset}
+                style={styles.resetButton}
+              />
+              <Button
+                variant="primary"
+                title="Apply"
+                onPress={handleApply}
+                style={styles.applyButton}
+              />
             </View>
           </Card>
         </View>

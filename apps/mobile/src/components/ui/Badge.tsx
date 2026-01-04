@@ -1,16 +1,18 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { colors, spacing, borderRadius, typography } from '../../theme';
 
 interface BadgeProps {
-  label: string;
+  label?: string;
+  children?: React.ReactNode;
   variant?: 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'sage';
   size?: 'sm' | 'md';
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Badge({
   label,
+  children,
   variant = 'neutral',
   size = 'md',
   style,
@@ -18,7 +20,7 @@ export function Badge({
   return (
     <View style={[styles.base, styles[variant], styles[`${size}Size`], style]}>
       <Text style={[styles.text, styles[`${variant}Text`], styles[`${size}Text`]]}>
-        {label}
+        {children || label}
       </Text>
     </View>
   );
@@ -29,7 +31,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     alignSelf: 'flex-start',
   },
-  
+
   // Variants
   success: {
     backgroundColor: colors.success.light,
@@ -49,7 +51,7 @@ const styles = StyleSheet.create({
   sage: {
     backgroundColor: colors.sage[100],
   },
-  
+
   // Text colors
   successText: {
     color: colors.success.dark,
@@ -69,7 +71,7 @@ const styles = StyleSheet.create({
   sageText: {
     color: colors.sage[700],
   },
-  
+
   // Sizes
   smSize: {
     paddingHorizontal: spacing.sm,
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
-  
+
   // Text sizes
   text: {
     fontWeight: '600',

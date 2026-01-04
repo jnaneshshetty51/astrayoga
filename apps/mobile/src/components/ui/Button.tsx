@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   ViewStyle,
   TextStyle,
+  StyleProp,
 } from 'react-native';
 import { colors, spacing, borderRadius, typography } from '../../theme';
 import * as Haptics from 'expo-haptics';
@@ -19,8 +20,8 @@ interface ButtonProps {
   disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   haptic?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;

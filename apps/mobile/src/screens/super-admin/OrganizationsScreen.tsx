@@ -108,11 +108,10 @@ export function SuperAdminOrganizationsScreen() {
                   </Text>
                 </View>
                 <Badge
+                  label={org.isActive ? 'Active' : 'Inactive'}
                   variant={org.isActive ? 'success' : 'neutral'}
                   size="sm"
-                >
-                  {org.isActive ? 'Active' : 'Inactive'}
-                </Badge>
+                />
               </View>
               <View style={styles.orgStats}>
                 <View style={styles.stat}>
@@ -245,7 +244,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   orgDate: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.disabled,
   },
   orgStats: {
@@ -264,7 +263,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs / 2,
   },
   statLabel: {
-    ...typography.caption,
+    ...typography.bodyXs,
     color: colors.text.secondary,
   },
 });

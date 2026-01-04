@@ -22,6 +22,7 @@ import {
   ChevronRight,
   History,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react-native';
 import { useCurrentMembership, useMembershipPlans, usePaymentHistory } from '../../hooks';
 import { useNavigateToRootStack } from '../../navigation/hooks';
@@ -52,9 +53,9 @@ export function MembershipScreen() {
     refetch: refetchPayments,
   } = usePaymentHistory();
 
-  const membership = membershipData?.membership;
-  const plans = plansData?.plans || [];
-  const payments = paymentHistoryData?.payments || [];
+  const membership = membershipData;
+  const plans = plansData || [];
+  const payments = paymentHistoryData || [];
 
   // Calculate days remaining
   const daysRemaining = useMemo(() => {
@@ -128,9 +129,9 @@ export function MembershipScreen() {
                         {membership.plan.name}
                       </Text>
                     </View>
-                    <Badge 
-                      label={membership.status === 'active' ? 'Active' : membership.status === 'expired' ? 'Expired' : 'Cancelled'} 
-                      variant={membership.status === 'active' ? 'success' : 'error'} 
+                    <Badge
+                      label={membership.status === 'active' ? 'Active' : membership.status === 'expired' ? 'Expired' : 'Cancelled'}
+                      variant={membership.status === 'active' ? 'success' : 'error'}
                     />
                   </View>
 
@@ -199,7 +200,7 @@ export function MembershipScreen() {
         {/* Other Plans Section */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Available Plans</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.viewAllButton}
             onPress={() => navigateToRootStack.toMembershipComparison()}
           >
@@ -258,7 +259,7 @@ export function MembershipScreen() {
         {/* Payment History */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Payment History</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.viewAllButton}
             onPress={() => navigateToRootStack.toPaymentHistory()}
           >
@@ -283,10 +284,10 @@ export function MembershipScreen() {
                 </View>
                 <View style={styles.paymentRight}>
                   <Text style={styles.paymentAmount}>{formatCurrency(payment.amount)}</Text>
-                  <Badge 
-                    label={payment.status === 'paid' ? 'Paid' : payment.status === 'pending' ? 'Pending' : 'Failed'} 
-                    variant={payment.status === 'paid' ? 'success' : payment.status === 'pending' ? 'warning' : 'error'} 
-                    size="sm" 
+                  <Badge
+                    label={payment.status === 'completed' ? 'Paid' : payment.status === 'pending' ? 'Pending' : 'Failed'}
+                    variant={payment.status === 'completed' ? 'success' : payment.status === 'pending' ? 'warning' : 'error'}
+                    size="sm"
                   />
                 </View>
               </View>

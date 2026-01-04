@@ -8,6 +8,7 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  FlatList,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,7 +27,7 @@ export function ScheduleScreen() {
   const navigateToRootStack = useNavigateToRootStack();
   const navigateToClientTab = useNavigateToClientTab();
   const [activeTab, setActiveTab] = useState<TabType>('upcoming');
-  
+
   // Track screen view
   useScreenTracking('Schedule', 'ScheduleScreen');
   const analytics = useAnalytics();
@@ -48,8 +49,8 @@ export function ScheduleScreen() {
 
   const cancelBookingMutation = useCancelBooking();
 
-  const upcomingBookings = upcomingData?.items || [];
-  const pastBookings = pastData?.items || [];
+  const upcomingBookings = upcomingData || [];
+  const pastBookings = pastData || [];
 
   const handleCancelBooking = async (booking: Booking) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -65,14 +66,14 @@ export function ScheduleScreen() {
             try {
               await cancelBookingMutation.mutateAsync(booking.id);
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              
+
               // Track booking cancellation
               analytics.trackBooking('cancelled', {
                 bookingId: booking.id,
                 classId: booking.classId,
                 className: booking.class.name,
               });
-              
+
               Alert.alert('Cancelled', 'Your booking has been cancelled.');
             } catch (error: any) {
               // Track cancellation error
@@ -80,7 +81,7 @@ export function ScheduleScreen() {
                 screenName: 'Schedule',
                 action: 'cancel_booking',
               });
-              
+
               Alert.alert('Error', error.message || 'Failed to cancel booking.');
             }
           },
@@ -136,7 +137,7 @@ export function ScheduleScreen() {
         </View>
 
         <Text style={styles.className}>{classItem.name}</Text>
-        
+
         <View style={styles.classDetails}>
           <View style={styles.classDetail}>
             <User size={14} color={colors.text.muted} />
@@ -170,7 +171,7 @@ export function ScheduleScreen() {
               <Text style={styles.waitlistButtonText}>View Waitlist</Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.cancelButton}
             onPress={() => handleCancelBooking(booking)}
             disabled={cancelBookingMutation.isPending}
@@ -188,9 +189,9 @@ export function ScheduleScreen() {
   const renderPastClass = (booking: Booking) => {
     const classItem = booking.class;
     return (
-      <Card 
-        key={booking.id} 
-        variant="outlined" 
+      <Card
+        key={booking.id}
+        variant="outlined"
         style={styles.pastClassCard}
         onPress={() => navigateToRootStack.toClassDetail(classItem.id)}
       >
@@ -492,6 +493,19 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text.muted,
     marginTop: spacing.md,
+  },
+  waitlistButton: {
+    backgroundColor: colors.warning.light,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    marginBottom: spacing.sm,
+  },
+  waitlistButtonText: {
+    ...typography.bodySm,
+    color: colors.warning.dark,
+    fontWeight: '600',
+    textAlign: 'center',
   },
 });
 

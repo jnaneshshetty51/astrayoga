@@ -25,7 +25,7 @@ export function QRScannerScreen() {
   const navigation = useNavigation();
   const route = useRoute<QRScannerRouteProps>();
   const { classId, onScanComplete } = route.params || {};
-  
+
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [scanned, setScanned] = useState(false);
   const [scanning, setScanning] = useState(true);
@@ -39,7 +39,7 @@ export function QRScannerScreen() {
     try {
       const { status } = await BarCodeScanner.requestPermissionsAsync();
       setHasPermission(status === 'granted');
-      
+
       if (status !== 'granted') {
         Alert.alert(
           'Camera Permission Required',
@@ -72,7 +72,7 @@ export function QRScannerScreen() {
     setScanned(true);
     setScanning(false);
     setScannedData(data);
-    
+
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     // Parse QR code data
@@ -169,7 +169,7 @@ export function QRScannerScreen() {
           style={styles.closeButton}
           onPress={() => navigation.goBack()}
         >
-          <X size={24} color={colors.white} />
+          <X size={24} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Scan QR Code</Text>
         <View style={styles.headerSpacer} />
@@ -182,12 +182,12 @@ export function QRScannerScreen() {
           style={StyleSheet.absoluteFillObject}
           barCodeTypes={[BarCodeScanner.Constants.BarCodeType.qr]}
         />
-        
+
         {/* Overlay */}
         <View style={styles.overlay}>
           {/* Top overlay */}
           <View style={styles.overlayTop} />
-          
+
           {/* Middle section with scan area */}
           <View style={styles.overlayMiddle}>
             <View style={styles.overlaySide} />
@@ -199,7 +199,7 @@ export function QRScannerScreen() {
             </View>
             <View style={styles.overlaySide} />
           </View>
-          
+
           {/* Bottom overlay */}
           <View style={styles.overlayBottom}>
             <Card style={styles.instructionsCard}>
@@ -214,7 +214,7 @@ export function QRScannerScreen() {
                 </View>
               )}
             </Card>
-            
+
             {scanned && (
               <Button
                 title="Scan Again"
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...typography.h5,
-    color: colors.white,
+    color: '#FFFFFF',
     fontWeight: '600',
   },
   headerSpacer: {

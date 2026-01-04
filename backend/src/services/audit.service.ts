@@ -1,5 +1,6 @@
 import prisma from '../config/database.js'
-import type { AuditLogStatus } from '@prisma/client'
+
+export type AuditLogStatus = 'SUCCESS' | 'WARNING' | 'ERROR' | 'INFO'
 
 export interface CreateAuditLogParams {
     userId?: string
@@ -20,7 +21,7 @@ export class AuditService {
      */
     static async log(params: CreateAuditLogParams) {
         try {
-            return await prisma.auditLog.create({
+            return await (prisma as any).auditLog.create({
                 data: {
                     userId: params.userId,
                     organizationId: params.organizationId,

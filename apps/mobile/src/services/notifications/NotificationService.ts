@@ -15,13 +15,15 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
 // Notification types for deep linking
 export type NotificationData = {
-  type: 'class_reminder' | 'booking_confirmed' | 'booking_cancelled' | 'waitlist_available' | 
-        'payment_success' | 'payment_failed' | 'membership_expiring' | 'promotion' | 'general';
+  type: 'class_reminder' | 'booking_confirmed' | 'booking_cancelled' | 'waitlist_available' |
+  'payment_success' | 'payment_failed' | 'membership_expiring' | 'promotion' | 'general';
   classId?: string;
   bookingId?: string;
   paymentId?: string;
@@ -78,11 +80,11 @@ class NotificationService {
 
       // Get Expo push token
       const token = await this.getExpoPushToken();
-      
+
       if (token) {
         this.expoPushToken = token;
         await this.savePushToken(token);
-        
+
         // Register token with backend
         await this.registerTokenWithBackend(token);
       }
@@ -164,8 +166,8 @@ class NotificationService {
   private async getExpoPushToken(): Promise<string | null> {
     try {
       // Get project ID from app config
-      const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? 
-                       Constants.easConfig?.projectId;
+      const projectId = Constants.expoConfig?.extra?.eas?.projectId ??
+        Constants.easConfig?.projectId;
 
       if (!projectId) {
         console.warn('Project ID not found. Push notifications may not work.');
@@ -297,12 +299,8 @@ class NotificationService {
 
     // Return cleanup function
     return () => {
-      if (this.notificationListener) {
-        Notifications.removeNotificationSubscription(this.notificationListener);
-      }
-      if (this.responseListener) {
-        Notifications.removeNotificationSubscription(this.responseListener);
-      }
+      this.notificationListener?.remove();
+      this.responseListener?.remove();
     };
   }
 
@@ -325,15 +323,15 @@ class NotificationService {
     },
     trigger?: Notifications.NotificationTriggerInput
   ): Promise<string> {
-    const content: Notifications.NotificationContentInput = {
+    const content = {
       title: notification.title,
       body: notification.body,
       data: notification.data as Record<string, unknown>,
       sound: 'default',
       subtitle: notification.subtitle,
       categoryIdentifier: notification.categoryIdentifier,
-      threadIdentifier: notification.threadIdentifier, // Groups notifications by thread
-    };
+      threadIdentifier: notification.threadIdentifier as any, // Groups notifications by thread
+    } as any;
 
     // Add image attachment for rich notifications
     if (notification.imageUrl) {
@@ -341,7 +339,8 @@ class NotificationService {
         {
           identifier: 'notification-image',
           url: notification.imageUrl,
-        },
+          type: 'image',
+        } as any,
       ];
     }
 
@@ -368,7 +367,7 @@ class NotificationService {
     }
   ): Promise<string | null> {
     const reminderTime = new Date(classTime.getTime() - minutesBefore * 60 * 1000);
-    
+
     // Don't schedule if reminder time is in the past
     if (reminderTime <= new Date()) {
       return null;
@@ -393,21 +392,23 @@ class NotificationService {
         {
           identifier: 'class-image',
           url: options.imageUrl,
-        },
+          type: 'image',
+        } as any,
       ];
     }
 
     const identifier = await Notifications.scheduleNotificationAsync({
       content,
       trigger: {
+        type: 'date',
         date: reminderTime,
         channelId: Platform.OS === 'android' ? 'class_reminders' : undefined,
-      },
+      } as any,
     });
 
     // Save the notification ID for cancellation
     await this.saveScheduledNotification(classId, identifier);
-    
+
     return identifier;
   }
 

@@ -52,24 +52,24 @@ export function DataTable<T extends Record<string, any>>({
 
   const handleSort = (column: keyof T | string) => {
     if (!sortable) return;
-    
-    const newDirection = 
-      sortState.column === column && sortState.direction === 'asc' 
-        ? 'desc' 
+
+    const newDirection =
+      sortState.column === column && sortState.direction === 'asc'
+        ? 'desc'
         : 'asc';
-    
-    const newSortState = { column, direction: newDirection };
+
+    const newSortState: SortState = { column, direction: newDirection };
     setSortState(newSortState);
     onSort?.(column, newDirection);
   };
 
   const renderCell = (column: Column<T>, row: T) => {
     const value = column.key ? row[column.key as keyof T] : null;
-    
+
     if (column.render) {
       return column.render(value, row);
     }
-    
+
     return (
       <Text style={styles.cellText} numberOfLines={1}>
         {value !== null && value !== undefined ? String(value) : '-'}
@@ -79,7 +79,7 @@ export function DataTable<T extends Record<string, any>>({
 
   const getSortIcon = (column: Column<T>) => {
     if (!sortable || !column.sortable) return null;
-    
+
     if (sortState.column === column.key) {
       return sortState.direction === 'asc' ? (
         <ChevronUp size={16} color={colors.sage[600]} />
@@ -87,7 +87,7 @@ export function DataTable<T extends Record<string, any>>({
         <ChevronDown size={16} color={colors.sage[600]} />
       );
     }
-    
+
     return <ArrowUpDown size={16} color={colors.text.disabled} />;
   };
 
@@ -112,9 +112,9 @@ export function DataTable<T extends Record<string, any>>({
                 key={String(column.key)}
                 style={[
                   styles.headerCell,
-                  column.width && { width: column.width },
-                  index === 0 && styles.firstCell,
-                  index === columns.length - 1 && styles.lastCell,
+                  column.width ? { width: column.width as any } : undefined,
+                  index === 0 ? styles.firstCell : undefined,
+                  index === columns.length - 1 ? styles.lastCell : undefined,
                 ]}
                 onPress={() => column.sortable && handleSort(column.key)}
                 disabled={!sortable || !column.sortable}
@@ -142,9 +142,9 @@ export function DataTable<T extends Record<string, any>>({
                   key={String(column.key)}
                   style={[
                     styles.cell,
-                    column.width && { width: column.width },
-                    colIndex === 0 && styles.firstCell,
-                    colIndex === columns.length - 1 && styles.lastCell,
+                    column.width ? { width: column.width as any } : undefined,
+                    colIndex === 0 ? styles.firstCell : undefined,
+                    colIndex === columns.length - 1 ? styles.lastCell : undefined,
                   ]}
                 >
                   {renderCell(column, row)}

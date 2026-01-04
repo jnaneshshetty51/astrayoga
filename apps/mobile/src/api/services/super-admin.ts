@@ -39,15 +39,17 @@ export interface SuperAdminOrganization {
   name: string;
   email: string;
   isActive: boolean;
+  status: 'active' | 'inactive' | 'pending' | 'suspended';
   totalUsers: number;
   totalLocations: number;
   totalClasses: number;
+  subscriptionStatus: 'active' | 'inactive' | 'pending' | 'suspended';
   createdAt: string;
 }
 
 export interface GetOrganizationsParams {
   search?: string;
-  status?: 'active' | 'inactive';
+  status?: 'active' | 'inactive' | 'pending' | 'suspended';
   page?: number;
   pageSize?: number;
 }

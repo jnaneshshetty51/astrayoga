@@ -64,20 +64,20 @@ export function PaymentHistoryScreen() {
   const summary = useMemo(() => {
     const currentYear = new Date().getFullYear();
     const thisYearStart = new Date(`${currentYear}-01-01`);
-    
+
     const allPayments = payments.filter(
-      (p) => p.status === 'completed' || p.status === 'paid'
+      (p) => p.status === 'completed'
     );
-    
+
     const totalSpent = allPayments.reduce((sum, p) => sum + p.amount, 0);
-    
+
     const thisYearPayments = allPayments.filter((p) => {
       const paymentDate = new Date(p.createdAt);
       return paymentDate >= thisYearStart;
     });
-    
+
     const thisYear = thisYearPayments.reduce((sum, p) => sum + p.amount, 0);
-    
+
     const pendingAmount = payments
       .filter((p) => p.status === 'pending')
       .reduce((sum, p) => sum + p.amount, 0);
@@ -94,7 +94,7 @@ export function PaymentHistoryScreen() {
     return payments.filter((payment) => {
       // Status filter
       if (statusFilter === 'paid') {
-        if (payment.status !== 'completed' && payment.status !== 'paid') {
+        if (payment.status !== 'completed') {
           return false;
         }
       } else if (statusFilter === 'pending') {
@@ -139,7 +139,6 @@ export function PaymentHistoryScreen() {
   const getStatusBadge = (payment: Payment) => {
     switch (payment.status) {
       case 'completed':
-      case 'paid':
         return <Badge label="Paid" variant="success" size="sm" />;
       case 'pending':
         return <Badge label="Pending" variant="warning" size="sm" />;

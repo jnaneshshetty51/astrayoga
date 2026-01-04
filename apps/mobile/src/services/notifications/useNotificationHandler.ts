@@ -26,37 +26,37 @@ export function useNotificationHandler() {
       case 'class_reminder':
       case 'waitlist_available':
         if (data.classId) {
-          navigation.navigate('ClassDetail' as never, { classId: data.classId } as never);
+          navigation.navigate('ClassDetail' as any, { classId: data.classId } as any);
         }
         break;
 
       case 'booking_confirmed':
       case 'booking_cancelled':
         if (data.bookingId && data.classId) {
-          navigation.navigate('BookingConfirmation' as never, {
+          navigation.navigate('BookingConfirmation' as any, {
             classId: data.classId,
             bookingId: data.bookingId,
-          } as never);
+          } as any);
         } else {
           // Navigate to schedule screen
-          navigation.navigate('ClientMain' as never, { screen: 'Schedule' } as never);
+          navigation.navigate('ClientMain' as any, { screen: 'Schedule' } as any);
         }
         break;
 
       case 'payment_success':
       case 'payment_failed':
-        navigation.navigate('PaymentHistory' as never);
+        navigation.navigate('PaymentHistory' as any);
         break;
 
       case 'membership_expiring':
-        navigation.navigate('MembershipRenewal' as never);
+        navigation.navigate('MembershipRenewal' as any);
         break;
 
       case 'promotion':
       case 'general':
       default:
         // Navigate to notifications screen
-        navigation.navigate('Notifications' as never);
+        navigation.navigate('Notifications' as any);
         break;
     }
   }, [navigation]);
@@ -110,7 +110,7 @@ export function useNotificationHandler() {
   // Mark navigation as ready and process pending navigation
   const onNavigationReady = useCallback(() => {
     isNavigationReady.current = true;
-    
+
     // Process any pending navigation
     if (pendingNavigation.current) {
       handleNotificationNavigation(pendingNavigation.current);

@@ -2,7 +2,6 @@ import { Response, NextFunction } from 'express'
 import prisma from '../config/database.js'
 import { AuthRequest } from '../middleware/auth.js'
 import { AuditService } from '../services/audit.service.js'
-import { AuditService } from '../services/audit.service.js'
 
 // Organizations Management
 export const getOrganizations = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -91,11 +90,13 @@ export const getOrganizations = async (req: AuthRequest, res: Response, next: Ne
         })
 
         // Log the audit action
-        await AuditService.logUserAction(req.user!.id, 'viewed', 'Organizations', {
-            ipAddress: req.ip,
-            userAgent: req.get('user-agent'),
-            metadata: { filters: { search, status, page, pageSize } },
-        })
+        if (req.userId) {
+            await AuditService.logUserAction(req.userId, 'viewed', 'Organizations', {
+                ipAddress: req.ip,
+                userAgent: req.get('user-agent'),
+                metadata: { filters: { search, status, page, pageSize } },
+            })
+        }
     } catch (error) {
         next(error)
     }
@@ -187,19 +188,21 @@ export const updateOrganization = async (req: AuthRequest, res: Response, next: 
         })
 
         // Log the audit action
-        await AuditService.logUserAction(req.user!.id, 'updated', 'Organization', {
-            resourceId: id,
-            organizationId: id,
-            details: `Updated organization: ${organization.name}`,
-            ipAddress: req.ip,
-            userAgent: req.get('user-agent'),
-            metadata: {
-                changes: {
-                    name: name !== oldOrg.name ? { old: oldOrg.name, new: name } : undefined,
-                    isActive: isActive !== undefined && isActive !== oldOrg.isActive ? { old: oldOrg.isActive, new: isActive } : undefined,
+        if (req.userId) {
+            await AuditService.logOrganizationAction(id, 'updated', 'Organization', {
+                userId: req.userId,
+                resourceId: id,
+                details: `Updated organization: ${organization.name}`,
+                ipAddress: req.ip,
+                userAgent: req.get('user-agent'),
+                metadata: {
+                    changes: {
+                        name: name !== oldOrg.name ? { old: oldOrg.name, new: name } : undefined,
+                        isActive: isActive !== undefined && isActive !== oldOrg.isActive ? { old: oldOrg.isActive, new: isActive } : undefined,
+                    },
                 },
-            },
-        })
+            })
+        }
 
         res.json({
             success: true,
@@ -233,14 +236,16 @@ export const deleteOrganization = async (req: AuthRequest, res: Response, next: 
         }
 
         // Log the audit action before deletion
-        await AuditService.logUserAction(req.user!.id, 'deleted', 'Organization', {
-            resourceId: id,
-            organizationId: id,
-            details: `Deleted organization: ${organization.name}`,
-            ipAddress: req.ip,
-            userAgent: req.get('user-agent'),
-            status: 'WARNING',
-        })
+        if (req.userId) {
+            await AuditService.logOrganizationAction(id, 'deleted', 'Organization', {
+                userId: req.userId,
+                resourceId: id,
+                details: `Deleted organization: ${organization.name}`,
+                ipAddress: req.ip,
+                userAgent: req.get('user-agent'),
+                status: 'WARNING',
+            })
+        }
 
         // Delete organization (cascade will delete related records)
         await prisma.organization.delete({
@@ -442,22 +447,24 @@ export const updatePlatformSettings = async (req: AuthRequest, res: Response, ne
         })
 
         // Log the audit action
-        await AuditService.logUserAction(req.user!.id, 'updated', 'Platform Settings', {
-            resourceId: 'global',
-            details: 'Updated platform settings',
-            ipAddress: req.ip,
-            userAgent: req.get('user-agent'),
-            metadata: {
-                changes: {
-                    maintenanceMode: maintenanceMode !== undefined && maintenanceMode !== oldSettings?.maintenanceMode
-                        ? { old: oldSettings?.maintenanceMode, new: maintenanceMode }
-                        : undefined,
-                    signupEnabled: signupEnabled !== undefined && signupEnabled !== oldSettings?.signupEnabled
-                        ? { old: oldSettings?.signupEnabled, new: signupEnabled }
-                        : undefined,
+        if (req.userId) {
+            await AuditService.logUserAction(req.userId, 'updated', 'Platform Settings', {
+                resourceId: 'global',
+                details: 'Updated platform settings',
+                ipAddress: req.ip,
+                userAgent: req.get('user-agent'),
+                metadata: {
+                    changes: {
+                        maintenanceMode: maintenanceMode !== undefined && maintenanceMode !== oldSettings?.maintenanceMode
+                            ? { old: oldSettings?.maintenanceMode, new: maintenanceMode }
+                            : undefined,
+                        signupEnabled: signupEnabled !== undefined && signupEnabled !== oldSettings?.signupEnabled
+                            ? { old: oldSettings?.signupEnabled, new: signupEnabled }
+                            : undefined,
+                    },
                 },
-            },
-        })
+            })
+        }
 
         res.json({
             success: true,
@@ -546,11 +553,13 @@ export const getAllPayments = async (req: AuthRequest, res: Response, next: Next
         })
 
         // Log the audit action
-        await AuditService.logUserAction(req.user!.id, 'viewed', 'All Payments', {
-            ipAddress: req.ip,
-            userAgent: req.get('user-agent'),
-            metadata: { filters: { status, search, organizationId, startDate, endDate } },
-        })
+        if (req.userId) {
+            await AuditService.logUserAction(req.userId, 'viewed', 'All Payments', {
+                ipAddress: req.ip,
+                userAgent: req.get('user-agent'),
+                metadata: { filters: { status, search, organizationId, startDate, endDate } },
+            })
+        }
     } catch (error) {
         next(error)
     }
@@ -667,7 +676,7 @@ export const getAuditLogs = async (req: AuthRequest, res: Response, next: NextFu
         }
 
         const [logs, total] = await Promise.all([
-            prisma.auditLog.findMany({
+            (prisma as any).auditLog.findMany({
                 where,
                 include: {
                     user: {
@@ -689,11 +698,11 @@ export const getAuditLogs = async (req: AuthRequest, res: Response, next: NextFu
                 skip,
                 take: limitNum,
             }),
-            prisma.auditLog.count({ where }),
+            (prisma as any).auditLog.count({ where }),
         ])
 
         // Transform logs to match frontend format
-        const transformedLogs = logs.map((log) => ({
+        const transformedLogs = logs.map((log: any) => ({
             id: log.id,
             timestamp: log.createdAt.toISOString(),
             user: log.user?.name || 'System',

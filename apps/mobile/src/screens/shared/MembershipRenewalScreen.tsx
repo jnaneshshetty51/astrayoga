@@ -38,7 +38,7 @@ const PAYMENT_METHODS = [
 export function MembershipRenewalScreen() {
   const navigateToRootStack = useNavigateToRootStack();
   const { user } = useAuth();
-  
+
   // Fetch data from API
   const { data: membershipData } = useCurrentMembership();
   const { data: plansData, isLoading: isLoadingPlans } = useMembershipPlans();
@@ -52,7 +52,7 @@ export function MembershipRenewalScreen() {
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoResponse, setPromoResponse] = useState<ValidatePromoCodeResponse | null>(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  
+
   const validatePromoMutation = useValidatePromoCode();
 
   // Calculate days remaining
@@ -197,7 +197,7 @@ export function MembershipRenewalScreen() {
       }
     } catch (error: any) {
       console.error('Payment error:', error);
-      
+
       // Track payment failure
       analytics.trackPayment('failed', {
         paymentId: `failed-${Date.now()}`,
@@ -212,7 +212,7 @@ export function MembershipRenewalScreen() {
         screenName: 'MembershipRenewal',
         action: 'payment_processing',
       });
-      
+
       // Handle specific error cases
       if (error.message?.includes('cancelled') || error.message?.includes('Payment was cancelled')) {
         Alert.alert('Payment Cancelled', 'Payment was cancelled. You can try again when ready.');
@@ -336,7 +336,7 @@ export function MembershipRenewalScreen() {
 
                 {selectedPlanId === plan.id && (
                   <View style={styles.planFeatures}>
-                    {plan.features.map((feature, index) => (
+                    {plan.features.map((feature: string, index: number) => (
                       <View key={index} style={styles.featureRow}>
                         <CheckCircle size={14} color={colors.sage[500]} />
                         <Text style={styles.featureText}>{feature}</Text>
@@ -378,10 +378,10 @@ export function MembershipRenewalScreen() {
                     <Text style={styles.removePromoText}>Remove</Text>
                   </TouchableOpacity>
                 </View>
-                <Badge 
-                  label={`-${formatCurrency(discountAmount)}`} 
-                  variant="success" 
-                  size="sm" 
+                <Badge
+                  label={`-${formatCurrency(discountAmount)}`}
+                  variant="success"
+                  size="sm"
                 />
               </>
             ) : (
@@ -438,7 +438,7 @@ export function MembershipRenewalScreen() {
                 style={[
                   styles.paymentMethodText,
                   selectedPayment === method.id &&
-                    styles.paymentMethodTextSelected,
+                  styles.paymentMethodTextSelected,
                 ]}
               >
                 {method.name}
