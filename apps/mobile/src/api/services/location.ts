@@ -3,7 +3,7 @@ import { API_CONFIG } from '../config';
 import type { ApiResponse } from '../types';
 
 // Types
-export interface LocationStats {
+export interface AdminLocationStats {
   totalClasses: number;
   totalClients: number;
   totalStaff: number;
@@ -48,7 +48,7 @@ export interface LocationStaff {
   isActive: boolean;
 }
 
-export interface LocationSettings {
+export interface AdminLocationSettings {
   id: string;
   name: string;
   address?: string;
@@ -94,8 +94,8 @@ class LocationService {
   /**
    * Get location statistics
    */
-  static async getStats(): Promise<LocationStats> {
-    const response = await apiClient.get<ApiResponse<LocationStats>>(
+  static async getStats(): Promise<AdminLocationStats> {
+    const response = await apiClient.get<ApiResponse<AdminLocationStats>>(
       API_CONFIG.ENDPOINTS.LOCATION.STATS
     );
 
@@ -109,8 +109,8 @@ class LocationService {
   /**
    * Get location profile/info
    */
-  static async getProfile(): Promise<LocationSettings> {
-    const response = await apiClient.get<ApiResponse<{ location: LocationSettings }>>(
+  static async getProfile(): Promise<AdminLocationSettings> {
+    const response = await apiClient.get<ApiResponse<{ location: AdminLocationSettings }>>(
       API_CONFIG.ENDPOINTS.LOCATION.PROFILE
     );
 
@@ -219,8 +219,8 @@ class LocationService {
   /**
    * Get location settings
    */
-  static async getSettings(): Promise<LocationSettings> {
-    const response = await apiClient.get<ApiResponse<{ settings: LocationSettings }>>(
+  static async getSettings(): Promise<AdminLocationSettings> {
+    const response = await apiClient.get<ApiResponse<{ settings: AdminLocationSettings }>>(
       API_CONFIG.ENDPOINTS.LOCATION.SETTINGS.GET
     );
 
@@ -234,8 +234,8 @@ class LocationService {
   /**
    * Update location settings
    */
-  static async updateSettings(data: Partial<LocationSettings>): Promise<LocationSettings> {
-    const response = await apiClient.put<ApiResponse<{ settings: LocationSettings }>>(
+  static async updateSettings(data: Partial<AdminLocationSettings>): Promise<AdminLocationSettings> {
+    const response = await apiClient.put<ApiResponse<{ settings: AdminLocationSettings }>>(
       API_CONFIG.ENDPOINTS.LOCATION.SETTINGS.UPDATE,
       data
     );
@@ -283,7 +283,7 @@ export default LocationService;
 
 // Mock service for development
 export const MockLocationService = {
-  getStats: async (): Promise<LocationStats> => {
+  getStats: async (): Promise<AdminLocationStats> => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     return {
       totalClasses: 24,
@@ -296,7 +296,7 @@ export const MockLocationService = {
       activeMemberships: 120,
     };
   },
-  getProfile: async (): Promise<LocationSettings> => {
+  getProfile: async (): Promise<AdminLocationSettings> => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     return {
       id: '1',
@@ -320,7 +320,7 @@ export const MockLocationService = {
     await new Promise((resolve) => setTimeout(resolve, 500));
     return [];
   },
-  getSettings: async (): Promise<LocationSettings> => {
+  getSettings: async (): Promise<AdminLocationSettings> => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     return {
       id: '1',
@@ -328,7 +328,7 @@ export const MockLocationService = {
       isActive: true,
     };
   },
-  updateSettings: async (data: Partial<LocationSettings>): Promise<LocationSettings> => {
+  updateSettings: async (data: Partial<AdminLocationSettings>): Promise<AdminLocationSettings> => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     return {
       id: '1',

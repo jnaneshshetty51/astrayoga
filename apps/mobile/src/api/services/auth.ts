@@ -50,7 +50,7 @@ export const AuthService = {
   async logout(): Promise<void> {
     try {
       // Notify backend (optional - may fail if token expired)
-      await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT).catch(() => {});
+      await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT).catch(() => { });
     } finally {
       // Always clear local tokens
       await TokenManager.clearTokens();
@@ -88,7 +88,7 @@ const MOCK_USERS: Record<string, User> = {
     name: 'Priya Sharma',
     email: 'priya@example.com',
     phone: '9876543210',
-    role: 'client',
+    role: 'CLIENT',
     membershipType: 'Monthly Unlimited',
     membershipExpiry: '2026-02-15',
     createdAt: '2025-06-01T00:00:00Z',
@@ -99,7 +99,7 @@ const MOCK_USERS: Record<string, User> = {
     name: 'Rahul Kumar',
     email: 'rahul@example.com',
     phone: '9876543211',
-    role: 'instructor',
+    role: 'INSTRUCTOR',
     createdAt: '2025-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
   },
@@ -129,7 +129,7 @@ export const MockAuthService = {
       name: 'New User',
       email: 'user@example.com',
       phone: data.phone,
-      role: 'client' as const,
+      role: 'CLIENT' as const,
       membershipType: 'Trial',
       membershipExpiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
         .toISOString()

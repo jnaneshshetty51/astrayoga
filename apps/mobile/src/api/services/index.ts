@@ -27,8 +27,8 @@ export type {
 } from './organization';
 export { default as LocationService, MockLocationService } from './location';
 export type {
-  LocationStats,
-  LocationSettings,
+  AdminLocationStats,
+  AdminLocationSettings,
   LocationClass,
   LocationClient,
   LocationStaff,

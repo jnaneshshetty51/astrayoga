@@ -40,8 +40,9 @@ export class SSEService {
     }
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
-      const url = `${apiUrl}/events?token=${encodeURIComponent(authToken)}`;
+      // Remove /api suffix if present, since we'll add /api/events
+      const baseUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003').replace(/\/api\/?$/, '');
+      const url = `${baseUrl}/api/events?token=${encodeURIComponent(authToken)}`;
 
       this.eventSource = new EventSource(url);
 

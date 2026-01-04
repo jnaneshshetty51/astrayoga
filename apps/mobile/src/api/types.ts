@@ -54,7 +54,7 @@ export interface User {
   email: string;
   phone: string;
   role: UserRole;
-  profileImage?: string;
+  profileImage?: string | null;
   membershipType?: string;
   membershipExpiry?: string;
   organizationId?: string;

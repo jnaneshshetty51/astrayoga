@@ -19,7 +19,8 @@ export function NetworkProvider({ children }: NetworkProviderProps) {
     isConnected: null,
     isInternetReachable: null,
     type: NetInfoStateType.unknown,
-  });
+    details: null,
+  } as any);
 
   useEffect(() => {
     // Get initial network state

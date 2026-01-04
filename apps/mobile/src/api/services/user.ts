@@ -90,7 +90,7 @@ const MOCK_USER: User = {
   name: 'Priya Sharma',
   email: 'priya@example.com',
   phone: '9876543210',
-  role: 'client',
+  role: 'CLIENT',
   membershipType: 'Monthly Unlimited',
   membershipExpiry: '2026-02-15',
   createdAt: '2025-06-01T00:00:00Z',

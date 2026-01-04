@@ -31,13 +31,13 @@ export interface ExportButtonProps {
 // Simple CSV generator
 const generateCSV = (data: any[], headers?: string[]): string => {
   if (!data || data.length === 0) return '';
-  
+
   const keys = headers || Object.keys(data[0] || {});
   const csvRows: string[] = [];
-  
+
   // Headers
   csvRows.push(keys.join(','));
-  
+
   // Data rows
   data.forEach(row => {
     const values = keys.map(key => {
@@ -54,7 +54,7 @@ const generateCSV = (data: any[], headers?: string[]): string => {
     });
     csvRows.push(values.join(','));
   });
-  
+
   return csvRows.join('\n');
 };
 
@@ -73,12 +73,12 @@ export function ExportButton({
   const handleExportCSV = async () => {
     try {
       setIsExporting(true);
-      
+
       if (onExportCSV) {
         await onExportCSV();
       } else if (data) {
         const csvContent = generateCSV(data);
-        
+
         if (Platform.OS === 'web') {
           // Web download - use Share API which works cross-platform
           if (typeof navigator !== 'undefined' && (navigator as any).share) {
@@ -106,7 +106,7 @@ export function ExportButton({
           });
         }
       }
-      
+
       setLastExportType('csv');
       setTimeout(() => setLastExportType(null), 2000);
       Alert.alert('Success', 'Data exported successfully');
@@ -120,13 +120,13 @@ export function ExportButton({
   const handleExportPDF = async () => {
     try {
       setIsExporting(true);
-      
+
       if (onExportPDF) {
         await onExportPDF();
       } else {
         Alert.alert('PDF Export', 'PDF export functionality requires additional setup');
       }
-      
+
       setLastExportType('pdf');
       setTimeout(() => setLastExportType(null), 2000);
     } catch (error: any) {
@@ -138,7 +138,7 @@ export function ExportButton({
 
   const showExportMenu = () => {
     const exportOptions: ExportOption[] = options || [];
-    
+
     if (!options) {
       if (onExportCSV || data) {
         exportOptions.push({
@@ -168,13 +168,17 @@ export function ExportButton({
     }
 
     // Multiple options, show alert
+    const buttons: any[] = exportOptions.map(option => ({
+      text: option.label,
+      onPress: () => option.onExport(),
+    }));
+
+    buttons.push({ text: 'Cancel', style: 'cancel' });
+
     Alert.alert(
       'Export Data',
       'Choose export format:',
-      exportOptions.map(option => ({
-        text: option.label,
-        onPress: () => option.onExport(),
-      })).concat([{ text: 'Cancel', style: 'cancel' }])
+      buttons
     );
   };
 
@@ -200,13 +204,12 @@ export function ExportButton({
     <Button
       variant="secondary"
       size="sm"
-      icon={lastExportType ? CheckCircle : Download}
+      title={isExporting ? 'Exporting...' : lastExportType ? 'Exported!' : 'Export'}
+      icon={lastExportType ? <CheckCircle size={16} color={colors.text.inverse} /> : <Download size={16} color={colors.text.inverse} />}
       onPress={showExportMenu}
       disabled={isExporting}
       style={style}
-    >
-      {isExporting ? 'Exporting...' : lastExportType ? 'Exported!' : 'Export'}
-    </Button>
+    />
   );
 }
 

@@ -1,31 +1,36 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
-import { useLocationProfile, useLocationStats, useLocationSettings, useUpdateLocationSettings as useUpdateLocationSettingsHook } from '../hooks/useLocation';
-import type { LocationProfile, LocationStats, LocationSettings } from '../api/types';
+import {
+  AdminLocationStats,
+  AdminLocationSettings as LocationSettingsType,
+} from '../api/services/location';
+import type { LocationProfile } from '../api/types';
+
+import { useLocationProfile, useAdminLocationStats, useAdminLocationSettings, useUpdateAdminLocationSettings as useUpdateLocationSettingsHook } from '../hooks/useLocation';
 
 interface LocationContextType {
   // Current location
-  currentLocation: LocationProfile | null;
+  currentLocation: LocationSettingsType | null;
   isLoadingLocation: boolean;
   refreshLocation: () => Promise<void>;
-  
+
   // Location stats
-  stats: LocationStats | null;
+  stats: AdminLocationStats | null;
   isLoadingStats: boolean;
   refreshStats: () => Promise<void>;
-  
+
   // Location settings
-  settings: LocationSettings | null;
+  settings: LocationSettingsType | null;
   isLoadingSettings: boolean;
   refreshSettings: () => Promise<void>;
-  
+
   // Location operations
-  updateSettings: (newSettings: Partial<LocationSettings>) => Promise<void>;
-  
+  updateSettings: (newSettings: Partial<LocationSettingsType>) => Promise<void>;
+
   // Location metadata
   locationId: string | null;
   isLocationActive: boolean;
-  
+
   // Actions
   clearLocation: () => void;
 }
@@ -39,10 +44,10 @@ interface LocationProviderProps {
 
 export function LocationProvider({ children, locationId: overrideLocationId }: LocationProviderProps) {
   const { user } = useAuth();
-  
+
   // Determine location ID - use override, then user's locationId, or null
   const locationId = overrideLocationId || user?.locationId || null;
-  
+
   // Determine if user is a location manager
   const isLocationManager = user?.role === 'LOCATION_MANAGER';
   const shouldFetch = isLocationManager && !!locationId;
@@ -52,21 +57,21 @@ export function LocationProvider({ children, locationId: overrideLocationId }: L
     data: locationData,
     isLoading: isLoadingLocation,
     refetch: refetchLocation,
-  } = useLocationProfile(locationId);
+  } = useLocationProfile(locationId || undefined);
 
   // Fetch location stats (LocationService fetches current user's location)
   const {
     data: statsData,
     isLoading: isLoadingStats,
-    refetch: refetchStats,
-  } = useLocationStats(locationId);
+    refetch: refreshStatsFn,
+  } = useAdminLocationStats(locationId || undefined);
 
   // Fetch location settings (LocationService fetches current user's location)
   const {
     data: settingsData,
     isLoading: isLoadingSettings,
-    refetch: refetchSettings,
-  } = useLocationSettings(locationId);
+    refetch: refreshSettingsFn,
+  } = useAdminLocationSettings(locationId || undefined);
 
   // Update settings mutation
   const updateSettingsMutation = useUpdateLocationSettingsHook();
@@ -80,14 +85,14 @@ export function LocationProvider({ children, locationId: overrideLocationId }: L
   };
 
   const refreshStats = async () => {
-    await refetchStats();
+    await refreshStatsFn();
   };
 
   const refreshSettings = async () => {
-    await refetchSettings();
+    await refreshSettingsFn();
   };
 
-  const updateSettings = async (newSettings: Partial<LocationSettings>) => {
+  const updateSettings = async (newSettings: Partial<LocationSettingsType>) => {
     await updateSettingsMutation.mutateAsync(newSettings);
     await refreshSettings();
   };

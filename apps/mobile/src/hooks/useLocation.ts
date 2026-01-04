@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import LocationService, {
-  type LocationStats,
-  type LocationSettings,
+  type AdminLocationStats,
+  type AdminLocationSettings,
   type LocationClass,
   type LocationClient,
   type LocationStaff,
@@ -46,7 +46,7 @@ export const locationKeys = {
 /**
  * Hook to fetch location statistics
  */
-export function useLocationStats(locationId?: string) {
+export function useAdminLocationStats(locationId?: string) {
   return useQuery({
     queryKey: locationKeys.stats(locationId),
     queryFn: () => LocationService.getStats(),
@@ -99,7 +99,7 @@ export function useLocationStaff(params?: GetLocationStaffParams) {
 /**
  * Hook to fetch location settings
  */
-export function useLocationSettings(locationId?: string) {
+export function useAdminLocationSettings(locationId?: string) {
   return useQuery({
     queryKey: locationKeys.settings(locationId),
     queryFn: () => LocationService.getSettings(),
@@ -110,11 +110,11 @@ export function useLocationSettings(locationId?: string) {
 /**
  * Hook to update location settings
  */
-export function useUpdateLocationSettings() {
+export function useUpdateAdminLocationSettings() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: Partial<LocationSettings>) => LocationService.updateSettings(data),
+    mutationFn: (data: Partial<AdminLocationSettings>) => LocationService.updateSettings(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: locationKeys.settings() });
       queryClient.invalidateQueries({ queryKey: locationKeys.profile() });

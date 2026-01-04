@@ -1,5 +1,4 @@
-import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle, StyleProp, ImageStyle } from 'react-native';
 import { OptimizedImage } from './OptimizedImage';
 import { colors, borderRadius, typography } from '../../theme';
 
@@ -7,7 +6,7 @@ interface AvatarProps {
   source?: { uri: string } | number;
   name?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 const sizeMap = {
@@ -38,21 +37,21 @@ export function Avatar({ source, name, size = 'md', style }: AvatarProps) {
   };
 
   if (source) {
-    const imageSource = typeof source === 'object' && 'uri' in source 
-      ? source.uri 
+    const imageSource = typeof source === 'object' && 'uri' in source
+      ? source.uri
       : typeof source === 'number'
-      ? source
-      : undefined;
-      
+        ? source
+        : undefined;
+
     return (
       <OptimizedImage
         source={imageSource || source}
         style={[
-          styles.image,
-          { width: dimension, height: dimension, borderRadius: dimension / 2 },
-          style,
+          styles.image as any,
+          { width: dimension, height: dimension, borderRadius: dimension / 2 } as any,
+          style as any,
         ]}
-        resizeMode="cover"
+        contentFit="cover"
         priority="normal"
       />
     );

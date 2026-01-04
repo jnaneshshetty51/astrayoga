@@ -4,8 +4,11 @@
 export const API_CONFIG = {
   // Base URL for the API
   // Development: Use your local backend or ngrok URL
-  // Production: Use your production API URL
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api',
+  // Production: Use your production API URL (without /api suffix)
+  // Examples:
+  //   Development: http://localhost:3003
+  //   Production: https://api.astrayoga.in
+  BASE_URL: (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003').replace(/\/api\/?$/, ''),
   
   // Request timeout in milliseconds
   TIMEOUT: 30000,
@@ -17,164 +20,164 @@ export const API_CONFIG = {
   ENDPOINTS: {
     // Auth
     AUTH: {
-      LOGIN: '/auth/login',
-      VERIFY_OTP: '/auth/verify-otp',
-      REFRESH_TOKEN: '/auth/refresh',
-      LOGOUT: '/auth/logout',
+      LOGIN: '/api/auth/login',
+      VERIFY_OTP: '/api/auth/verify-otp',
+      REFRESH_TOKEN: '/api/auth/refresh',
+      LOGOUT: '/api/auth/logout',
     },
     
     // User
     USER: {
-      PROFILE: '/user/profile',
-      UPDATE_PROFILE: '/user/profile',
-      CHANGE_PHONE: '/user/change-phone',
-      UPLOAD_IMAGE: '/user/upload-image',
+      PROFILE: '/api/user/profile',
+      UPDATE_PROFILE: '/api/user/profile',
+      CHANGE_PHONE: '/api/user/change-phone',
+      UPLOAD_IMAGE: '/api/user/upload-image',
     },
     
     // Classes
     CLASSES: {
-      LIST: '/classes',
-      DETAIL: (id: string) => `/classes/${id}`,
-      BOOK: (id: string) => `/classes/${id}/book`,
-      CANCEL: (id: string) => `/classes/${id}/cancel`,
-      WAITLIST: (id: string) => `/classes/${id}/waitlist`,
+      LIST: '/api/classes',
+      DETAIL: (id: string) => `/api/classes/${id}`,
+      BOOK: (id: string) => `/api/classes/${id}/book`,
+      CANCEL: (id: string) => `/api/classes/${id}/cancel`,
+      WAITLIST: (id: string) => `/api/classes/${id}/waitlist`,
     },
     
     // Bookings
     BOOKINGS: {
-      LIST: '/bookings',
-      DETAIL: (id: string) => `/bookings/${id}`,
-      CANCEL: (id: string) => `/bookings/${id}/cancel`,
-      UPCOMING: '/bookings/upcoming',
-      PAST: '/bookings/past',
+      LIST: '/api/bookings',
+      DETAIL: (id: string) => `/api/bookings/${id}`,
+      CANCEL: (id: string) => `/api/bookings/${id}/cancel`,
+      UPCOMING: '/api/bookings/upcoming',
+      PAST: '/api/bookings/past',
     },
     
     // Membership
     MEMBERSHIP: {
-      CURRENT: '/membership',
-      PLANS: '/membership/plans',
-      RENEW: '/membership/renew',
-      HISTORY: '/membership/history',
-      VALIDATE_PROMO: '/membership/validate-promo',
+      CURRENT: '/api/membership',
+      PLANS: '/api/membership/plans',
+      RENEW: '/api/membership/renew',
+      HISTORY: '/api/membership/history',
+      VALIDATE_PROMO: '/api/membership/validate-promo',
     },
     
     // Payments
     PAYMENTS: {
-      LIST: '/payments',
-      DETAIL: (id: string) => `/payments/${id}`,
-      INITIATE: '/payments/initiate',
-      VERIFY: '/payments/verify',
+      LIST: '/api/payments',
+      DETAIL: (id: string) => `/api/payments/${id}`,
+      INITIATE: '/api/payments/initiate',
+      VERIFY: '/api/payments/verify',
     },
     
     // Attendance
     ATTENDANCE: {
-      HISTORY: '/attendance',
-      STATS: '/attendance/stats',
+      HISTORY: '/api/attendance',
+      STATS: '/api/attendance/stats',
     },
     
     // Notifications
     NOTIFICATIONS: {
-      LIST: '/notifications',
-      MARK_READ: (id: string) => `/notifications/${id}/read`,
-      MARK_ALL_READ: '/notifications/read-all',
-      DELETE: (id: string) => `/notifications/${id}`,
+      LIST: '/api/notifications',
+      MARK_READ: (id: string) => `/api/notifications/${id}/read`,
+      MARK_ALL_READ: '/api/notifications/read-all',
+      DELETE: (id: string) => `/api/notifications/${id}`,
     },
     
     // Instructor specific
     INSTRUCTOR: {
-      SCHEDULE: '/instructor/schedule',
-      TODAY: '/instructor/today',
-      EARNINGS: '/instructor/earnings',
-      MARK_ATTENDANCE: (classId: string) => `/instructor/classes/${classId}/attendance`,
-      PAYOUT_HISTORY: '/instructor/payouts',
-      CHECK_IN_QR: (bookingId: string) => `/instructor/check-in/${bookingId}`,
+      SCHEDULE: '/api/instructor/schedule',
+      TODAY: '/api/instructor/today',
+      EARNINGS: '/api/instructor/earnings',
+      MARK_ATTENDANCE: (classId: string) => `/api/instructor/classes/${classId}/attendance`,
+      PAYOUT_HISTORY: '/api/instructor/payouts',
+      CHECK_IN_QR: (bookingId: string) => `/api/instructor/check-in/${bookingId}`,
     },
     
     // QR Code Check-in (for students)
     QR_CHECK_IN: {
-      CHECK_IN: '/check-in/qr',
+      CHECK_IN: '/api/check-in/qr',
     },
     
     // Feedback
     FEEDBACK: {
-      SUBMIT: '/feedback',
+      SUBMIT: '/api/feedback',
     },
     
     // Support
     SUPPORT: {
-      CREATE_TICKET: '/support/tickets',
-      TICKETS: '/support/tickets',
+      CREATE_TICKET: '/api/support/tickets',
+      TICKETS: '/api/support/tickets',
     },
     
     // Account
     ACCOUNT: {
-      DELETE: '/user/account/delete',
+      DELETE: '/api/user/account/delete',
     },
     
     // Chat
     CHAT: {
-      LIST: '/chat/conversations',
-      MESSAGES: (chatId: string) => `/chat/${chatId}/messages`,
-      SEND: '/chat/messages',
-      START: '/chat/start',
+      LIST: '/api/chat/conversations',
+      MESSAGES: (chatId: string) => `/api/chat/${chatId}/messages`,
+      SEND: '/api/chat/messages',
+      START: '/api/chat/start',
     },
     
     // Refunds (Admin)
     REFUNDS: {
-      LIST: '/admin/refunds',
-      DETAIL: (id: string) => `/admin/refunds/${id}`,
-      PROCESS: (id: string) => `/admin/refunds/${id}/process`,
+      LIST: '/api/admin/refunds',
+      DETAIL: (id: string) => `/api/admin/refunds/${id}`,
+      PROCESS: (id: string) => `/api/admin/refunds/${id}/process`,
     },
     
     // Admin endpoints
     ADMIN: {
       CLASSES: {
-        LIST: '/admin/classes',
-        CREATE: '/admin/classes',
-        UPDATE: (id: string) => `/admin/classes/${id}`,
-        DELETE: (id: string) => `/admin/classes/${id}`,
+        LIST: '/api/admin/classes',
+        CREATE: '/api/admin/classes',
+        UPDATE: (id: string) => `/api/admin/classes/${id}`,
+        DELETE: (id: string) => `/api/admin/classes/${id}`,
       },
       CLIENTS: {
-        LIST: '/admin/clients',
-        CREATE: '/admin/clients',
-        UPDATE: (id: string) => `/admin/clients/${id}`,
-        DELETE: (id: string) => `/admin/clients/${id}`,
+        LIST: '/api/admin/clients',
+        CREATE: '/api/admin/clients',
+        UPDATE: (id: string) => `/api/admin/clients/${id}`,
+        DELETE: (id: string) => `/api/admin/clients/${id}`,
       },
       INSTRUCTORS: {
-        LIST: '/admin/instructors',
-        CREATE: '/admin/instructors',
-        UPDATE: (id: string) => `/admin/instructors/${id}`,
-        DELETE: (id: string) => `/admin/instructors/${id}`,
+        LIST: '/api/admin/instructors',
+        CREATE: '/api/admin/instructors',
+        UPDATE: (id: string) => `/api/admin/instructors/${id}`,
+        DELETE: (id: string) => `/api/admin/instructors/${id}`,
       },
       LEADS: {
-        LIST: '/admin/leads',
-        CREATE: '/admin/leads',
-        UPDATE: (id: string) => `/admin/leads/${id}`,
-        DELETE: (id: string) => `/admin/leads/${id}`,
+        LIST: '/api/admin/leads',
+        CREATE: '/api/admin/leads',
+        UPDATE: (id: string) => `/api/admin/leads/${id}`,
+        DELETE: (id: string) => `/api/admin/leads/${id}`,
       },
     },
     
     // Super Admin endpoints
     SUPER_ADMIN: {
       ORGANIZATIONS: {
-        LIST: '/super-admin/organizations',
-        DETAIL: (id: string) => `/super-admin/organizations/${id}`,
-        UPDATE: (id: string) => `/super-admin/organizations/${id}`,
-        DELETE: (id: string) => `/super-admin/organizations/${id}`,
+        LIST: '/api/super-admin/organizations',
+        DETAIL: (id: string) => `/api/super-admin/organizations/${id}`,
+        UPDATE: (id: string) => `/api/super-admin/organizations/${id}`,
+        DELETE: (id: string) => `/api/super-admin/organizations/${id}`,
       },
       PLATFORM: {
-        STATS: '/super-admin/platform/stats',
-        HEALTH: '/super-admin/platform/health',
-        SETTINGS: '/super-admin/platform/settings',
+        STATS: '/api/super-admin/platform/stats',
+        HEALTH: '/api/super-admin/platform/health',
+        SETTINGS: '/api/super-admin/platform/settings',
       },
       PAYMENTS: {
-        LIST: '/super-admin/payments',
+        LIST: '/api/super-admin/payments',
       },
       SUBSCRIPTIONS: {
-        LIST: '/super-admin/subscriptions',
+        LIST: '/api/super-admin/subscriptions',
       },
       AUDIT_LOGS: {
-        LIST: '/super-admin/audit-logs',
+        LIST: '/api/super-admin/audit-logs',
       },
     },
   },
