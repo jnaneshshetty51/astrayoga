@@ -82,9 +82,11 @@ export interface ClassType {
   type: string;
   description: string;
   instructor: Instructor;
-  date: string;
-  time: string;
-  duration: number; // minutes
+  startTime: string;
+  endTime: string;
+  date?: string;
+  time?: string;
+  duration?: number; // minutes
   room: string;
   level: 'Beginner' | 'Intermediate' | 'Advanced' | 'All Levels';
   capacity: number;
@@ -319,9 +321,11 @@ export interface InstructorClass {
   id: string;
   name: string;
   type: string;
-  date: string;
-  time: string;
-  duration: number;
+  startTime: string;
+  endTime: string;
+  date?: string;
+  time?: string;
+  duration?: number;
   room: string;
   status: 'scheduled' | 'in_progress' | 'completed';
   totalStudents: number;

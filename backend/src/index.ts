@@ -100,6 +100,7 @@ app.use('/api/clients', clientRoutes)
 app.use('/api/instructors', instructorRoutes)
 app.use('/api/payments', paymentRoutes)
 app.use('/api/bookings', bookingRoutes)
+app.use('/api/organization', organizationRoutes)
 app.use('/api/super-admin', superAdminRoutes)
 
 // 404 handler

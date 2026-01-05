@@ -1,0 +1,118 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm.
+
+> @astrayoga/web@1.0.0 build
+> next build
+
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /Users/jnaneshshetty/Documents/AstraYoga/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * /Users/jnaneshshetty/Documents/AstraYoga/apps/web/package-lock.json
+
+   ▲ Next.js 15.5.9
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.6s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/73) ...
+   Generating static pages (18/73) 
+   Generating static pages (36/73) 
+   Generating static pages (54/73) 
+ ✓ Generating static pages (73/73)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    1.15 kB         129 kB
+├ ○ /_not-found                             1 kB         104 kB
+├ ○ /alerts                              3.36 kB         119 kB
+├ ○ /analytics                           2.62 kB         157 kB
+├ ○ /analytics/advanced                  3.01 kB         119 kB
+├ ○ /analytics/dashboards                3.55 kB         119 kB
+├ ○ /attendance                          3.72 kB         119 kB
+├ ○ /attendance/adjust                   2.61 kB         118 kB
+├ ○ /automation                          3.92 kB         120 kB
+├ ○ /automation/logs                     2.97 kB         119 kB
+├ ○ /automation/new                      3.68 kB         119 kB
+├ ○ /automation/templates                3.25 kB         119 kB
+├ ○ /billing                             2.58 kB         118 kB
+├ ○ /billing/contracts                   2.67 kB         118 kB
+├ ○ /billing/usage                       2.46 kB         118 kB
+├ ○ /campaigns                           3.59 kB         116 kB
+├ ○ /classes                             9.26 kB         159 kB
+├ ƒ /classes/[id]                        3.36 kB         119 kB
+├ ƒ /classes/[id]/edit                   3.36 kB         119 kB
+├ ○ /classes/new                         2.33 kB         118 kB
+├ ○ /classes/performance                 3.42 kB         119 kB
+├ ○ /classes/waitlist                    2.82 kB         119 kB
+├ ○ /clients                             5.33 kB         155 kB
+├ ƒ /clients/[id]                        3.96 kB         120 kB
+├ ƒ /clients/[id]/edit                   2.86 kB         119 kB
+├ ○ /clients/insights                    3.48 kB         119 kB
+├ ○ /clients/new                         2.19 kB         118 kB
+├ ○ /communications                      3.74 kB         119 kB
+├ ○ /communications/templates            3.52 kB         119 kB
+├ ○ /dashboard                           13.3 kB         167 kB
+├ ○ /growth                              3.43 kB         119 kB
+├ ○ /insights                            4.04 kB         120 kB
+├ ○ /insights/recommendations            2.92 kB         119 kB
+├ ○ /instructors                         5.11 kB         155 kB
+├ ƒ /instructors/[id]                     3.7 kB         119 kB
+├ ƒ /instructors/[id]/edit               3.75 kB         119 kB
+├ ○ /instructors/performance             2.93 kB         119 kB
+├ ○ /leads                               3.04 kB         119 kB
+├ ƒ /leads/[id]                          4.75 kB         120 kB
+├ ○ /leads/funnel                        2.88 kB         119 kB
+├ ○ /leads/new                           2.72 kB         118 kB
+├ ○ /leads/sources                       3.11 kB         119 kB
+├ ○ /login                               2.12 kB         139 kB
+├ ○ /marketplace                         3.42 kB         119 kB
+├ ○ /onboarding                          3.19 kB         115 kB
+├ ○ /org                                 5.57 kB         150 kB
+├ ○ /org/locations                       3.34 kB         119 kB
+├ ƒ /org/locations/[id]                  3.73 kB         119 kB
+├ ○ /payments                            7.92 kB         155 kB
+├ ƒ /payments/[id]                       2.71 kB         118 kB
+├ ○ /payments/new                        2.41 kB         118 kB
+├ ○ /payouts                             3.48 kB         122 kB
+├ ○ /payouts/profit                       2.5 kB         118 kB
+├ ƒ /payouts/rules/[id]/edit             3.06 kB         119 kB
+├ ○ /payouts/rules/new                   3.17 kB         119 kB
+├ ○ /portal                              2.38 kB         118 kB
+├ ○ /portal/attendance                   4.85 kB         149 kB
+├ ○ /portal/book                         7.43 kB         157 kB
+├ ○ /portal/login                        2.17 kB         118 kB
+├ ○ /portal/membership                   8.65 kB         153 kB
+├ ○ /portal/profile                      5.59 kB         159 kB
+├ ○ /portal/schedule                     6.97 kB         156 kB
+├ ○ /refunds                             7.24 kB         157 kB
+├ ○ /renewals                            3.04 kB         119 kB
+├ ○ /reports                             2.45 kB         115 kB
+├ ○ /reports/custom                       4.1 kB         120 kB
+├ ○ /settings                            4.39 kB         117 kB
+├ ○ /settings/access-logs                3.26 kB         119 kB
+├ ○ /settings/audit                       3.5 kB         119 kB
+├ ○ /settings/branding                   2.95 kB         119 kB
+├ ○ /settings/branding/preview           2.36 kB         118 kB
+├ ○ /settings/goals                      2.87 kB         119 kB
+├ ○ /settings/integrations               3.08 kB         119 kB
+├ ○ /settings/roles                      3.32 kB         119 kB
+├ ○ /super-admin/billing                 2.76 kB         154 kB
+├ ○ /super-admin/dashboard               3.01 kB         158 kB
+├ ○ /super-admin/logs                    2.85 kB         154 kB
+├ ○ /super-admin/organizations           3.17 kB         155 kB
+├ ○ /super-admin/payments                3.32 kB         155 kB
+├ ○ /super-admin/settings                2.63 kB         154 kB
+└ ○ /super-admin/stats                   2.82 kB         154 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/18-f90a2cd1d449c47a.js        46.4 kB
+  ├ chunks/87c73c54-09e1ba5c70e60a51.js  54.2 kB
+  └ other shared chunks (total)          2.24 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

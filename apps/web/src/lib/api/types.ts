@@ -77,6 +77,12 @@ export interface ClassType {
   price: number;
   status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
   imageUrl?: string | null;
+  // Legacy/UI specific fields
+  duration?: number;
+  level?: string;
+  room?: string;
+  booked?: number;
+  waitlistCount?: number;
   _count?: {
     bookings: number;
   };

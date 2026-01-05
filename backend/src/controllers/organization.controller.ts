@@ -16,6 +16,11 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
             })
         }
 
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const endOfToday = new Date();
+        endOfToday.setHours(23, 59, 59, 999);
+
         const [
             locationCount,
             activeLocationCount,
@@ -24,6 +29,9 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
             classCount,
             bookingCount,
             totalRevenue,
+            activeMembershipCount,
+            todayClassCount,
+            pendingBookingCount,
         ] = await Promise.all([
             prisma.location.count({ where: { organizationId } }),
             prisma.location.count({ where: { organizationId, isActive: true } }),
@@ -38,11 +46,29 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
                 },
                 _sum: { amount: true },
             }),
+            prisma.membership.count({
+                where: {
+                    status: 'ACTIVE',
+                    user: { organizationId }
+                }
+            }),
+            prisma.class.count({
+                where: {
+                    organizationId,
+                    startTime: { gte: today, lte: endOfToday }
+                }
+            }),
+            prisma.booking.count({
+                where: {
+                    class: { organizationId },
+                    status: 'CONFIRMED'
+                }
+            })
         ])
 
         res.json({
             success: true,
-            stats: {
+            data: {
                 totalLocations: locationCount,
                 activeLocations: activeLocationCount,
                 totalClients: userCount,
@@ -50,7 +76,10 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
                 totalClasses: classCount,
                 totalBookings: bookingCount,
                 monthlyRevenue: Number(totalRevenue._sum.amount || 0),
-                revenueGrowth: 0, // Placeholder as we'd need historical data comparison
+                activeMemberships: activeMembershipCount,
+                todayClasses: todayClassCount,
+                pendingBookings: pendingBookingCount,
+                revenueGrowth: 0,
             },
         })
     } catch (error) {

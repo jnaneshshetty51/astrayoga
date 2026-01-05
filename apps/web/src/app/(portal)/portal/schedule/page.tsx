@@ -85,18 +85,23 @@ export default function MySchedulePage() {
       ...(pastBookings || []),
     ]
 
-    return allBookings.map((booking) => ({
-      id: booking.id,
-      name: booking.class.name,
-      date: booking.class.date,
-      time: booking.class.time,
-      instructor: booking.class.instructor.name,
-      status: booking.status === 'confirmed' ? 'upcoming' : 
-              booking.status === 'waitlist' ? 'waitlist' :
-              booking.status === 'completed' ? 'completed' : 'upcoming',
-      position: booking.waitlistPosition,
-      canCancel: booking.status === 'confirmed' || booking.status === 'waitlist',
-    }))
+    return allBookings.map((booking) => {
+      const start = new Date(booking.class.startTime);
+      const timeDisplay = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+      return {
+        id: booking.id,
+        name: booking.class.name,
+        date: booking.class.startTime.split('T')[0],
+        time: timeDisplay,
+        instructor: booking.class.instructor?.name || 'Instructor',
+        status: booking.status === 'confirmed' ? 'upcoming' :
+          booking.status === 'waitlist' ? 'waitlist' :
+            booking.status === 'completed' ? 'completed' : 'upcoming',
+        position: booking.waitlistPosition,
+        canCancel: booking.status === 'confirmed' || booking.status === 'waitlist',
+      }
+    })
   }, [upcomingBookings, pastBookings])
 
   const isLoading = upcomingLoading || pastLoading
@@ -186,11 +191,10 @@ export default function MySchedulePage() {
           <button
             key={f.key}
             onClick={() => setFilter(f.key as FilterType)}
-            className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${
-              filter === f.key
+            className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${filter === f.key
                 ? 'bg-sage text-white'
                 : 'bg-white text-text-secondary hover:bg-sage-tint'
-            }`}
+              }`}
           >
             {f.label}
           </button>
@@ -218,10 +222,9 @@ export default function MySchedulePage() {
             <Card key={cls.id} className={cls.status === 'completed' ? 'opacity-75' : ''}>
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-4">
-                  <div className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center ${
-                    cls.status === 'upcoming' ? 'bg-status-success/10' :
-                    cls.status === 'waitlist' ? 'bg-status-warning/10' : 'bg-sage-tint'
-                  }`}>
+                  <div className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center ${cls.status === 'upcoming' ? 'bg-status-success/10' :
+                      cls.status === 'waitlist' ? 'bg-status-warning/10' : 'bg-sage-tint'
+                    }`}>
                     <span className="text-body-sm font-medium text-text-primary">
                       {new Date(cls.date).toLocaleDateString('en-US', { day: 'numeric' })}
                     </span>

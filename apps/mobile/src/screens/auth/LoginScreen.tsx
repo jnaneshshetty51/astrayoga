@@ -102,13 +102,6 @@ export function LoginScreen() {
               size="lg"
               style={styles.loginButton}
             />
-
-            {/* Test credentials hint */}
-            <View style={styles.testHint}>
-              <Text style={styles.testHintText}>Test Credentials:</Text>
-              <Text style={styles.testCredential}>Email: priya@example.com</Text>
-              <Text style={styles.testCredential}>Password: password123</Text>
-            </View>
           </Card>
 
           {/* Footer */}

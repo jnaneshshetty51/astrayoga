@@ -108,22 +108,29 @@ export default function BookClassPage() {
   // Transform API data to match UI format
   const availableClasses = useMemo(() => {
     if (!classesData) return []
-    
+
     // Handle both array and paginated response
     const classes = Array.isArray(classesData) ? classesData : classesData.items
-    
-    return classes.map((cls) => ({
-      id: cls.id,
-      name: cls.name,
-      instructor: cls.instructor.name,
-      time: cls.time,
-      duration: cls.duration,
-      capacity: cls.capacity,
-      booked: cls.booked,
-      level: cls.level,
-      status: cls.booked >= cls.capacity ? 'full' : 'available',
-      waitlistCount: cls.waitlistCount || 0,
-    }))
+
+    return classes.map((cls) => {
+      const start = new Date(cls.startTime);
+      const end = new Date(cls.endTime);
+      const timeDisplay = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      const duration = Math.round((end.getTime() - start.getTime()) / (1000 * 60));
+
+      return {
+        id: cls.id,
+        name: cls.name,
+        instructor: cls.instructor?.name || 'Instructor',
+        time: timeDisplay,
+        duration: duration,
+        capacity: cls.capacity,
+        booked: cls._count?.bookings || 0,
+        level: cls.level || 'All Levels',
+        status: (cls._count?.bookings || 0) >= cls.capacity ? 'full' : 'available',
+        waitlistCount: cls.waitlistCount || 0,
+      }
+    })
   }, [classesData])
 
   const formatDate = (date: Date) => {
@@ -225,13 +232,12 @@ export default function BookClassPage() {
             <button
               key={date.toISOString()}
               onClick={() => setSelectedDate(date)}
-              className={`flex flex-col items-center py-3 rounded-xl transition-all ${
-                isSelected(date)
+              className={`flex flex-col items-center py-3 rounded-xl transition-all ${isSelected(date)
                   ? 'bg-sage text-white'
                   : isToday(date)
-                  ? 'bg-sage-tint text-sage-deep'
-                  : 'hover:bg-sand text-text-secondary'
-              }`}
+                    ? 'bg-sage-tint text-sage-deep'
+                    : 'hover:bg-sand text-text-secondary'
+                }`}
             >
               <span className="text-body-sm">{formatDate(date)}</span>
               <span className="text-h3 mt-1">{formatDateNumber(date)}</span>
@@ -262,62 +268,60 @@ export default function BookClassPage() {
         ) : (
           <div className="space-y-4">
             {availableClasses.map((cls) => (
-            <Card
-              key={cls.id}
-              className={`transition-all ${
-                cls.status === 'full' ? 'opacity-75' : 'hover:shadow-card-hover cursor-pointer'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 bg-sage-tint rounded-xl flex flex-col items-center justify-center">
-                    <Clock className="h-5 w-5 text-sage-deep mb-1" />
-                    <span className="text-body-sm font-medium text-sage-deep">{cls.time}</span>
+              <Card
+                key={cls.id}
+                className={`transition-all ${cls.status === 'full' ? 'opacity-75' : 'hover:shadow-card-hover cursor-pointer'
+                  }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-4">
+                    <div className="w-16 h-16 bg-sage-tint rounded-xl flex flex-col items-center justify-center">
+                      <Clock className="h-5 w-5 text-sage-deep mb-1" />
+                      <span className="text-body-sm font-medium text-sage-deep">{cls.time}</span>
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-body font-medium text-text-primary">{cls.name}</h3>
+                        <Badge variant="neutral" size="sm">{cls.level}</Badge>
+                      </div>
+                      <p className="text-body-sm text-text-secondary mt-1">
+                        {cls.instructor} • {cls.duration} min
+                      </p>
+                      <div className="flex items-center gap-1 mt-2">
+                        <Users className="h-4 w-4 text-text-secondary" />
+                        <span className={`text-body-sm ${cls.status === 'full' ? 'text-status-error' : 'text-text-secondary'
+                          }`}>
+                          {cls.booked}/{cls.capacity} booked
+                        </span>
+                        {cls.status === 'full' && (
+                          <Badge variant="error" size="sm" className="ml-2">Full</Badge>
+                        )}
+                      </div>
+                    </div>
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-body font-medium text-text-primary">{cls.name}</h3>
-                      <Badge variant="neutral" size="sm">{cls.level}</Badge>
-                    </div>
-                    <p className="text-body-sm text-text-secondary mt-1">
-                      {cls.instructor} • {cls.duration} min
-                    </p>
-                    <div className="flex items-center gap-1 mt-2">
-                      <Users className="h-4 w-4 text-text-secondary" />
-                      <span className={`text-body-sm ${
-                        cls.status === 'full' ? 'text-status-error' : 'text-text-secondary'
-                      }`}>
-                        {cls.booked}/{cls.capacity} booked
-                      </span>
-                      {cls.status === 'full' && (
-                        <Badge variant="error" size="sm" className="ml-2">Full</Badge>
-                      )}
-                    </div>
+                    {cls.status === 'available' ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleBook(cls.id)}
+                        disabled={bookMutation.isPending}
+                      >
+                        {bookMutation.isPending ? 'Booking...' : 'Book Now'}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleJoinWaitlist(cls.id)}
+                        disabled={waitlistMutation.isPending}
+                      >
+                        {waitlistMutation.isPending ? 'Joining...' : `Join Waitlist (${cls.waitlistCount})`}
+                      </Button>
+                    )}
                   </div>
                 </div>
-                <div>
-                  {cls.status === 'available' ? (
-                    <Button 
-                      variant="primary" 
-                      size="sm" 
-                      onClick={() => handleBook(cls.id)}
-                      disabled={bookMutation.isPending}
-                    >
-                      {bookMutation.isPending ? 'Booking...' : 'Book Now'}
-                    </Button>
-                  ) : (
-                    <Button 
-                      variant="secondary" 
-                      size="sm"
-                      onClick={() => handleJoinWaitlist(cls.id)}
-                      disabled={waitlistMutation.isPending}
-                    >
-                      {waitlistMutation.isPending ? 'Joining...' : `Join Waitlist (${cls.waitlistCount})`}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </Card>
+              </Card>
             ))}
           </div>
         )}

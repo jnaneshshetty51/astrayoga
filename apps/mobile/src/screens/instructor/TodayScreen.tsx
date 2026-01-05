@@ -152,14 +152,13 @@ export function InstructorTodayScreen() {
     return localAttendance[classId]?.[studentId] ?? defaultStatus;
   };
 
-  const formatTime = (time: string): string => {
-    if (time.includes(':')) {
-      const [hours, minutes] = time.split(':').map(Number);
-      const period = hours >= 12 ? 'PM' : 'AM';
-      const displayHours = hours % 12 || 12;
-      return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+  const formatTime = (isoString: string): string => {
+    try {
+      const date = new Date(isoString);
+      return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    } catch (e) {
+      return isoString;
     }
-    return time;
   };
 
   const renderClassCard = (classItem: InstructorClass) => {
@@ -177,8 +176,10 @@ export function InstructorTodayScreen() {
         >
           <View style={styles.classInfo}>
             <View style={styles.timeContainer}>
-              <Text style={styles.classTime}>{formatTime(classItem.time)}</Text>
-              <Text style={styles.classDuration}>{classItem.duration} min</Text>
+              <Text style={styles.classTime}>{formatTime(classItem.startTime)}</Text>
+              <Text style={styles.classDuration}>
+                {Math.round((new Date(classItem.endTime).getTime() - new Date(classItem.startTime).getTime()) / (1000 * 60))} min
+              </Text>
             </View>
             <View style={styles.classDetails}>
               <Text style={styles.className}>{classItem.name}</Text>

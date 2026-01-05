@@ -26,14 +26,19 @@ export default function AttendanceHistoryPage() {
     if (!attendanceData) return []
     const items = Array.isArray(attendanceData) ? attendanceData : attendanceData.items || []
 
-    return items.map((attendance) => ({
-      id: attendance.id,
-      date: attendance.date,
-      class: attendance.class.name,
-      time: attendance.class.time,
-      status: attendance.status === 'present' ? 'attended' :
-        attendance.status === 'absent' ? 'missed' : 'attended',
-    }))
+    return items.map((attendance) => {
+      const start = new Date(attendance.class.startTime);
+      const timeDisplay = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+      return {
+        id: attendance.id,
+        date: attendance.date,
+        class: attendance.class.name,
+        time: timeDisplay,
+        status: attendance.status === 'present' ? 'attended' :
+          attendance.status === 'absent' ? 'missed' : 'attended',
+      }
+    })
   }, [attendanceData])
 
   const attendanceStats = stats ? {

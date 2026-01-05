@@ -52,7 +52,7 @@ export default function ClassesPage() {
   const router = useRouter()
   const [activeFilter, setActiveFilter] = useState('All Classes')
   const [searchQuery, setSearchQuery] = useState('')
-  
+
   // Trial scheduling state
   const [showTrialModal, setShowTrialModal] = useState(false)
   const [selectedLead, setSelectedLead] = useState<{ id: string; name: string; phone: string; interest: string } | null>(null)
@@ -68,37 +68,30 @@ export default function ClassesPage() {
   // Transform API data to match UI format
   const classes = useMemo(() => {
     if (!classesData) return []
-    
+
     // Handle both array and paginated response
     const classList = Array.isArray(classesData) ? classesData : classesData.items
-    
+
     return classList.map((cls) => {
-      // Extract time range from time string (e.g., "06:00" -> "6:00 AM")
-      const timeStr = cls.time || '00:00'
-      const [hours, minutes] = timeStr.split(':')
-      const hour = parseInt(hours)
-      const ampm = hour >= 12 ? 'PM' : 'AM'
-      const displayHour = hour % 12 || 12
-      const endHour = (hour + Math.floor(cls.duration / 60)) % 24
-      const endAmpm = endHour >= 12 ? 'PM' : 'AM'
-      const displayEndHour = endHour % 12 || 12
-      
-      // Get day of week from date
-      const classDate = new Date(cls.date)
-      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-      const dayName = dayNames[classDate.getDay()]
-      
+      const start = new Date(cls.startTime);
+      const end = new Date(cls.endTime);
+
+      const timeDisplay = `${start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} - ${end.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const dayName = dayNames[start.getDay()];
+
       return {
         id: cls.id,
         name: cls.name,
-        time: `${displayHour}:${minutes} ${ampm} - ${displayEndHour}:${minutes} ${endAmpm}`,
-        instructor: typeof cls.instructor === 'string' ? cls.instructor : cls.instructor.name || '',
-        enrolled: cls.booked || 0,
+        time: timeDisplay,
+        instructor: typeof cls.instructor === 'object' && cls.instructor ? cls.instructor.name || '' : '',
+        enrolled: cls._count?.bookings || 0,
         capacity: cls.capacity,
-        status: cls.booked >= cls.capacity ? 'full' : cls.status === 'cancelled' ? 'cancelled' : 'active',
-        days: [dayName], // Single day for now (API returns individual instances)
-        type: cls.type,
-        date: cls.date,
+        status: (cls._count?.bookings || 0) >= cls.capacity ? 'full' : cls.status === 'CANCELLED' ? 'cancelled' : 'active',
+        days: [dayName],
+        type: cls.type || 'Yoga',
+        date: cls.startTime.split('T')[0],
       }
     })
   }, [classesData])
@@ -129,14 +122,14 @@ export default function ClassesPage() {
 
   const handleScheduleTrial = () => {
     if (!selectedClass || !selectedDate || !selectedLead) return
-    
+
     // In real app, this would save to API
     console.log('Scheduling trial:', {
       lead: selectedLead,
       class: selectedClass,
       date: selectedDate,
     })
-    
+
     setTrialScheduled(true)
   }
 
@@ -235,11 +228,10 @@ export default function ClassesPage() {
                             setSelectedDate(dateOption.date)
                             setSelectedClass(null)
                           }}
-                          className={`p-3 rounded-lg border text-center transition-all ${
-                            selectedDate === dateOption.date
+                          className={`p-3 rounded-lg border text-center transition-all ${selectedDate === dateOption.date
                               ? 'border-sage bg-sage-tint'
                               : 'border-border hover:border-sage-soft'
-                          }`}
+                            }`}
                         >
                           <p className={`text-body-sm font-medium ${selectedDate === dateOption.date ? 'text-sage-deep' : 'text-text-primary'}`}>
                             {dateOption.dayName}
@@ -270,11 +262,10 @@ export default function ClassesPage() {
                             <button
                               key={classOption.id}
                               onClick={() => setSelectedClass(classOption)}
-                              className={`w-full p-4 rounded-lg border text-left transition-all ${
-                                selectedClass?.id === classOption.id
+                              className={`w-full p-4 rounded-lg border text-left transition-all ${selectedClass?.id === classOption.id
                                   ? 'border-sage bg-sage-tint'
                                   : 'border-border hover:border-sage-soft'
-                              }`}
+                                }`}
                             >
                               <div className="flex items-center justify-between">
                                 <div>
@@ -341,11 +332,10 @@ export default function ClassesPage() {
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
-              className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${
-                activeFilter === filter
+              className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${activeFilter === filter
                   ? 'bg-sage text-white'
                   : 'bg-white text-text-secondary hover:bg-sage-tint'
-              }`}
+                }`}
             >
               {filter}
             </button>
@@ -412,78 +402,77 @@ export default function ClassesPage() {
       ) : (
         <div className="space-y-4">
           {filteredClasses.map((classItem, index) => (
-          <Card
-            key={classItem.id}
-            className="animate-slide-up"
-            hover
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                {/* Time Block */}
-                <div className="w-24 h-20 bg-sage-tint rounded-lg flex flex-col items-center justify-center">
-                  <Clock className="h-4 w-4 text-sage-deep mb-1" />
-                  <p className="text-body-sm font-medium text-sage-deep">
-                    {classItem.time.split(' - ')[0]}
-                  </p>
+            <Card
+              key={classItem.id}
+              className="animate-slide-up"
+              hover
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  {/* Time Block */}
+                  <div className="w-24 h-20 bg-sage-tint rounded-lg flex flex-col items-center justify-center">
+                    <Clock className="h-4 w-4 text-sage-deep mb-1" />
+                    <p className="text-body-sm font-medium text-sage-deep">
+                      {classItem.time.split(' - ')[0]}
+                    </p>
+                  </div>
+
+                  {/* Class Info */}
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-h3 text-text-primary">{classItem.name}</h3>
+                      {getStatusBadge(classItem.status, classItem.enrolled, classItem.capacity)}
+                      <Badge variant="neutral">{classItem.type}</Badge>
+                    </div>
+                    <p className="text-body text-text-secondary mt-1">
+                      {classItem.time}
+                    </p>
+                    <div className="flex items-center gap-4 mt-2">
+                      <div className="flex items-center gap-2">
+                        <Avatar name={classItem.instructor} size="sm" />
+                        <span className="text-body-sm text-text-secondary">
+                          {classItem.instructor}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-body-sm text-text-secondary">
+                        <Users className="h-4 w-4" />
+                        {classItem.enrolled}/{classItem.capacity} enrolled
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Class Info */}
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-h3 text-text-primary">{classItem.name}</h3>
-                    {getStatusBadge(classItem.status, classItem.enrolled, classItem.capacity)}
-                    <Badge variant="neutral">{classItem.type}</Badge>
-                  </div>
-                  <p className="text-body text-text-secondary mt-1">
-                    {classItem.time}
-                  </p>
-                  <div className="flex items-center gap-4 mt-2">
-                    <div className="flex items-center gap-2">
-                      <Avatar name={classItem.instructor} size="sm" />
-                      <span className="text-body-sm text-text-secondary">
-                        {classItem.instructor}
+                {/* Days & Actions */}
+                <div className="flex items-center gap-6">
+                  {/* Days */}
+                  <div className="flex gap-1.5">
+                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+                      <span
+                        key={day}
+                        className={`w-8 h-8 rounded-full text-xs font-medium flex items-center justify-center ${classItem.days.includes(day)
+                            ? 'bg-sage text-white'
+                            : 'bg-sage-tint/50 text-text-disabled'
+                          }`}
+                      >
+                        {day.charAt(0)}
                       </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-body-sm text-text-secondary">
-                      <Users className="h-4 w-4" />
-                      {classItem.enrolled}/{classItem.capacity} enrolled
-                    </div>
+                    ))}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-2">
+                    <Link href={`/classes/${classItem.id}`}>
+                      <Button variant="secondary" size="sm">
+                        View Details
+                      </Button>
+                    </Link>
+                    <button className="p-2 hover:bg-sage-tint rounded-button transition-colors">
+                      <MoreVertical className="h-5 w-5 text-text-secondary" />
+                    </button>
                   </div>
                 </div>
               </div>
-
-              {/* Days & Actions */}
-              <div className="flex items-center gap-6">
-                {/* Days */}
-                <div className="flex gap-1.5">
-                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-                    <span
-                      key={day}
-                      className={`w-8 h-8 rounded-full text-xs font-medium flex items-center justify-center ${
-                        classItem.days.includes(day)
-                          ? 'bg-sage text-white'
-                          : 'bg-sage-tint/50 text-text-disabled'
-                      }`}
-                    >
-                      {day.charAt(0)}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2">
-                  <Link href={`/classes/${classItem.id}`}>
-                    <Button variant="secondary" size="sm">
-                      View Details
-                    </Button>
-                  </Link>
-                  <button className="p-2 hover:bg-sage-tint rounded-button transition-colors">
-                    <MoreVertical className="h-5 w-5 text-text-secondary" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Card>
+            </Card>
           ))}
         </div>
       )}
