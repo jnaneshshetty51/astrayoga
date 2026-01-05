@@ -29,7 +29,7 @@ export const API_CONFIG = {
       REFRESH_TOKEN: '/api/auth/refresh',
       LOGOUT: '/api/auth/logout',
     },
-    
+
     // User
     USER: {
       PROFILE: '/api/user/profile',
@@ -37,7 +37,7 @@ export const API_CONFIG = {
       CHANGE_PHONE: '/api/user/change-phone',
       UPLOAD_IMAGE: '/api/user/upload-image',
     },
-    
+
     // Classes
     CLASSES: {
       LIST: '/api/classes',
@@ -46,7 +46,7 @@ export const API_CONFIG = {
       CANCEL: (id: string) => `/api/classes/${id}/cancel`,
       WAITLIST: (id: string) => `/api/classes/${id}/waitlist`,
     },
-    
+
     // Bookings
     BOOKINGS: {
       LIST: '/api/bookings',
@@ -55,7 +55,7 @@ export const API_CONFIG = {
       UPCOMING: '/api/bookings/upcoming',
       PAST: '/api/bookings/past',
     },
-    
+
     // Membership
     MEMBERSHIP: {
       CURRENT: '/api/membership',
@@ -64,7 +64,7 @@ export const API_CONFIG = {
       HISTORY: '/api/membership/history',
       VALIDATE_PROMO: '/api/membership/validate-promo',
     },
-    
+
     // Payments
     PAYMENTS: {
       LIST: '/api/payments',
@@ -72,13 +72,13 @@ export const API_CONFIG = {
       INITIATE: '/api/payments/initiate',
       VERIFY: '/api/payments/verify',
     },
-    
+
     // Attendance
     ATTENDANCE: {
       HISTORY: '/api/attendance',
       STATS: '/api/attendance/stats',
     },
-    
+
     // Notifications
     NOTIFICATIONS: {
       LIST: '/api/notifications',
@@ -86,7 +86,7 @@ export const API_CONFIG = {
       MARK_ALL_READ: '/api/notifications/read-all',
       DELETE: (id: string) => `/api/notifications/${id}`,
     },
-    
+
     // Instructor specific
     INSTRUCTOR: {
       SCHEDULE: '/api/instructor/schedule',
@@ -96,28 +96,28 @@ export const API_CONFIG = {
       PAYOUT_HISTORY: '/api/instructor/payouts',
       CHECK_IN_QR: (bookingId: string) => `/api/instructor/check-in/${bookingId}`,
     },
-    
+
     // QR Code Check-in (for students)
     QR_CHECK_IN: {
       CHECK_IN: '/api/check-in/qr',
     },
-    
+
     // Feedback
     FEEDBACK: {
       SUBMIT: '/api/feedback',
     },
-    
+
     // Support
     SUPPORT: {
       CREATE_TICKET: '/api/support/tickets',
       TICKETS: '/api/support/tickets',
     },
-    
+
     // Account
     ACCOUNT: {
       DELETE: '/api/user/account/delete',
     },
-    
+
     // Chat
     CHAT: {
       LIST: '/api/chat/conversations',
@@ -125,7 +125,7 @@ export const API_CONFIG = {
       SEND: '/api/chat/messages',
       START: '/api/chat/start',
     },
-    
+
     // Refunds (Admin)
     REFUNDS: {
       LIST: '/api/admin/refunds',
@@ -162,7 +162,7 @@ export const API_CONFIG = {
         UPDATE: (id: string) => `/api/organization/instructors/${id}`,
       },
     },
-    
+
     // Location Manager
     LOCATION: {
       PROFILE: '/api/location/profile',
@@ -188,7 +188,7 @@ export const API_CONFIG = {
         UPDATE: '/api/location/settings',
       },
     },
-    
+
     // Finance
     FINANCE: {
       STATS: '/api/finance/stats',
@@ -204,7 +204,7 @@ export const API_CONFIG = {
         GENERATE: '/api/finance/invoices/generate',
       },
     },
-    
+
     // Super Admin
     SUPER_ADMIN: {
       PLATFORM_STATS: '/api/super-admin/platform/stats',

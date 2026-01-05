@@ -37,55 +37,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// Fallback to test users if API is not available
-const USE_API = process.env.NEXT_PUBLIC_USE_MOCK_AUTH !== 'true'
+// Auth context implementation strictly using API
 
-const TEST_USERS: Record<string, User> = {
-  'admin@astrayoga.com': {
-    id: 'admin-1',
-    name: 'Priya Sharma',
-    role: 'org_admin',
-    phone: '9876543210',
-    email: 'admin@astrayoga.com',
-    organizationId: 'org-1',
-  },
-  'manager@astrayoga.com': {
-    id: 'manager-1',
-    name: 'Arjun Reddy',
-    role: 'location_manager',
-    phone: '9876543212',
-    email: 'manager@astrayoga.com',
-    locationId: '1',
-    locationName: 'Koramangala',
-    organizationId: 'org-1',
-  },
-  'finance@astrayoga.com': {
-    id: 'finance-1',
-    name: 'Rahul Gupta',
-    role: 'finance',
-    phone: '9876543213',
-    email: 'finance@astrayoga.com',
-    organizationId: 'org-1',
-  },
-  'instructor@astrayoga.com': {
-    id: 'instructor-1',
-    name: 'Ananya Kumar',
-    role: 'instructor',
-    phone: '9876543211',
-    email: 'instructor@astrayoga.com',
-    locationId: '1',
-    locationName: 'Koramangala',
-    organizationId: 'org-1',
-  },
-  'superadmin@astrayoga.com': {
-    id: 'super-admin-1',
-    name: 'Super Admin',
-    role: 'super_admin',
-    phone: '9876543219',
-    email: 'superadmin@astrayoga.com',
-    organizationId: 'platform',
-  },
-}
 
 // Convert API user to app user
 function apiUserToUser(apiUser: ApiUser): User {
@@ -137,7 +90,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
 
   // Refresh user data from API
   const refreshUser = async () => {
-    if (!USE_API) return
+
 
     try {
       const apiUser = await AuthService.getCurrentUser()
@@ -168,7 +121,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         // Check if we have tokens
         const accessToken = TokenManager.getAccessToken()
 
-        if (accessToken && USE_API) {
+        if (accessToken) {
           // Try to get user from API
           try {
             const apiUser = await AuthService.getCurrentUser()
@@ -204,21 +157,6 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
             } else {
               await logout()
               return
-            }
-          }
-        } else {
-          // No token, check localStorage for test mode
-          const storedAuth = localStorage.getItem('astrayoga_auth')
-          if (storedAuth) {
-            try {
-              const { isAuthenticated: storedIsAuthenticated, user: storedUser, currentLocationId: storedLocationId } = JSON.parse(storedAuth)
-              if (storedIsAuthenticated && storedUser && isSessionValid()) {
-                setIsAuthenticated(storedIsAuthenticated)
-                setUser(storedUser)
-                setCurrentLocationId(storedLocationId || storedUser.locationId || null)
-              }
-            } catch {
-              localStorage.removeItem('astrayoga_auth')
             }
           }
         }
@@ -283,77 +221,36 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     setRememberMe(remember)
 
     try {
-      if (USE_API) {
-        // Real API call with email and password
-        const loginResult = await AuthService.login({ email, password })
-        console.log('Login successful:', loginResult)
+      // Real API call with email and password
+      const loginResult = await AuthService.login({ email, password })
+      console.log('Login successful:', loginResult)
 
-        const userData = apiUserToUser(loginResult.user)
-        setIsAuthenticated(true)
-        setUser(userData)
+      const userData = apiUserToUser(loginResult.user)
+      setIsAuthenticated(true)
+      setUser(userData)
 
-        // Initialize session
-        initSession(userData.id, userData.email, userData.role, remember)
+      // Initialize session
+      initSession(userData.id, userData.email, userData.role, remember)
 
-        // Save to localStorage
-        localStorage.setItem('astrayoga_auth', JSON.stringify({
-          isAuthenticated: true,
-          user: userData,
-          currentLocationId: userData.locationId || null,
-        }))
+      // Save to localStorage
+      localStorage.setItem('astrayoga_auth', JSON.stringify({
+        isAuthenticated: true,
+        user: userData,
+        currentLocationId: userData.locationId || null,
+      }))
 
-        setIsLoading(false)
+      setIsLoading(false)
 
-        // Redirect to appropriate page
-        const returnUrl = localStorage.getItem('auth_return_url')
-        if (returnUrl) {
-          localStorage.removeItem('auth_return_url')
-          router.push(returnUrl)
-        } else {
-          router.push(getRedirectPath())
-        }
-
-        return { success: true }
+      // Redirect to appropriate page
+      const returnUrl = localStorage.getItem('auth_return_url')
+      if (returnUrl) {
+        localStorage.removeItem('auth_return_url')
+        router.push(returnUrl)
       } else {
-        // Mock login for development
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            const normalizedEmail = email.toLowerCase().trim()
-            const userData = TEST_USERS[normalizedEmail]
-
-            // In mock mode, check if user exists and password is 'password123'
-            if (userData && password === 'password123') {
-              setIsAuthenticated(true)
-              setUser(userData)
-
-              // Initialize session
-              initSession(userData.id, userData.email, userData.role, remember)
-
-              localStorage.setItem('astrayoga_auth', JSON.stringify({
-                isAuthenticated: true,
-                user: userData,
-                currentLocationId: userData.locationId || null,
-              }))
-
-              setIsLoading(false)
-
-              const returnUrl = localStorage.getItem('auth_return_url')
-              if (returnUrl) {
-                localStorage.removeItem('auth_return_url')
-                router.push(returnUrl)
-              } else {
-                router.push(getRedirectPath())
-              }
-
-              resolve({ success: true })
-            } else {
-              console.log(`❌ Invalid credentials: ${email}`)
-              setIsLoading(false)
-              resolve({ success: false, error: 'Invalid email or password. Use password123 for test users.' })
-            }
-          }, 800)
-        })
+        router.push(getRedirectPath())
       }
+
+      return { success: true }
     } catch (error) {
       const apiError = parseApiError(error)
       console.error('Login failed:', apiError.message, { apiError, originalError: error })
@@ -371,13 +268,11 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     clearSession()
 
     // Clear tokens
-    if (USE_API) {
-      try {
-        await AuthService.logout()
-      } catch (error) {
-        // Continue with logout even if API call fails
-        console.warn('Logout API call failed:', error)
-      }
+    try {
+      await AuthService.logout()
+    } catch (error) {
+      // Continue with logout even if API call fails
+      console.warn('Logout API call failed:', error)
     }
 
     // Clear localStorage

@@ -104,5 +104,26 @@ export class InstructorsService {
 
     return response.data.data;
   }
+
+  /**
+   * Get dashboard stats for the current instructor
+   */
+  static async getDashboardStats(): Promise<{
+    todaysClassCount: number;
+    weeklyClassCount: number;
+    weeklyEarnings: number;
+    performance: {
+      rating: number;
+      totalReviews: number;
+      reliability: number;
+      popularity: number;
+    }
+  }> {
+    const response = await apiClient.get<{ success: boolean; stats: any }>(
+      API_CONFIG.ENDPOINTS.INSTRUCTOR.DASHBOARD_STATS
+    );
+    return response.data.stats;
+  }
 }
+
 

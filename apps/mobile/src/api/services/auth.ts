@@ -3,8 +3,6 @@ import { API_CONFIG } from '../config';
 import {
   LoginRequest,
   LoginResponse,
-  VerifyOtpRequest,
-  VerifyOtpResponse,
   User,
 } from '../types';
 
@@ -64,77 +62,6 @@ export const RealAuthService = {
   },
 };
 
-// ============= MOCK IMPLEMENTATION =============
-// Use this for development/testing when backend is not available
-
-const MOCK_USERS: Record<string, User> = {
-  'priya@example.com': {
-    id: '1',
-    name: 'Priya Sharma',
-    email: 'priya@example.com',
-    phone: '9876543210',
-    role: 'CLIENT',
-    membershipType: 'Monthly Unlimited',
-    membershipExpiry: '2026-02-15',
-    createdAt: '2025-06-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-  },
-  'rahul@example.com': {
-    id: '2',
-    name: 'Rahul Kumar',
-    email: 'rahul@example.com',
-    phone: '9876543211',
-    role: 'INSTRUCTOR',
-    createdAt: '2025-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-  },
-};
-
-export const MockAuthService = {
-  async login(data: LoginRequest): Promise<LoginResponse> {
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    const user = MOCK_USERS[data.email.toLowerCase()];
-
-    // In mock mode, allow password123
-    if (user && data.password === 'password123') {
-      const mockTokens = {
-        accessToken: `mock_access_${Date.now()}`,
-        refreshToken: `mock_refresh_${Date.now()}`,
-      };
-
-      await TokenManager.setTokens(mockTokens.accessToken, mockTokens.refreshToken);
-
-      return {
-        user,
-        ...mockTokens,
-      };
-    } else {
-      throw { message: 'Invalid email or password. Use password123 for test users.', status: 401 } as ApiError;
-    }
-  },
-
-  async logout(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await TokenManager.clearTokens();
-  },
-
-  async isAuthenticated(): Promise<boolean> {
-    const token = await TokenManager.getAccessToken();
-    return !!token;
-  },
-
-  async getCurrentUser(): Promise<User | null> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    // Return first mock user for demo
-    return MOCK_USERS['priya@example.com'];
-  },
-};
-
 // Export the appropriate service based on environment
-// Set USE_MOCK_API=true in your .env for development without backend
-const USE_MOCK_API = true; // Change to false when backend is ready
-
-export default USE_MOCK_API ? MockAuthService : RealAuthService;
+export default RealAuthService;
 

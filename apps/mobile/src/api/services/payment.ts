@@ -42,49 +42,5 @@ export const PaymentService = {
   },
 };
 
-// ============= MOCK IMPLEMENTATION =============
-
-export const MockPaymentService = {
-  async initiatePayment(
-    data: InitiatePaymentRequest
-  ): Promise<InitiatePaymentResponse> {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    return {
-      paymentId: `pay_${Date.now()}`,
-      orderId: `order_${Date.now()}`,
-      amount: data.amount,
-      currency: 'INR',
-      razorpayOrderId: `order_${Date.now()}`,
-      razorpayKeyId: 'rzp_test_YOUR_KEY_ID',
-    };
-  },
-
-  async verifyPayment(data: {
-    paymentId: string;
-    orderId: string;
-    razorpayPaymentId: string;
-    razorpayOrderId: string;
-    razorpaySignature: string;
-  }): Promise<Payment> {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    return {
-      id: data.paymentId,
-      userId: '1',
-      amount: 2500, // Mock amount
-      currency: 'INR',
-      status: 'completed',
-      type: 'membership',
-      description: 'Membership Renewal',
-      paymentMethod: 'UPI',
-      transactionId: data.razorpayPaymentId,
-      createdAt: new Date().toISOString(),
-      completedAt: new Date().toISOString(),
-    };
-  },
-};
-
-const USE_MOCK_API = true;
-export default USE_MOCK_API ? MockPaymentService : PaymentService;
+export default PaymentService;
 

@@ -4,7 +4,24 @@ import { AuthRequest } from '../middleware/auth.js'
 
 export const getClasses = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const { instructorId, date, locationId } = req.query
+
+    const where: any = {}
+    if (instructorId) where.instructorId = instructorId as string
+    if (locationId) where.locationId = locationId as string
+    if (date) {
+      const startOfDay = new Date(date as string)
+      startOfDay.setHours(0, 0, 0, 0)
+      const endOfDay = new Date(date as string)
+      endOfDay.setHours(23, 59, 59, 999)
+      where.startTime = {
+        gte: startOfDay,
+        lte: endOfDay,
+      }
+    }
+
     const classes = await prisma.class.findMany({
+      where,
       include: {
         instructor: {
           select: { id: true, name: true, email: true },

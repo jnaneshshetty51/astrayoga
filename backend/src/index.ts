@@ -14,6 +14,7 @@ import clientRoutes from './routes/client.routes.js'
 import instructorRoutes from './routes/instructor.routes.js'
 import paymentRoutes from './routes/payment.routes.js'
 import bookingRoutes from './routes/booking.routes.js'
+import organizationRoutes from './routes/organization.routes.js'
 import superAdminRoutes from './routes/super-admin.routes.js'
 
 const app = express()

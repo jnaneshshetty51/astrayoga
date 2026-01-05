@@ -9,13 +9,13 @@ export const API_CONFIG = {
   //   Development: http://localhost:3003
   //   Production: https://api.astrayoga.in
   BASE_URL: (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003').replace(/\/api\/?$/, ''),
-  
+
   // Request timeout in milliseconds
   TIMEOUT: 30000,
-  
+
   // API version
   VERSION: 'v1',
-  
+
   // Endpoints
   ENDPOINTS: {
     // Auth
@@ -25,7 +25,7 @@ export const API_CONFIG = {
       REFRESH_TOKEN: '/api/auth/refresh',
       LOGOUT: '/api/auth/logout',
     },
-    
+
     // User
     USER: {
       PROFILE: '/api/user/profile',
@@ -33,7 +33,7 @@ export const API_CONFIG = {
       CHANGE_PHONE: '/api/user/change-phone',
       UPLOAD_IMAGE: '/api/user/upload-image',
     },
-    
+
     // Classes
     CLASSES: {
       LIST: '/api/classes',
@@ -42,7 +42,7 @@ export const API_CONFIG = {
       CANCEL: (id: string) => `/api/classes/${id}/cancel`,
       WAITLIST: (id: string) => `/api/classes/${id}/waitlist`,
     },
-    
+
     // Bookings
     BOOKINGS: {
       LIST: '/api/bookings',
@@ -51,7 +51,7 @@ export const API_CONFIG = {
       UPCOMING: '/api/bookings/upcoming',
       PAST: '/api/bookings/past',
     },
-    
+
     // Membership
     MEMBERSHIP: {
       CURRENT: '/api/membership',
@@ -60,7 +60,7 @@ export const API_CONFIG = {
       HISTORY: '/api/membership/history',
       VALIDATE_PROMO: '/api/membership/validate-promo',
     },
-    
+
     // Payments
     PAYMENTS: {
       LIST: '/api/payments',
@@ -68,13 +68,13 @@ export const API_CONFIG = {
       INITIATE: '/api/payments/initiate',
       VERIFY: '/api/payments/verify',
     },
-    
+
     // Attendance
     ATTENDANCE: {
       HISTORY: '/api/attendance',
       STATS: '/api/attendance/stats',
     },
-    
+
     // Notifications
     NOTIFICATIONS: {
       LIST: '/api/notifications',
@@ -82,9 +82,10 @@ export const API_CONFIG = {
       MARK_ALL_READ: '/api/notifications/read-all',
       DELETE: (id: string) => `/api/notifications/${id}`,
     },
-    
+
     // Instructor specific
     INSTRUCTOR: {
+      DASHBOARD_STATS: '/api/instructors/dashboard-stats',
       SCHEDULE: '/api/instructor/schedule',
       TODAY: '/api/instructor/today',
       EARNINGS: '/api/instructor/earnings',
@@ -92,28 +93,28 @@ export const API_CONFIG = {
       PAYOUT_HISTORY: '/api/instructor/payouts',
       CHECK_IN_QR: (bookingId: string) => `/api/instructor/check-in/${bookingId}`,
     },
-    
+
     // QR Code Check-in (for students)
     QR_CHECK_IN: {
       CHECK_IN: '/api/check-in/qr',
     },
-    
+
     // Feedback
     FEEDBACK: {
       SUBMIT: '/api/feedback',
     },
-    
+
     // Support
     SUPPORT: {
       CREATE_TICKET: '/api/support/tickets',
       TICKETS: '/api/support/tickets',
     },
-    
+
     // Account
     ACCOUNT: {
       DELETE: '/api/user/account/delete',
     },
-    
+
     // Chat
     CHAT: {
       LIST: '/api/chat/conversations',
@@ -121,14 +122,14 @@ export const API_CONFIG = {
       SEND: '/api/chat/messages',
       START: '/api/chat/start',
     },
-    
+
     // Refunds (Admin)
     REFUNDS: {
       LIST: '/api/admin/refunds',
       DETAIL: (id: string) => `/api/admin/refunds/${id}`,
       PROCESS: (id: string) => `/api/admin/refunds/${id}/process`,
     },
-    
+
     // Admin endpoints
     ADMIN: {
       CLASSES: {
@@ -156,7 +157,7 @@ export const API_CONFIG = {
         DELETE: (id: string) => `/api/admin/leads/${id}`,
       },
     },
-    
+
     // Super Admin endpoints
     SUPER_ADMIN: {
       ORGANIZATIONS: {
@@ -179,6 +180,14 @@ export const API_CONFIG = {
       AUDIT_LOGS: {
         LIST: '/api/super-admin/audit-logs',
       },
+    },
+
+    // Organization (for regular admins)
+    ORGANIZATION: {
+      PROFILE: '/api/organization/profile',
+      STATS: '/api/organization/stats',
+      DASHBOARD_STATS: '/api/organization/dashboard-stats',
+      LOCATIONS: '/api/organization/locations',
     },
   },
 };

@@ -15,77 +15,45 @@ import {
   BarChart3,
   ArrowUpRight,
   ArrowDownRight,
+  Loader2,
 } from 'lucide-react'
-import { Card, CardHeader, Badge, Button, StatCard } from '@/components/ui'
-
-// Mock organization data
-const orgData = {
-  name: 'AstraYoga Studios',
-  totalLocations: 3,
-  activeLocations: 3,
-  totalClients: 485,
-  totalInstructors: 12,
-  monthlyRevenue: 785000,
-  revenueGrowth: 15,
-}
-
-// Location summaries
-const locationSummaries = [
-  {
-    id: 1,
-    name: 'Koramangala',
-    city: 'Bangalore',
-    status: 'active',
-    clients: 180,
-    instructors: 5,
-    revenue: 320000,
-    occupancy: 82,
-    trend: 'up',
-    alerts: 2,
-  },
-  {
-    id: 2,
-    name: 'Indiranagar',
-    city: 'Bangalore',
-    status: 'active',
-    clients: 165,
-    instructors: 4,
-    revenue: 285000,
-    occupancy: 78,
-    trend: 'up',
-    alerts: 1,
-  },
-  {
-    id: 3,
-    name: 'HSR Layout',
-    city: 'Bangalore',
-    status: 'active',
-    clients: 140,
-    instructors: 3,
-    revenue: 180000,
-    occupancy: 65,
-    trend: 'stable',
-    alerts: 0,
-  },
-]
-
-// Cross-location metrics
-const crossLocationMetrics = {
-  bestPerforming: 'Koramangala',
-  highestGrowth: 'Indiranagar',
-  needsAttention: 'HSR Layout',
-  avgOccupancy: 75,
-}
-
-// Org-level alerts
-const orgAlerts = [
-  { id: 1, type: 'warning', location: 'Koramangala', message: '2 instructors have leave conflicts next week', priority: 'medium' },
-  { id: 2, type: 'warning', location: 'Koramangala', message: 'Morning Flow waitlist growing (12 people)', priority: 'low' },
-  { id: 3, type: 'info', location: 'Indiranagar', message: 'Renewal rate dropped 5% this month', priority: 'medium' },
-]
+import { Card, CardHeader, Badge, Button } from '@/components/ui'
+import { useOrganizationStats, useOrganizationLocations } from '@/hooks/useOrganization'
 
 export default function OrganizationDashboardPage() {
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter'>('month')
+  const { data: stats, isLoading: statsLoading } = useOrganizationStats()
+  const { data: locations, isLoading: locationsLoading } = useOrganizationLocations()
+
+  if (statsLoading || locationsLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 text-sage animate-spin mb-4" />
+        <p className="text-body text-text-secondary">Loading organization data...</p>
+      </div>
+    )
+  }
+
+  // Use real data or fallbacks
+  const orgData = {
+    name: 'My AstraYoga Organization', // Could fetch from profile if desired
+    totalLocations: stats?.totalLocations || 0,
+    activeLocations: stats?.activeLocations || 0,
+    totalClients: stats?.totalClients || 0,
+    totalInstructors: stats?.totalInstructors || 0,
+    monthlyRevenue: stats?.monthlyRevenue || 0,
+    revenueGrowth: stats?.revenueGrowth || 0,
+  }
+
+  const crossLocationMetrics = {
+    bestPerforming: locations && locations.length > 0 ? locations.sort((a, b) => b.revenue - a.revenue)[0].name : 'N/A',
+    highestGrowth: locations && locations.length > 0 ? locations[0].name : 'N/A', // Placeholder
+    needsAttention: locations && locations.length > 0 ? locations.sort((a, b) => a.revenue - b.revenue)[0].name : 'N/A',
+    avgOccupancy: 0, // Not provided by API yet
+  }
+
+  // Empty alerts for now as backend doesn't support them yet
+  const orgAlerts: any[] = []
 
   return (
     <div className="space-y-6">
@@ -110,11 +78,10 @@ export default function OrganizationDashboardPage() {
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
-                className={`px-4 py-2 text-body-sm font-medium transition-all ${
-                  timeRange === range
+                className={`px-4 py-2 text-body-sm font-medium transition-all ${timeRange === range
                     ? 'bg-sage text-white'
                     : 'text-text-secondary hover:bg-sage-tint'
-                }`}
+                  }`}
               >
                 {range.charAt(0).toUpperCase() + range.slice(1)}
               </button>
@@ -135,12 +102,14 @@ export default function OrganizationDashboardPage() {
             <div>
               <p className="text-white/80 text-body-sm">Total Revenue</p>
               <p className="text-3xl font-semibold mt-1">
-                ₹{(orgData.monthlyRevenue / 100000).toFixed(1)}L
+                ₹{(orgData.monthlyRevenue / 1000).toFixed(0)}k
               </p>
-              <div className="flex items-center gap-1 mt-2">
-                <ArrowUpRight className="h-4 w-4" />
-                <span className="text-body-sm">+{orgData.revenueGrowth}% vs last month</span>
-              </div>
+              {orgData.revenueGrowth !== 0 && (
+                <div className="flex items-center gap-1 mt-2">
+                  <ArrowUpRight className="h-4 w-4" />
+                  <span className="text-body-sm">+{orgData.revenueGrowth}% vs last month</span>
+                </div>
+              )}
             </div>
             <IndianRupee className="h-8 w-8 text-white/50" />
           </div>
@@ -228,56 +197,52 @@ export default function OrganizationDashboardPage() {
               />
             </div>
             <div className="divide-y divide-border">
-              {locationSummaries.map((location) => (
-                <Link key={location.id} href={`/org/locations/${location.id}`}>
-                  <div className="p-5 hover:bg-sage-tint/30 transition-colors cursor-pointer">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                          location.alerts > 0 ? 'bg-status-warning/10' : 'bg-sage-tint'
-                        }`}>
-                          <MapPin className={`h-6 w-6 ${
-                            location.alerts > 0 ? 'text-status-warning' : 'text-sage-deep'
-                          }`} />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="text-body font-medium text-text-primary">{location.name}</h3>
-                            <Badge variant="success" size="sm">{location.status}</Badge>
-                            {location.alerts > 0 && (
-                              <Badge variant="warning" size="sm">{location.alerts} alerts</Badge>
-                            )}
+              {locations && locations.length > 0 ? (
+                locations.map((location) => (
+                  <Link key={location.id} href={`/org/locations/${location.id}`}>
+                    <div className="p-5 hover:bg-sage-tint/30 transition-colors cursor-pointer">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-sage-tint`}>
+                            <MapPin className={`h-6 w-6 text-sage-deep`} />
                           </div>
-                          <p className="text-body-sm text-text-secondary">{location.city}</p>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="text-body font-medium text-text-primary">{location.name}</h3>
+                              <Badge variant="success" size="sm">{location.status}</Badge>
+                            </div>
+                            <p className="text-body-sm text-text-secondary">{location.city || 'N/A'}</p>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-8">
-                        <div className="text-center">
-                          <p className="text-h3 text-text-primary">{location.clients}</p>
-                          <p className="text-body-sm text-text-secondary">Clients</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-h3 text-text-primary">₹{(location.revenue / 1000).toFixed(0)}k</p>
-                          <p className="text-body-sm text-text-secondary">Revenue</p>
-                        </div>
-                        <div className="text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <p className={`text-h3 ${
-                              location.occupancy >= 75 ? 'text-status-success' : 'text-status-warning'
-                            }`}>
-                              {location.occupancy}%
-                            </p>
-                            {location.trend === 'up' && <TrendingUp className="h-4 w-4 text-status-success" />}
+                        <div className="flex items-center gap-8">
+                          <div className="text-center">
+                            <p className="text-h3 text-text-primary">{location.clients}</p>
+                            <p className="text-body-sm text-text-secondary">Clients</p>
                           </div>
-                          <p className="text-body-sm text-text-secondary">Occupancy</p>
+                          <div className="text-center">
+                            <p className="text-h3 text-text-primary">₹{(location.revenue / 1000).toFixed(0)}k</p>
+                            <p className="text-body-sm text-text-secondary">Revenue</p>
+                          </div>
+                          <div className="text-center">
+                            <div className="flex items-center justify-center gap-1">
+                              <p className={`text-h3 text-status-success`}>
+                                {location.classesCount}
+                              </p>
+                            </div>
+                            <p className="text-body-sm text-text-secondary">Classes</p>
+                          </div>
+                          <ChevronRight className="h-5 w-5 text-text-disabled" />
                         </div>
-                        <ChevronRight className="h-5 w-5 text-text-disabled" />
                       </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                ))
+              ) : (
+                <div className="p-10 text-center">
+                  <p className="text-body text-text-secondary">No locations found. Add your first location to get started!</p>
+                </div>
+              )}
             </div>
           </Card>
         </div>
@@ -290,16 +255,16 @@ export default function OrganizationDashboardPage() {
               <h3 className="text-body font-medium text-text-primary">Best Performing</h3>
             </div>
             <p className="text-h2 text-status-success">{crossLocationMetrics.bestPerforming}</p>
-            <p className="text-body-sm text-text-secondary mt-1">Highest revenue & occupancy</p>
+            <p className="text-body-sm text-text-secondary mt-1">Highest revenue generated</p>
           </Card>
 
           <Card className="bg-status-info/5 border-status-info/20">
             <div className="flex items-center gap-3 mb-3">
               <ArrowUpRight className="h-5 w-5 text-status-info" />
-              <h3 className="text-body font-medium text-text-primary">Highest Growth</h3>
+              <h3 className="text-body font-medium text-text-primary">Active Studios</h3>
             </div>
-            <p className="text-h2 text-status-info">{crossLocationMetrics.highestGrowth}</p>
-            <p className="text-body-sm text-text-secondary mt-1">+18% client growth this month</p>
+            <p className="text-h2 text-status-info">{orgData.activeLocations}</p>
+            <p className="text-body-sm text-text-secondary mt-1">Status: Operational</p>
           </Card>
 
           <Card className="bg-status-warning/5 border-status-warning/20">
@@ -308,12 +273,7 @@ export default function OrganizationDashboardPage() {
               <h3 className="text-body font-medium text-text-primary">Needs Attention</h3>
             </div>
             <p className="text-h2 text-status-warning">{crossLocationMetrics.needsAttention}</p>
-            <p className="text-body-sm text-text-secondary mt-1">Lower occupancy, review schedule</p>
-            <Link href={`/org/locations/3`}>
-              <Button variant="secondary" size="sm" className="mt-3 w-full">
-                View Details
-              </Button>
-            </Link>
+            <p className="text-body-sm text-text-secondary mt-1">Review performance metrics</p>
           </Card>
         </div>
       </div>

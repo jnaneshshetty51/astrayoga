@@ -5,7 +5,10 @@ import { env } from '../config/env.js'
 export interface AuthRequest extends Request {
   userId?: string
   userRole?: string
+  organizationId?: string
+  locationId?: string
 }
+
 
 export const authenticate = async (
   req: AuthRequest,
@@ -25,9 +28,16 @@ export const authenticate = async (
     const token = authHeader.substring(7)
 
     try {
-      const decoded = jwt.verify(token, env.JWT_SECRET) as { userId: string; role: string }
+      const decoded = jwt.verify(token, env.JWT_SECRET) as {
+        userId: string;
+        role: string;
+        organizationId?: string;
+        locationId?: string;
+      }
       req.userId = decoded.userId
       req.userRole = decoded.role
+      req.organizationId = decoded.organizationId
+      req.locationId = decoded.locationId
       next()
     } catch (error) {
       return res.status(401).json({

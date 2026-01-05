@@ -19,26 +19,5 @@ export const FeedbackService = {
   },
 };
 
-// ============= MOCK IMPLEMENTATION =============
-
-export const MockFeedbackService = {
-  async submitFeedback(data: SubmitFeedbackRequest): Promise<SubmitFeedbackResponse> {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // Simulate validation
-    if (data.rating < 1 || data.rating > 5) {
-      throw { message: 'Invalid rating', status: 400 };
-    }
-
-    console.log('Feedback submitted:', data);
-
-    return {
-      success: true,
-      message: 'Thank you for your feedback!',
-    };
-  },
-};
-
-const USE_MOCK_API = true;
-export default USE_MOCK_API ? MockFeedbackService : FeedbackService;
+export default FeedbackService;
 

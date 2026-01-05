@@ -1,19 +1,19 @@
 // API Services Export
 
-export { default as AuthService, MockAuthService, RealAuthService } from './auth';
-export { default as ClassesService, MockClassesService } from './classes';
-export { default as BookingsService, MockBookingsService } from './bookings';
-export { default as MembershipService, MockMembershipService } from './membership';
-export { default as UserService, MockUserService } from './user';
-export { default as NotificationsService, MockNotificationsService } from './notifications';
-export { default as InstructorService, MockInstructorService } from './instructor';
-export { default as FeedbackService, MockFeedbackService } from './feedback';
-export { default as SupportService, MockSupportService } from './support';
-export { default as ChatService, MockChatService } from './chat';
-export { default as RefundsService, MockRefundsService } from './refunds';
-export { default as PaymentService, MockPaymentService } from './payment';
-export { default as PromoCodeService, MockPromoCodeService } from './promoCode';
-export { default as OrganizationService, MockOrganizationService } from './organization';
+export { default as AuthService, RealAuthService } from './auth';
+export { default as ClassesService } from './classes';
+export { default as BookingsService } from './bookings';
+export { default as MembershipService } from './membership';
+export { default as UserService } from './user';
+export { default as NotificationsService } from './notifications';
+export { default as InstructorService } from './instructor';
+export { default as FeedbackService } from './feedback';
+export { default as SupportService } from './support';
+export { default as ChatService } from './chat';
+export { default as RefundsService } from './refunds';
+export { default as PaymentService } from './payment';
+export { default as PromoCodeService } from './promoCode';
+export { default as OrganizationService } from './organization';
 export type {
   OrganizationStats,
   Location,
@@ -25,7 +25,7 @@ export type {
   GetClientsParams,
   GetInstructorsParams,
 } from './organization';
-export { default as LocationService, MockLocationService } from './location';
+export { default as LocationService } from './location';
 export type {
   AdminLocationStats,
   AdminLocationSettings,
@@ -37,7 +37,7 @@ export type {
   GetLocationStaffParams,
   AssignStaffRequest,
 } from './location';
-export { default as SuperAdminService, MockSuperAdminService } from './super-admin';
+export { default as SuperAdminService } from './super-admin';
 export type {
   PlatformStats,
   PlatformHealth,

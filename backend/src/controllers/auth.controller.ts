@@ -42,7 +42,12 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
 
     // Generate tokens
     const accessToken = jwt.sign(
-      { userId: user.id, role: user.role },
+      {
+        userId: user.id,
+        role: user.role,
+        organizationId: user.organizationId,
+        locationId: user.locationId
+      },
       env.JWT_SECRET,
       { expiresIn: env.JWT_EXPIRES_IN as any }
     )
@@ -116,7 +121,12 @@ export const refreshToken = async (req: Request, res: Response, next: NextFuncti
 
       // Generate new access token
       const accessToken = jwt.sign(
-        { userId: tokenRecord.userId, role: tokenRecord.user.role },
+        {
+          userId: tokenRecord.userId,
+          role: tokenRecord.user.role,
+          organizationId: tokenRecord.user.organizationId,
+          locationId: tokenRecord.user.locationId
+        },
         env.JWT_SECRET,
         { expiresIn: env.JWT_EXPIRES_IN as any }
       )
