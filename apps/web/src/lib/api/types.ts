@@ -31,17 +31,7 @@ export interface LoginResponse {
   };
 }
 
-export interface VerifyOtpRequest {
-  phone?: string;
-  email?: string;
-  otp: string;
-}
 
-export interface VerifyOtpResponse {
-  user: User;
-  accessToken: string;
-  refreshToken: string;
-}
 
 // ============= USER =============
 

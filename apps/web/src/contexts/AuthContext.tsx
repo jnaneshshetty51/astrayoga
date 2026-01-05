@@ -5,7 +5,6 @@ import { AuthService } from '@/lib/api/services/auth'
 import { TokenManager } from '@/lib/api/client'
 import { initSession, clearSession, isSessionValid, setupSessionTimeout, setupActivityListeners } from '@/lib/auth/session'
 import { parseApiError } from '@/lib/api/client'
-import { detectIdentifierType } from '@/lib/utils/validation'
 import type { User as ApiUser } from '@/lib/api/types'
 
 // Extended user roles
@@ -50,25 +49,7 @@ const TEST_USERS: Record<string, User> = {
     email: 'admin@astrayoga.com',
     organizationId: 'org-1',
   },
-  '9876543210': {
-    id: 'admin-1',
-    name: 'Priya Sharma',
-    role: 'org_admin',
-    phone: '9876543210',
-    email: 'admin@astrayoga.com',
-    organizationId: 'org-1',
-  },
   'manager@astrayoga.com': {
-    id: 'manager-1',
-    name: 'Arjun Reddy',
-    role: 'location_manager',
-    phone: '9876543212',
-    email: 'manager@astrayoga.com',
-    locationId: '1',
-    locationName: 'Koramangala',
-    organizationId: 'org-1',
-  },
-  '9876543212': {
     id: 'manager-1',
     name: 'Arjun Reddy',
     role: 'location_manager',
@@ -86,25 +67,7 @@ const TEST_USERS: Record<string, User> = {
     email: 'finance@astrayoga.com',
     organizationId: 'org-1',
   },
-  '9876543213': {
-    id: 'finance-1',
-    name: 'Rahul Gupta',
-    role: 'finance',
-    phone: '9876543213',
-    email: 'finance@astrayoga.com',
-    organizationId: 'org-1',
-  },
   'instructor@astrayoga.com': {
-    id: 'instructor-1',
-    name: 'Ananya Kumar',
-    role: 'instructor',
-    phone: '9876543211',
-    email: 'instructor@astrayoga.com',
-    locationId: '1',
-    locationName: 'Koramangala',
-    organizationId: 'org-1',
-  },
-  '9876543211': {
     id: 'instructor-1',
     name: 'Ananya Kumar',
     role: 'instructor',
@@ -122,17 +85,7 @@ const TEST_USERS: Record<string, User> = {
     email: 'superadmin@astrayoga.com',
     organizationId: 'platform',
   },
-  '9876543219': {
-    id: 'super-admin-1',
-    name: 'Super Admin',
-    role: 'super_admin',
-    phone: '9876543219',
-    email: 'superadmin@astrayoga.com',
-    organizationId: 'platform',
-  },
 }
-
-const TEST_OTP = '123456'
 
 // Convert API user to app user
 function apiUserToUser(apiUser: ApiUser): User {
@@ -306,7 +259,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   // Redirect authenticated users away from auth pages
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
-      if (pathname === '/login' || pathname === '/verify') {
+      if (pathname === '/login') {
         const redirectPath = getRedirectPath()
         router.push(redirectPath)
       }

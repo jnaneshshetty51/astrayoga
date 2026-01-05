@@ -4,8 +4,6 @@ import { API_CONFIG } from '../config';
 import type {
   LoginRequest,
   LoginResponse,
-  VerifyOtpRequest,
-  VerifyOtpResponse,
   ApiResponse,
   User,
 } from '../types';
