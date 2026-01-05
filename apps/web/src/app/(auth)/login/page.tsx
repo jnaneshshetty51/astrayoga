@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Input, Button, Card } from '@/components/ui'
 import { useAuth } from '@/contexts/AuthContext'
-import { Phone, Mail, ArrowRight, Sparkles } from 'lucide-react'
+import { Lock, Mail, ArrowRight, Sparkles } from 'lucide-react'
 
 export default function LoginPage() {
-  const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
-  const [useEmail, setUseEmail] = useState(false)
+  const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -21,29 +20,24 @@ export default function LoginPage() {
     setError('')
     setIsSubmitting(true)
 
-    const identifier = useEmail ? email : phone
-    if (!identifier) {
-      setError(`Please enter your ${useEmail ? 'email' : 'phone number'}.`)
+    if (!email || !password) {
+      setError('Please enter both email and password.')
       setIsSubmitting(false)
       return
     }
 
-    const result = await login(identifier, rememberMe)
+    const result = await login(email, password, rememberMe)
 
-    if (result.success) {
-      router.push('/verify')
-    } else {
-      setError(result.error || 'User not found. Please check your credentials.')
+    if (!result.success) {
+      setError(result.error || 'Invalid email or password. Please try again.')
     }
+    // If successful, AuthContext handles redirection
     setIsSubmitting(false)
   }
 
-  const handleQuickLogin = (identifier: string) => {
-    if (useEmail) {
-      setEmail(identifier)
-    } else {
-      setPhone(identifier)
-    }
+  const handleQuickLogin = (emailStr: string) => {
+    setEmail(emailStr)
+    setPassword('password123')
   }
 
   return (
@@ -63,36 +57,8 @@ export default function LoginPage() {
         {/* Login Card */}
         <Card className="shadow-card-hover">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Toggle Phone/Email */}
-            <div className="flex bg-sage-tint rounded-lg p-1">
-              <button
-                type="button"
-                onClick={() => setUseEmail(false)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-body font-medium transition-all ${
-                  !useEmail
-                    ? 'bg-white shadow-sm text-sage-deep'
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                <Phone className="h-4 w-4" />
-                Phone
-              </button>
-              <button
-                type="button"
-                onClick={() => setUseEmail(true)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-body font-medium transition-all ${
-                  useEmail
-                    ? 'bg-white shadow-sm text-sage-deep'
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                <Mail className="h-4 w-4" />
-                Email
-              </button>
-            </div>
-
-            {/* Input Field */}
-            {useEmail ? (
+            {/* Input Fields */}
+            <div className="space-y-4">
               <Input
                 label="Email Address"
                 type="email"
@@ -100,17 +66,19 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
                 required
+                icon={Mail}
               />
-            ) : (
+
               <Input
-                label="Phone Number"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="9876543210"
+                label="Password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
                 required
+                icon={Lock}
               />
-            )}
+            </div>
 
             {/* Error Message */}
             {error && (
@@ -141,7 +109,7 @@ export default function LoginPage() {
               icon={ArrowRight}
               iconPosition="right"
             >
-              {isSubmitting ? 'Sending OTP...' : 'Continue'}
+              {isSubmitting ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
 
@@ -155,12 +123,27 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Quick Login Buttons - Phase 4 Roles */}
+          {/* Quick Login Buttons */}
           <div className="space-y-2">
+            {/* Super Admin */}
+            <button
+              type="button"
+              onClick={() => handleQuickLogin('superadmin@astrayoga.com')}
+              className="w-full text-left p-3 rounded-lg bg-sage-deep/10 border border-sage-deep/20 hover:bg-sage-deep/20 transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-sage-deep" />
+                  <span className="text-body-sm font-medium text-sage-deep">Super Admin</span>
+                </div>
+                <span className="text-body-sm text-text-primary">superadmin@astrayoga.com</span>
+              </div>
+            </button>
+
             {/* Org Admin */}
             <button
               type="button"
-              onClick={() => handleQuickLogin(useEmail ? 'admin@astrayoga.com' : '9876543210')}
+              onClick={() => handleQuickLogin('admin@astrayoga.com')}
               className="w-full text-left p-3 rounded-lg bg-sage-tint/50 border border-sage-soft hover:bg-sage-tint transition-colors"
             >
               <div className="flex items-center justify-between">
@@ -168,17 +151,14 @@ export default function LoginPage() {
                   <Sparkles className="h-4 w-4 text-sage-deep" />
                   <span className="text-body-sm font-medium text-sage-deep">Org Admin</span>
                 </div>
-                <span className="text-body-sm text-text-primary">
-                  {useEmail ? 'admin@astrayoga.com' : '9876543210'}
-                </span>
+                <span className="text-body-sm text-text-primary">admin@astrayoga.com</span>
               </div>
-              <p className="text-body-sm text-text-secondary mt-1">→ Organization Dashboard</p>
             </button>
 
             {/* Location Manager */}
             <button
               type="button"
-              onClick={() => handleQuickLogin(useEmail ? 'manager@astrayoga.com' : '9876543212')}
+              onClick={() => handleQuickLogin('manager@astrayoga.com')}
               className="w-full text-left p-3 rounded-lg bg-status-info/10 border border-status-info/20 hover:bg-status-info/20 transition-colors"
             >
               <div className="flex items-center justify-between">
@@ -186,60 +166,22 @@ export default function LoginPage() {
                   <Sparkles className="h-4 w-4 text-status-info" />
                   <span className="text-body-sm font-medium text-status-info">Location Manager</span>
                 </div>
-                <span className="text-body-sm text-text-primary">
-                  {useEmail ? 'manager@astrayoga.com' : '9876543212'}
-                </span>
+                <span className="text-body-sm text-text-primary">manager@astrayoga.com</span>
               </div>
-              <p className="text-body-sm text-text-secondary mt-1">→ Location Dashboard (Koramangala)</p>
-            </button>
-
-            {/* Finance */}
-            <button
-              type="button"
-              onClick={() => handleQuickLogin(useEmail ? 'finance@astrayoga.com' : '9876543213')}
-              className="w-full text-left p-3 rounded-lg bg-status-warning/10 border border-status-warning/20 hover:bg-status-warning/20 transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-status-warning" />
-                  <span className="text-body-sm font-medium text-status-warning">Finance</span>
-                </div>
-                <span className="text-body-sm text-text-primary">
-                  {useEmail ? 'finance@astrayoga.com' : '9876543213'}
-                </span>
-              </div>
-              <p className="text-body-sm text-text-secondary mt-1">→ Billing Dashboard</p>
-            </button>
-
-            {/* Instructor */}
-            <button
-              type="button"
-              onClick={() => handleQuickLogin(useEmail ? 'instructor@astrayoga.com' : '9876543211')}
-              className="w-full text-left p-3 rounded-lg bg-terracotta/10 border border-terracotta/20 hover:bg-terracotta/20 transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-terracotta" />
-                  <span className="text-body-sm font-medium text-terracotta">Instructor</span>
-                </div>
-                <span className="text-body-sm text-text-primary">
-                  {useEmail ? 'instructor@astrayoga.com' : '9876543211'}
-                </span>
-              </div>
-              <p className="text-body-sm text-text-secondary mt-1">→ Instructor Dashboard</p>
             </button>
 
             <p className="text-center text-body-sm text-text-secondary pt-2">
-              OTP for all users: <span className="font-mono font-medium text-sage-deep">123456</span>
+              Default password: <span className="font-mono font-medium text-sage-deep">password123</span>
             </p>
           </div>
         </Card>
 
         {/* Footer */}
         <p className="text-center text-body-sm text-text-secondary mt-6">
-          AstraYoga Studio Management System · Phase 4 (Scale)
+          AstraYoga Studio Management System · 2026
         </p>
       </div>
     </div>
   )
 }
+

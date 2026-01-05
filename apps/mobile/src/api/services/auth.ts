@@ -10,27 +10,12 @@ import {
 
 export const RealAuthService = {
   /**
-   * Request OTP for phone number
+   * Login with email and password
    */
   async login(data: LoginRequest): Promise<LoginResponse> {
     try {
       const response = await apiClient.post<LoginResponse>(
         API_CONFIG.ENDPOINTS.AUTH.LOGIN,
-        data
-      );
-      return response.data;
-    } catch (error) {
-      throw parseApiError(error);
-    }
-  },
-
-  /**
-   * Verify OTP and get tokens
-   */
-  async verifyOtp(data: VerifyOtpRequest): Promise<VerifyOtpResponse> {
-    try {
-      const response = await apiClient.post<VerifyOtpResponse>(
-        API_CONFIG.ENDPOINTS.AUTH.VERIFY_OTP,
         data
       );
 
@@ -83,7 +68,7 @@ export const RealAuthService = {
 // Use this for development/testing when backend is not available
 
 const MOCK_USERS: Record<string, User> = {
-  '9876543210': {
+  'priya@example.com': {
     id: '1',
     name: 'Priya Sharma',
     email: 'priya@example.com',
@@ -94,7 +79,7 @@ const MOCK_USERS: Record<string, User> = {
     createdAt: '2025-06-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
   },
-  '9876543211': {
+  'rahul@example.com': {
     id: '2',
     name: 'Rahul Kumar',
     email: 'rahul@example.com',
@@ -109,48 +94,25 @@ export const MockAuthService = {
   async login(data: LoginRequest): Promise<LoginResponse> {
     // Simulate network delay
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    return {
-      message: 'OTP sent successfully',
-      otpSent: true,
-    };
-  },
 
-  async verifyOtp(data: VerifyOtpRequest): Promise<VerifyOtpResponse> {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const user = MOCK_USERS[data.email.toLowerCase()];
 
-    // Validate OTP - Allow '123456' OR any 6-digit OTP for easier testing if requested
-    // But sticking to '123456' as primary, but making it clear
-    if (data.otp !== '123456' && data.otp !== '000000') {
-      throw { message: 'Invalid OTP. Try 123456', status: 400 } as ApiError;
+    // In mock mode, allow password123
+    if (user && data.password === 'password123') {
+      const mockTokens = {
+        accessToken: `mock_access_${Date.now()}`,
+        refreshToken: `mock_refresh_${Date.now()}`,
+      };
+
+      await TokenManager.setTokens(mockTokens.accessToken, mockTokens.refreshToken);
+
+      return {
+        user,
+        ...mockTokens,
+      };
+    } else {
+      throw { message: 'Invalid email or password. Use password123 for test users.', status: 401 } as ApiError;
     }
-
-    // Get or create user
-    const user = MOCK_USERS[data.phone] || {
-      id: Date.now().toString(),
-      name: 'New User',
-      email: 'user@example.com',
-      phone: data.phone,
-      role: 'CLIENT' as const,
-      membershipType: 'Trial',
-      membershipExpiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-        .toISOString()
-        .split('T')[0],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    // Generate mock tokens
-    const mockTokens = {
-      accessToken: `mock_access_${Date.now()}`,
-      refreshToken: `mock_refresh_${Date.now()}`,
-    };
-
-    await TokenManager.setTokens(mockTokens.accessToken, mockTokens.refreshToken);
-
-    return {
-      user,
-      ...mockTokens,
-    };
   },
 
   async logout(): Promise<void> {
@@ -166,7 +128,7 @@ export const MockAuthService = {
   async getCurrentUser(): Promise<User | null> {
     await new Promise((resolve) => setTimeout(resolve, 500));
     // Return first mock user for demo
-    return MOCK_USERS['9876543210'];
+    return MOCK_USERS['priya@example.com'];
   },
 };
 

@@ -3,7 +3,6 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 // Auth Stack
 export type AuthStackParamList = {
   Login: undefined;
-  OtpVerify: { phone: string };
 };
 
 // Client Tab Navigator

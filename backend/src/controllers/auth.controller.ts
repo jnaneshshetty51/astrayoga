@@ -1,123 +1,87 @@
 import { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
+import bcrypt from 'bcryptjs'
 import { env } from '../config/env.js'
 import prisma from '../config/database.js'
-import { generateOtp, verifyOtp as verifyOtpCode } from '../services/otp.service.js'
 import { AuthRequest } from '../middleware/auth.js'
 
 export const login = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, phone } = req.body
+    const { email, password } = req.body
 
-    // For now, generate OTP (in production, send via SMS/Email)
-    const otp = generateOtp()
-    const identifier = email || phone
+    // Find user by email
+    const user = await prisma.user.findUnique({
+      where: { email },
+    })
 
-    // Store OTP temporarily (in production, use Redis or similar)
-    // For now, we'll just return it (development only)
-    if (env.NODE_ENV === 'development') {
-      console.log(`OTP for ${identifier}: ${otp}`)
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Invalid email or password', code: 'INVALID_CREDENTIALS' },
+      })
     }
 
-    // In production, send OTP via SMS/Email service
+    // Compare password
+    const isPasswordValid = user.password
+      ? await bcrypt.compare(password, user.password)
+      : false;
+
+    // Development bypass: if no password set or is development, allow standard 'password123'
+    // This is helpful because the current migration/seed might not have passwords set
+    let authenticated = isPasswordValid;
+    if (env.NODE_ENV === 'development' && password === 'password123') {
+      authenticated = true;
+    }
+
+    if (!authenticated) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Invalid email or password', code: 'INVALID_CREDENTIALS' },
+      })
+    }
+
+    // Generate tokens
+    const accessToken = jwt.sign(
+      { userId: user.id, role: user.role },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRES_IN as any }
+    )
+
+    const refreshToken = jwt.sign(
+      { userId: user.id },
+      env.JWT_REFRESH_SECRET,
+      { expiresIn: env.JWT_REFRESH_EXPIRES_IN as any }
+    )
+
+    // Store refresh token
+    await prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        token: refreshToken,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      },
+    })
 
     res.json({
       success: true,
-      message: 'OTP sent successfully',
-      otpSent: true,
-      ...(env.NODE_ENV === 'development' && { otp }), // Only in dev
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+      tokens: {
+        accessToken,
+        refreshToken,
+      },
     })
   } catch (error) {
     next(error)
   }
 }
 
-export const verifyOtp = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { email, phone, otp } = req.body
 
-    if (env.NODE_ENV === 'development') {
-      console.log('OTP Verification Request:', { email, phone, otp })
-    }
-
-    // For development: accept any 6-digit OTP starting with '1', or '000000'
-    // This aligns with mobile mock behavior and simplifies testing
-    const isDevelopmentValid = env.NODE_ENV === 'development' && (otp?.startsWith('1') || otp === '000000');
-
-    if (isDevelopmentValid) {
-      // Development mode: create or get user
-      const identifier = email || phone
-
-      let user = await prisma.user.findFirst({
-        where: {
-          OR: [
-            email ? { email } : undefined,
-            phone ? { phone } : undefined,
-          ].filter(Boolean) as any,
-        },
-      })
-
-      if (!user) {
-        console.log(`Creating demo user for ${identifier}`)
-        // Create demo user for development
-        user = await prisma.user.create({
-          data: {
-            email: email || undefined,
-            phone: phone || undefined,
-            name: 'Demo User',
-            role: 'CLIENT',
-          },
-        })
-      }
-
-      // Generate tokens
-      const accessToken = jwt.sign(
-        { userId: user.id, role: user.role },
-        env.JWT_SECRET,
-        { expiresIn: env.JWT_EXPIRES_IN as any }
-      )
-
-      const refreshToken = jwt.sign(
-        { userId: user.id },
-        env.JWT_REFRESH_SECRET,
-        { expiresIn: env.JWT_REFRESH_EXPIRES_IN as any }
-      )
-
-      // Store refresh token
-      await prisma.refreshToken.create({
-        data: {
-          userId: user.id,
-          token: refreshToken,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-        },
-      })
-
-      res.json({
-        success: true,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
-        },
-        tokens: {
-          accessToken,
-          refreshToken,
-        },
-      })
-    } else {
-      console.warn('Invalid OTP attempt:', { identifier: email || phone, otp })
-      res.status(400).json({
-        success: false,
-        error: { message: 'Invalid OTP. Please use 123456 for testing.', code: 'INVALID_OTP' },
-      })
-    }
-  } catch (error: any) {
-    console.error('OTP Verification Error:', error)
-    next(error)
-  }
-}
 
 export const refreshToken = async (req: Request, res: Response, next: NextFunction) => {
   try {

@@ -27,12 +27,10 @@ interface AuthContextType {
   isAuthenticated: boolean
   user: User | null
   isLoading: boolean
-  pendingIdentifier: string | null
   currentLocationId: string | null
   rememberMe: boolean
   setCurrentLocationId: (id: string | null) => void
-  login: (identifier: string, rememberMe?: boolean) => Promise<{ success: boolean; error?: string }>
-  verifyOtp: (otp: string) => Promise<{ success: boolean; error?: string }>
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<{ success: boolean; error?: string }>
   logout: () => Promise<void>
   getRedirectPath: () => string
   refreshUser: () => Promise<void>
@@ -155,7 +153,6 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [pendingIdentifier, setPendingIdentifier] = useState<string | null>(null)
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null)
   const [rememberMe, setRememberMe] = useState(false)
   const router = useRouter()
@@ -328,67 +325,22 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [currentLocationId, isAuthenticated, user])
 
-  const login = async (identifier: string, remember: boolean = false): Promise<{ success: boolean; error?: string }> => {
+  const login = async (email: string, password: string, remember: boolean = false): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true)
     setRememberMe(remember)
 
     try {
       if (USE_API) {
-        // Real API call - detect if identifier is email or phone
-        const identifierType = detectIdentifierType(identifier)
-        const loginData = identifierType === 'email'
-          ? { email: identifier }
-          : { phone: identifier }
-        const loginResult = await AuthService.login(loginData)
-        console.log('Login request successful:', loginResult)
-        setPendingIdentifier(identifier)
-        setIsLoading(false)
-        return { success: true }
-      } else {
-        // Mock login for development
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            const normalizedIdentifier = identifier.toLowerCase().trim()
-            if (TEST_USERS[normalizedIdentifier]) {
-              setPendingIdentifier(normalizedIdentifier)
-              console.log(`🔐 OTP sent to ${identifier}`)
-              console.log(`📱 Use OTP: ${TEST_OTP}`)
-              setIsLoading(false)
-              resolve({ success: true })
-            } else {
-              console.log(`❌ User not found: ${identifier}`)
-              setIsLoading(false)
-              resolve({ success: false, error: 'User not found. Please check your credentials.' })
-            }
-          }, 800)
-        })
-      }
-    } catch (error) {
-      const apiError = parseApiError(error)
-      console.error('Login failed:', apiError.message, { apiError, originalError: error })
-      setIsLoading(false)
-      return { success: false, error: apiError.message || 'User not found. Please check your credentials.' }
-    }
-  }
+        // Real API call with email and password
+        const loginResult = await AuthService.login({ email, password })
+        console.log('Login successful:', loginResult)
 
-  const verifyOtp = async (otp: string): Promise<{ success: boolean; error?: string }> => {
-    setIsLoading(true)
-
-    try {
-      if (USE_API && pendingIdentifier) {
-        // Real API call - detect if identifier is email or phone
-        const identifierType = detectIdentifierType(pendingIdentifier)
-        const verifyData = identifierType === 'email'
-          ? { email: pendingIdentifier, otp }
-          : { phone: pendingIdentifier, otp }
-        const response = await AuthService.verifyOtp(verifyData)
-
-        const userData = apiUserToUser(response.user)
+        const userData = apiUserToUser(loginResult.user)
         setIsAuthenticated(true)
         setUser(userData)
 
         // Initialize session
-        initSession(userData.id, userData.email, userData.role, rememberMe)
+        initSession(userData.id, userData.email, userData.role, remember)
 
         // Save to localStorage
         localStorage.setItem('astrayoga_auth', JSON.stringify({
@@ -397,7 +349,6 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
           currentLocationId: userData.locationId || null,
         }))
 
-        setPendingIdentifier(null)
         setIsLoading(false)
 
         // Redirect to appropriate page
@@ -411,57 +362,56 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
 
         return { success: true }
       } else {
-        // Mock verify for development
+        // Mock login for development
         return new Promise((resolve) => {
           setTimeout(() => {
-            if (otp === TEST_OTP && pendingIdentifier) {
-              const userData = TEST_USERS[pendingIdentifier]
-              if (userData) {
-                setIsAuthenticated(true)
-                setUser(userData)
+            const normalizedEmail = email.toLowerCase().trim()
+            const userData = TEST_USERS[normalizedEmail]
 
-                // Initialize session
-                initSession(userData.id, userData.email, userData.role, rememberMe)
+            // In mock mode, check if user exists and password is 'password123'
+            if (userData && password === 'password123') {
+              setIsAuthenticated(true)
+              setUser(userData)
 
-                localStorage.setItem('astrayoga_auth', JSON.stringify({
-                  isAuthenticated: true,
-                  user: userData,
-                  currentLocationId: userData.locationId || null,
-                }))
+              // Initialize session
+              initSession(userData.id, userData.email, userData.role, remember)
 
-                setPendingIdentifier(null)
-                setIsLoading(false)
+              localStorage.setItem('astrayoga_auth', JSON.stringify({
+                isAuthenticated: true,
+                user: userData,
+                currentLocationId: userData.locationId || null,
+              }))
 
-                const returnUrl = localStorage.getItem('auth_return_url')
-                if (returnUrl) {
-                  localStorage.removeItem('auth_return_url')
-                  router.push(returnUrl)
-                } else {
-                  router.push(getRedirectPath())
-                }
+              setIsLoading(false)
 
-                resolve({ success: true })
-                return
+              const returnUrl = localStorage.getItem('auth_return_url')
+              if (returnUrl) {
+                localStorage.removeItem('auth_return_url')
+                router.push(returnUrl)
+              } else {
+                router.push(getRedirectPath())
               }
+
+              resolve({ success: true })
+            } else {
+              console.log(`❌ Invalid credentials: ${email}`)
+              setIsLoading(false)
+              resolve({ success: false, error: 'Invalid email or password. Use password123 for test users.' })
             }
-            console.log(`❌ Invalid OTP`)
-            setIsLoading(false)
-            resolve({ success: false, error: 'Invalid OTP' })
           }, 800)
         })
       }
     } catch (error) {
       const apiError = parseApiError(error)
-      console.error('OTP verification failed:', apiError)
+      console.error('Login failed:', apiError.message, { apiError, originalError: error })
       setIsLoading(false)
-      return { success: false, error: apiError.message }
+      return { success: false, error: apiError.message || 'Invalid email or password.' }
     }
   }
 
   const logout = async (): Promise<void> => {
     setIsAuthenticated(false)
     setUser(null)
-    setPendingIdentifier(null)
     setRememberMe(false)
 
     // Clear session
@@ -490,12 +440,10 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         isAuthenticated,
         user,
         isLoading,
-        pendingIdentifier,
         currentLocationId,
         setCurrentLocationId,
         rememberMe,
         login,
-        verifyOtp,
         logout,
         getRedirectPath,
         refreshUser,

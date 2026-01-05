@@ -12,35 +12,9 @@ import type {
 
 export class AuthService {
   /**
-   * Send OTP to phone number or email
+   * Login with email and password
    */
   static async login(data: LoginRequest): Promise<LoginResponse> {
-    const response = await apiClient.post<{
-      success: boolean;
-      message?: string;
-      otpSent?: boolean;
-      otp?: string; // Only in development
-      error?: { message: string; code: string };
-    }>(
-      API_CONFIG.ENDPOINTS.AUTH.LOGIN,
-      data
-    );
-
-    if (response.data.success === false) {
-      throw new Error(response.data.error?.message || response.data.message || 'Login failed');
-    }
-
-    return {
-      message: response.data.message || 'OTP sent successfully',
-      otpSent: response.data.otpSent ?? true,
-      ...(response.data.otp && { otp: response.data.otp }), // Include OTP in dev mode
-    };
-  }
-
-  /**
-   * Verify OTP and get tokens
-   */
-  static async verifyOtp(data: VerifyOtpRequest): Promise<VerifyOtpResponse> {
     const response = await apiClient.post<{
       success: boolean;
       user: User;
@@ -51,26 +25,23 @@ export class AuthService {
       message?: string;
       error?: { message: string; code: string };
     }>(
-      API_CONFIG.ENDPOINTS.AUTH.VERIFY_OTP,
+      API_CONFIG.ENDPOINTS.AUTH.LOGIN,
       data
     );
 
     if (response.data.success === false) {
-      throw new Error(response.data.error?.message || response.data.message || 'OTP verification failed');
+      throw new Error(response.data.error?.message || response.data.message || 'Login failed');
     }
 
-    // Backend returns { success, user, tokens: { accessToken, refreshToken } }
-    const { tokens, user } = response.data;
+    const { user, tokens } = response.data;
     const { accessToken, refreshToken } = tokens;
 
     // Store tokens
     TokenManager.setTokens(accessToken, refreshToken);
 
-    // Return in the format expected by frontend
     return {
       user,
-      accessToken,
-      refreshToken,
+      tokens,
     };
   }
 

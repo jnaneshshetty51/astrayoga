@@ -19,12 +19,14 @@ export interface PaginatedResponse<T> {
 // ============= AUTH =============
 
 export interface LoginRequest {
-  phone: string;
+  email: string;
+  password: string;
 }
 
 export interface LoginResponse {
-  message: string;
-  otpSent: boolean;
+  user: User;
+  accessToken: string;
+  refreshToken: string;
 }
 
 export interface VerifyOtpRequest {

@@ -25,10 +25,8 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  pendingPhone: string | null;
   error: string | null;
-  login: (phone: string) => Promise<boolean>;
-  verifyOtp: (otp: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   clearError: () => void;
   userRole: UserRole | null;
@@ -81,7 +79,6 @@ const storage = {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [pendingPhone, setPendingPhone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Load stored auth on mount
@@ -109,45 +106,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const login = useCallback(async (phone: string): Promise<boolean> => {
+  const login = useCallback(async (email: string, password: string): Promise<boolean> => {
     setError(null);
     try {
-      console.log('Attempting login with phone:', phone);
-      const response = await AuthService.login({ phone });
+      console.log('Attempting login with email:', email);
+      const response = await AuthService.login({ email, password });
       console.log('Login response:', response);
-      if (response.otpSent) {
-        setPendingPhone(phone);
-        return true;
-      }
-      setError('Failed to send OTP');
-      return false;
-    } catch (err) {
-      console.error('Login error:', err);
-      const apiError = err as ApiError;
-      setError(apiError.message || 'Failed to send OTP');
-      return false;
-    }
-  }, []);
-
-  const verifyOtp = useCallback(async (otp: string): Promise<boolean> => {
-    if (!pendingPhone) {
-      setError('No phone number pending verification');
-      return false;
-    }
-
-    setError(null);
-    try {
-      console.log('Verifying OTP for phone:', pendingPhone);
-      const response = await AuthService.verifyOtp({
-        phone: pendingPhone,
-        otp,
-      });
-      console.log('OTP verification response:', response);
 
       // Store user data
       await storage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user));
       setUser(response.user);
-      setPendingPhone(null);
 
       // Track successful login
       Analytics.setUserId(response.user.id);
@@ -160,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         type: 'custom',
         name: 'User Logged In',
         properties: {
-          method: 'otp',
+          method: 'password',
           role: response.user.role,
         },
         userId: response.user.id,
@@ -168,20 +136,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return true;
     } catch (err) {
-      console.error('OTP verification error:', err);
+      console.error('Login error:', err);
       const apiError = err as ApiError;
-      setError(apiError.message || 'Invalid OTP');
+      setError(apiError.message || 'Invalid email or password');
 
       // Track login error
       Analytics.trackError({
-        errorMessage: apiError.message || 'Invalid OTP',
+        errorMessage: apiError.message || 'Invalid credentials',
         errorCode: 'LOGIN_ERROR',
-        screenName: 'OtpVerify',
+        screenName: 'Login',
       });
 
       return false;
     }
-  }, [pendingPhone]);
+  }, []);
 
   const logout = useCallback(async () => {
     const currentUser = user;
@@ -205,7 +173,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       // Clear local state regardless of API result
       setUser(null);
-      setPendingPhone(null);
       await storage.removeItem(USER_STORAGE_KEY);
 
       // Reset analytics
@@ -231,10 +198,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     isAuthenticated: !!user,
-    pendingPhone,
     error,
     login,
-    verifyOtp,
     logout,
     clearError,
     userRole: user?.role ?? null,
