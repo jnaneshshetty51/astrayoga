@@ -15,37 +15,63 @@ export class AuthService {
    * Send OTP to phone number or email
    */
   static async login(data: LoginRequest): Promise<LoginResponse> {
-    const response = await apiClient.post<ApiResponse<LoginResponse>>(
+    const response = await apiClient.post<{
+      success: boolean;
+      message?: string;
+      otpSent?: boolean;
+      otp?: string; // Only in development
+      error?: { message: string; code: string };
+    }>(
       API_CONFIG.ENDPOINTS.AUTH.LOGIN,
       data
     );
 
     if (response.data.success === false) {
-      throw new Error(response.data.message || 'Login failed');
+      throw new Error(response.data.error?.message || response.data.message || 'Login failed');
     }
 
-    return response.data.data;
+    return {
+      message: response.data.message || 'OTP sent successfully',
+      otpSent: response.data.otpSent ?? true,
+      ...(response.data.otp && { otp: response.data.otp }), // Include OTP in dev mode
+    };
   }
 
   /**
    * Verify OTP and get tokens
    */
   static async verifyOtp(data: VerifyOtpRequest): Promise<VerifyOtpResponse> {
-    const response = await apiClient.post<ApiResponse<VerifyOtpResponse>>(
+    const response = await apiClient.post<{
+      success: boolean;
+      user: User;
+      tokens: {
+        accessToken: string;
+        refreshToken: string;
+      };
+      message?: string;
+      error?: { message: string; code: string };
+    }>(
       API_CONFIG.ENDPOINTS.AUTH.VERIFY_OTP,
       data
     );
 
     if (response.data.success === false) {
-      throw new Error(response.data.message || 'OTP verification failed');
+      throw new Error(response.data.error?.message || response.data.message || 'OTP verification failed');
     }
 
-    const { accessToken, refreshToken, user } = response.data.data;
+    // Backend returns { success, user, tokens: { accessToken, refreshToken } }
+    const { tokens, user } = response.data;
+    const { accessToken, refreshToken } = tokens;
 
     // Store tokens
     TokenManager.setTokens(accessToken, refreshToken);
 
-    return response.data.data;
+    // Return in the format expected by frontend
+    return {
+      user,
+      accessToken,
+      refreshToken,
+    };
   }
 
   /**
@@ -72,12 +98,23 @@ export class AuthService {
       throw new Error('No refresh token available');
     }
 
-    const response = await apiClient.post<ApiResponse<{ accessToken: string; refreshToken: string }>>(
+    const response = await apiClient.post<{
+      success: boolean;
+      tokens: {
+        accessToken: string;
+        refreshToken: string;
+      };
+      error?: { message: string; code: string };
+    }>(
       API_CONFIG.ENDPOINTS.AUTH.REFRESH_TOKEN,
       { refreshToken }
     );
 
-    const { accessToken, refreshToken: newRefreshToken } = response.data.data;
+    if (response.data.success === false) {
+      throw new Error(response.data.error?.message || 'Token refresh failed');
+    }
+
+    const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
     TokenManager.setTokens(accessToken, newRefreshToken);
 
     return { accessToken, refreshToken: newRefreshToken };

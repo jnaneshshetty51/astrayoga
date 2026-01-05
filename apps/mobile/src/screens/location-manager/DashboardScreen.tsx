@@ -19,7 +19,7 @@ import {
   DollarSign,
 } from 'lucide-react-native';
 import { useAuth } from '../../contexts/AuthContext';
-import { useLocationStats, useLocationProfile } from '../../hooks/useLocation';
+import { useAdminLocationStats, useLocationProfile } from '../../hooks/useLocation';
 
 export function LocationManagerDashboardScreen() {
   const insets = useSafeAreaInsets();
@@ -27,7 +27,7 @@ export function LocationManagerDashboardScreen() {
   const [refreshing, setRefreshing] = React.useState(false);
 
   // Fetch location stats and profile
-  const { data: statsData, isLoading: loadingStats, refetch: refetchStats } = useLocationStats();
+  const { data: statsData, isLoading: loadingStats, refetch: refetchStats } = useAdminLocationStats();
   const { data: locationProfile, isLoading: loadingProfile, refetch: refetchProfile } = useLocationProfile();
 
   const onRefresh = React.useCallback(async () => {

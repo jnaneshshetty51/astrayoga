@@ -5,7 +5,7 @@ import { colors, spacing, typography, borderRadius } from '../../theme';
 import { Card, Button } from '../../components/ui';
 import { BarChart3, TrendingUp, Users, Activity, IndianRupee, Download, MapPin, Calendar as CalendarIcon } from 'lucide-react-native';
 import { useReports } from '../../hooks/useAdmin';
-import { useLocationStats, useLocationProfile } from '../../hooks/useLocation';
+import { useAdminLocationStats, useLocationProfile } from '../../hooks/useLocation';
 import { DateRangePicker } from '../../components/ui/DateRangePicker';
 import * as Haptics from 'expo-haptics';
 
@@ -13,7 +13,7 @@ const { width } = Dimensions.get('window');
 
 export function LocationAnalyticsScreen() {
     const { generateReport } = useReports();
-    const { data: stats } = useLocationStats();
+    const { data: stats, isLoading, refetch } = useAdminLocationStats();
     const { data: location } = useLocationProfile();
     const [dateRange, setDateRange] = React.useState<{ startDate: Date | null; endDate: Date | null }>({ startDate: null, endDate: null });
 

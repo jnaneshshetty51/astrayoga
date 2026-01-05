@@ -82,7 +82,8 @@
     "extra": {
       "eas": {
         "projectId": "your-project-id-here"
-      }
+      },
+      "apiUrl": "https://api.astrayoga.in"
     }
   }
 }

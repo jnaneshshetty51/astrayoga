@@ -12,12 +12,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, Button } from '../../components/ui';
 import { colors, spacing, typography } from '../../theme';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react-native';
-import { useLocationSettings, useUpdateLocationSettings } from '../../hooks/useLocation';
+import {
+  useAdminLocationSettings,
+  useUpdateAdminLocationSettings,
+  useLocationProfile,
+} from '../../hooks/useLocation';
 
 export function LocationSettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { data: settings, isLoading } = useLocationSettings();
-  const { mutate: updateSettings, isPending: isUpdating } = useUpdateLocationSettings();
+  const { data: settings, isLoading } = useAdminLocationSettings();
+  const { mutate: updateSettings, isPending: isUpdating } = useUpdateAdminLocationSettings();
 
   const [formData, setFormData] = useState({
     name: settings?.name || '',

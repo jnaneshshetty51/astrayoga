@@ -53,7 +53,7 @@ export function EditProfileScreen() {
     if (profile) {
       setName(profile.name || '');
       setEmail(profile.email || '');
-      setProfileImage(profile.profileImage);
+      setProfileImage(profile.profileImage || undefined);
       // Note: Emergency contact and health info would come from profile if API supports it
       // For now, we'll use empty strings as defaults
     }

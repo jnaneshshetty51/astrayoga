@@ -197,12 +197,23 @@ apiClient.interceptors.response.use(
       try {
         const refreshToken = await TokenManager.getRefreshToken();
         if (refreshToken) {
-          const response = await axios.post(
+          const response = await axios.post<{
+            success: boolean;
+            tokens: {
+              accessToken: string;
+              refreshToken: string;
+            };
+            error?: { message: string; code: string };
+          }>(
             `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.REFRESH_TOKEN}`,
             { refreshToken }
           );
 
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
+          if (response.data.success === false) {
+            throw new Error(response.data.error?.message || 'Token refresh failed');
+          }
+
+          const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
           await TokenManager.setTokens(accessToken, newRefreshToken);
 
           // Retry original request with new token
