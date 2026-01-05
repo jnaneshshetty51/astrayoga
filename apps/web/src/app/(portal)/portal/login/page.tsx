@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Phone, ArrowRight, Sparkles } from 'lucide-react'
 import { Card, Button, Input } from '@/components/ui'
+import { useAuth } from '@/contexts/AuthContext'
 
 export default function ClientPortalLoginPage() {
   const router = useRouter()
