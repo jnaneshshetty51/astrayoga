@@ -35,7 +35,7 @@ export function ProtectedRoute({
       if (returnUrl) {
         localStorage.setItem('auth_return_url', returnUrl);
       }
-      router.push('/login');
+      router.push('/');
     }
   }, [isAuthenticated, isLoading, router, pathname]);
 

@@ -197,7 +197,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   // Redirect authenticated users away from auth pages
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
-      if (pathname === '/login') {
+      if (pathname === '/login' || pathname === '/signup') {
         const redirectPath = getRedirectPath()
         router.push(redirectPath)
       }
@@ -279,7 +279,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('astrayoga_auth')
     localStorage.removeItem('auth_return_url')
 
-    router.push('/login')
+    router.push('/')
   }
 
   return (
