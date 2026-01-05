@@ -30,6 +30,7 @@ interface AuthContextType {
   rememberMe: boolean
   setCurrentLocationId: (id: string | null) => void
   login: (email: string, password: string, rememberMe?: boolean) => Promise<{ success: boolean; error?: string }>
+  register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>
   logout: () => Promise<void>
   getRedirectPath: () => string
   refreshUser: () => Promise<void>
@@ -259,6 +260,40 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
+  const register = async (name: string, email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    setIsLoading(true)
+
+    try {
+      const signupResult = await AuthService.register({ name, email, password })
+
+      const userData = apiUserToUser(signupResult.user)
+      setIsAuthenticated(true)
+      setUser(userData)
+
+      // Initialize session
+      initSession(userData.id, userData.email, userData.role, false)
+
+      // Store in localStorage for persistence
+      localStorage.setItem('astrayoga_auth', JSON.stringify({
+        isAuthenticated: true,
+        user: userData,
+        currentLocationId: userData.locationId || null,
+      }))
+
+      setIsLoading(false)
+
+      // Redirect to dashboard
+      router.push(getRedirectPath())
+
+      return { success: true }
+    } catch (error) {
+      const apiError = parseApiError(error)
+      console.error('Registration failed:', apiError.message, { apiError, originalError: error })
+      setIsLoading(false)
+      return { success: false, error: apiError.message || 'Registration failed.' }
+    }
+  }
+
   const logout = async (): Promise<void> => {
     setIsAuthenticated(false)
     setUser(null)
@@ -292,6 +327,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         setCurrentLocationId,
         rememberMe,
         login,
+        register,
         logout,
         getRedirectPath,
         refreshUser,

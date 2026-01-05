@@ -4,6 +4,8 @@ import { API_CONFIG } from '../config';
 import type {
   LoginRequest,
   LoginResponse,
+  SignupRequest,
+  SignupResponse,
   ApiResponse,
   User,
 } from '../types';
@@ -29,6 +31,40 @@ export class AuthService {
 
     if (response.data.success === false) {
       throw new Error(response.data.error?.message || response.data.message || 'Login failed');
+    }
+
+    const { user, tokens } = response.data;
+    const { accessToken, refreshToken } = tokens;
+
+    // Store tokens
+    TokenManager.setTokens(accessToken, refreshToken);
+
+    return {
+      user,
+      tokens,
+    };
+  }
+
+  /**
+   * Register a new user
+   */
+  static async register(data: SignupRequest): Promise<SignupResponse> {
+    const response = await apiClient.post<{
+      success: boolean;
+      user: User;
+      tokens: {
+        accessToken: string;
+        refreshToken: string;
+      };
+      message?: string;
+      error?: { message: string; code: string };
+    }>(
+      API_CONFIG.ENDPOINTS.AUTH.SIGNUP,
+      data
+    );
+
+    if (response.data.success === false) {
+      throw new Error(response.data.error?.message || response.data.message || 'Registration failed');
     }
 
     const { user, tokens } = response.data;

@@ -31,6 +31,20 @@ export interface LoginResponse {
   };
 }
 
+export interface SignupRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface SignupResponse {
+  user: User;
+  tokens: {
+    accessToken: string;
+    refreshToken: string;
+  };
+}
+
 
 
 // ============= USER =============

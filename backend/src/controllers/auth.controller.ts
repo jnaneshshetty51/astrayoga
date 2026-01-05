@@ -86,6 +86,81 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
   }
 }
 
+export const signup = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { name, email, password } = req.body
+
+    // Check if user already exists
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    })
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'User with this email already exists', code: 'EMAIL_ALREADY_EXISTS' },
+      })
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10)
+
+    // Create user
+    const user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role: 'CLIENT', // Default role for public signups
+      },
+    })
+
+    // Generate tokens
+    const accessToken = jwt.sign(
+      {
+        userId: user.id,
+        role: user.role,
+        organizationId: user.organizationId,
+        locationId: user.locationId,
+      },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRES_IN as any }
+    )
+
+    const refreshToken = jwt.sign(
+      { userId: user.id },
+      env.JWT_REFRESH_SECRET,
+      { expiresIn: env.JWT_REFRESH_EXPIRES_IN as any }
+    )
+
+    // Store refresh token
+    await prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        token: refreshToken,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      },
+    })
+
+    res.status(201).json({
+      success: true,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+      tokens: {
+        accessToken,
+        refreshToken,
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 
 
 export const refreshToken = async (req: Request, res: Response, next: NextFunction) => {

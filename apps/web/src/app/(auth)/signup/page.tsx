@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Card, Button, Input } from '@/components/ui'
 import { ArrowRight, Sparkles, Mail, Lock, User, CheckCircle2 } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 
 export default function SignupPage() {
     const [name, setName] = useState('')
@@ -11,6 +12,7 @@ export default function SignupPage() {
     const [password, setPassword] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState('')
+    const { register } = useAuth()
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -24,12 +26,17 @@ export default function SignupPage() {
             return
         }
 
-        // Mock signup logic
-        setTimeout(() => {
+        try {
+            const result = await register(name, email, password)
+            if (!result.success) {
+                setError(result.error || 'Registration failed. Please try again.')
+            }
+            // Success is handled by AuthContext (redirect to dashboard)
+        } catch (err) {
+            setError('An unexpected error occurred. Please try again later.')
+        } finally {
             setIsLoading(false)
-            // For now, redirect to a mock onboarding or just alert
-            alert('Registration is currently in private beta. Please contact your studio owner.')
-        }, 1500)
+        }
     }
 
     return (
