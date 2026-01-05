@@ -36,22 +36,29 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
   try {
     const { email, phone, otp } = req.body
 
-    // For development: accept any 6-digit OTP starting with '1'
-    // In production, verify against stored OTP
-    if (env.NODE_ENV === 'development' && otp?.startsWith('1')) {
+    if (env.NODE_ENV === 'development') {
+      console.log('OTP Verification Request:', { email, phone, otp })
+    }
+
+    // For development: accept any 6-digit OTP starting with '1', or '000000'
+    // This aligns with mobile mock behavior and simplifies testing
+    const isDevelopmentValid = env.NODE_ENV === 'development' && (otp?.startsWith('1') || otp === '000000');
+
+    if (isDevelopmentValid) {
       // Development mode: create or get user
       const identifier = email || phone
 
       let user = await prisma.user.findFirst({
         where: {
           OR: [
-            email ? { email } : {},
-            phone ? { phone } : {},
-          ],
+            email ? { email } : undefined,
+            phone ? { phone } : undefined,
+          ].filter(Boolean) as any,
         },
       })
 
       if (!user) {
+        console.log(`Creating demo user for ${identifier}`)
         // Create demo user for development
         user = await prisma.user.create({
           data: {
@@ -100,12 +107,14 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
         },
       })
     } else {
+      console.warn('Invalid OTP attempt:', { identifier: email || phone, otp })
       res.status(400).json({
         success: false,
-        error: { message: 'Invalid OTP', code: 'INVALID_OTP' },
+        error: { message: 'Invalid OTP. Please use 123456 for testing.', code: 'INVALID_OTP' },
       })
     }
-  } catch (error) {
+  } catch (error: any) {
+    console.error('OTP Verification Error:', error)
     next(error)
   }
 }

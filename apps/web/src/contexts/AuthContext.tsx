@@ -32,7 +32,7 @@ interface AuthContextType {
   rememberMe: boolean
   setCurrentLocationId: (id: string | null) => void
   login: (identifier: string, rememberMe?: boolean) => Promise<{ success: boolean; error?: string }>
-  verifyOtp: (otp: string) => Promise<boolean>
+  verifyOtp: (otp: string) => Promise<{ success: boolean; error?: string }>
   logout: () => Promise<void>
   getRedirectPath: () => string
   refreshUser: () => Promise<void>
@@ -339,7 +339,8 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         const loginData = identifierType === 'email'
           ? { email: identifier }
           : { phone: identifier }
-        await AuthService.login(loginData)
+        const loginResult = await AuthService.login(loginData)
+        console.log('Login request successful:', loginResult)
         setPendingIdentifier(identifier)
         setIsLoading(false)
         return { success: true }
@@ -370,7 +371,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
-  const verifyOtp = async (otp: string): Promise<boolean> => {
+  const verifyOtp = async (otp: string): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true)
 
     try {
@@ -408,7 +409,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
           router.push(getRedirectPath())
         }
 
-        return true
+        return { success: true }
       } else {
         // Mock verify for development
         return new Promise((resolve) => {
@@ -439,13 +440,13 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
                   router.push(getRedirectPath())
                 }
 
-                resolve(true)
+                resolve({ success: true })
                 return
               }
             }
             console.log(`❌ Invalid OTP`)
             setIsLoading(false)
-            resolve(false)
+            resolve({ success: false, error: 'Invalid OTP' })
           }, 800)
         })
       }
@@ -453,7 +454,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
       const apiError = parseApiError(error)
       console.error('OTP verification failed:', apiError)
       setIsLoading(false)
-      return false
+      return { success: false, error: apiError.message }
     }
   }
 

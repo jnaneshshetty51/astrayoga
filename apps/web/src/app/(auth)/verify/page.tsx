@@ -70,7 +70,7 @@ export default function VerifyPage() {
     e.preventDefault()
     setError('')
     setIsSubmitting(true)
-    
+
     const fullOtp = otp.join('')
 
     if (fullOtp.length !== 6) {
@@ -79,11 +79,11 @@ export default function VerifyPage() {
       return
     }
 
-    const success = await verifyOtp(fullOtp)
+    const result = await verifyOtp(fullOtp)
 
     // Note: verifyOtp already handles redirect internally, so we just need to handle errors
-    if (!success) {
-      setError('Invalid OTP. Please try again.')
+    if (!result.success) {
+      setError(result.error || 'Invalid OTP. Please try again.')
       setOtp(new Array(6).fill(''))
       inputRefs.current[0]?.focus()
     }
@@ -160,11 +160,10 @@ export default function VerifyPage() {
                   onChange={(e) => handleChange(e.target as HTMLInputElement, index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   onPaste={handlePaste}
-                  className={`w-12 h-14 text-center text-xl font-semibold rounded-lg border-2 transition-all duration-200 outline-none ${
-                    digit
+                  className={`w-12 h-14 text-center text-xl font-semibold rounded-lg border-2 transition-all duration-200 outline-none ${digit
                       ? 'border-sage bg-sage-tint/50 text-sage-deep'
                       : 'border-border bg-white text-text-primary'
-                  } focus:border-sage focus:ring-2 focus:ring-sage/20`}
+                    } focus:border-sage focus:ring-2 focus:ring-sage/20`}
                 />
               ))}
             </div>
