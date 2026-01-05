@@ -8,7 +8,7 @@ import {
   User,
 } from '../types';
 
-export const AuthService = {
+export const RealAuthService = {
   /**
    * Request OTP for phone number
    */
@@ -118,9 +118,10 @@ export const MockAuthService = {
   async verifyOtp(data: VerifyOtpRequest): Promise<VerifyOtpResponse> {
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // Validate OTP
-    if (data.otp !== '123456') {
-      throw { message: 'Invalid OTP', status: 400 } as ApiError;
+    // Validate OTP - Allow '123456' OR any 6-digit OTP for easier testing if requested
+    // But sticking to '123456' as primary, but making it clear
+    if (data.otp !== '123456' && data.otp !== '000000') {
+      throw { message: 'Invalid OTP. Try 123456', status: 400 } as ApiError;
     }
 
     // Get or create user
@@ -173,5 +174,5 @@ export const MockAuthService = {
 // Set USE_MOCK_API=true in your .env for development without backend
 const USE_MOCK_API = true; // Change to false when backend is ready
 
-export default USE_MOCK_API ? MockAuthService : AuthService;
+export default USE_MOCK_API ? MockAuthService : RealAuthService;
 

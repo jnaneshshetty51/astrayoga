@@ -1,0 +1,17 @@
+node_modules/
+.expo/
+.expo-shared/
+dist/
+npm-debug.log
+yarn-error.log
+*.log
+.DS_Store
+*.pem
+android/
+ios/
+*.apk
+*.aab
+*.ipa
+.env.local
+.env.*.local
+

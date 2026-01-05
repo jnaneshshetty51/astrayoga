@@ -9,7 +9,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BarCodeScanner, BarCodeScannerResult } from 'expo-barcode-scanner';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { colors, spacing, typography } from '../../theme';
 import { Card, Button } from '../../components/ui';
 import { X, Scan, AlertCircle, CheckCircle } from 'lucide-react-native';
@@ -17,66 +17,34 @@ import * as Haptics from 'expo-haptics';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigation/types';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 type QRScannerRouteProps = RouteProp<RootStackParamList, 'QRScanner'>;
 
 export function QRScannerScreen() {
   const navigation = useNavigation();
   const route = useRoute<QRScannerRouteProps>();
-  const { classId, onScanComplete } = route.params || {};
+  const { onScanComplete } = route.params || {};
 
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
-  const [scanning, setScanning] = useState(true);
   const [scannedData, setScannedData] = useState<string | null>(null);
 
   useEffect(() => {
-    requestCameraPermission();
-  }, []);
-
-  const requestCameraPermission = async () => {
-    try {
-      const { status } = await BarCodeScanner.requestPermissionsAsync();
-      setHasPermission(status === 'granted');
-
-      if (status !== 'granted') {
-        Alert.alert(
-          'Camera Permission Required',
-          'Please grant camera permission to scan QR codes for class check-in.',
-          [
-            {
-              text: 'Cancel',
-              style: 'cancel',
-              onPress: () => navigation.goBack(),
-            },
-            {
-              text: 'Settings',
-              onPress: () => {
-                // User would need to manually go to settings
-                navigation.goBack();
-              },
-            },
-          ]
-        );
-      }
-    } catch (error) {
-      console.error('Error requesting camera permission:', error);
-      setHasPermission(false);
+    if (!permission) {
+      requestPermission();
     }
-  };
+  }, [permission, requestPermission]);
 
-  const handleBarCodeScanned = ({ type, data }: BarCodeScannerResult) => {
+  const handleBarCodeScanned = ({ data }: { type: string; data: string }) => {
     if (scanned) return; // Prevent multiple scans
 
     setScanned(true);
-    setScanning(false);
     setScannedData(data);
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     // Parse QR code data
-    // Expected format: booking:{bookingId} or class:{classId}:booking:{bookingId}
     try {
       if (onScanComplete) {
         onScanComplete(data);
@@ -106,11 +74,10 @@ export function QRScannerScreen() {
 
   const resetScanner = () => {
     setScanned(false);
-    setScanning(true);
     setScannedData(null);
   };
 
-  if (hasPermission === null) {
+  if (!permission) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <View style={styles.header}>
@@ -125,13 +92,13 @@ export function QRScannerScreen() {
         </View>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.sage[500]} />
-          <Text style={styles.loadingText}>Requesting camera permission...</Text>
+          <Text style={styles.loadingText}>Loading camera status...</Text>
         </View>
       </SafeAreaView>
     );
   }
 
-  if (hasPermission === false) {
+  if (!permission.granted) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <View style={styles.header}>
@@ -146,13 +113,19 @@ export function QRScannerScreen() {
         </View>
         <View style={styles.errorContainer}>
           <AlertCircle size={64} color={colors.error.main} />
-          <Text style={styles.errorTitle}>Camera Permission Denied</Text>
+          <Text style={styles.errorTitle}>Camera Permission Required</Text>
           <Text style={styles.errorText}>
-            Please grant camera permission in your device settings to scan QR codes.
+            Please grant camera permission to scan QR codes for class check-in.
           </Text>
           <Button
-            title="Go Back"
+            title="Grant Permission"
             variant="primary"
+            onPress={requestPermission}
+            style={styles.errorButton}
+          />
+          <Button
+            title="Go Back"
+            variant="outline"
             onPress={() => navigation.goBack()}
             style={styles.errorButton}
           />
@@ -177,15 +150,14 @@ export function QRScannerScreen() {
 
       {/* Camera View */}
       <View style={styles.cameraContainer}>
-        {(BarCodeScanner as any) && (
-          <View style={StyleSheet.absoluteFillObject}>
-            {React.createElement(BarCodeScanner as any, {
-              onBarCodeScanned: scanned ? undefined : (handleBarCodeScanned as any),
-              style: StyleSheet.absoluteFillObject,
-              barCodeTypes: [BarCodeScanner.Constants.BarCodeType.qr],
-            })}
-          </View>
-        )}
+        <CameraView
+          style={StyleSheet.absoluteFillObject}
+          facing="back"
+          onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
+          barcodeScannerSettings={{
+            barcodeTypes: ['qr'],
+          }}
+        />
 
         {/* Overlay */}
         <View style={styles.overlay}>
@@ -222,7 +194,6 @@ export function QRScannerScreen() {
             {scanned && (
               <Button
                 title="Scan Again"
-                variant="outline"
                 onPress={resetScanner}
                 style={styles.scanAgainButton}
               />
@@ -270,7 +241,6 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   overlayTop: {
     flex: 1,
@@ -389,4 +359,3 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
 });
-

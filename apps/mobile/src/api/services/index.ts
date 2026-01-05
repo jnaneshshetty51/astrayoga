@@ -1,6 +1,6 @@
 // API Services Export
 
-export { default as AuthService, MockAuthService } from './auth';
+export { default as AuthService, MockAuthService, RealAuthService } from './auth';
 export { default as ClassesService, MockClassesService } from './classes';
 export { default as BookingsService, MockBookingsService } from './bookings';
 export { default as MembershipService, MockMembershipService } from './membership';
