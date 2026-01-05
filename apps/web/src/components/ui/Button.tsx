@@ -4,7 +4,7 @@ import { forwardRef, ButtonHTMLAttributes } from 'react'
 import { LucideIcon } from 'lucide-react'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'outline'
   size?: 'sm' | 'md' | 'lg'
   icon?: LucideIcon
   iconPosition?: 'left' | 'right'
@@ -33,6 +33,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       primary: 'bg-sage text-white hover:bg-sage-deep focus:ring-sage',
       secondary: 'bg-sage-tint text-sage-deep hover:bg-sage-soft focus:ring-sage',
       ghost: 'bg-transparent text-text-secondary hover:bg-sage-tint hover:text-text-primary focus:ring-sage',
+      outline: 'bg-transparent border border-sage/20 text-sage-deep hover:bg-sage/5 hover:border-sage focus:ring-sage',
     }
 
     const sizes = {
