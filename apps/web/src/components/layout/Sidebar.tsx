@@ -55,6 +55,14 @@ const orgAdminNavItems = [
     ],
   },
   {
+    section: 'Revenue & Growth',
+    items: [
+      { name: 'Revenue Hub', href: '/revenue', icon: BarChart3 },
+      { name: 'Affiliate Store', href: '/store', icon: Store },
+      { name: 'Grow Your Studio', href: '/growth', icon: Target },
+    ],
+  },
+  {
     section: 'Operations',
     items: [
       { name: 'Classes', href: '/classes', icon: Calendar },

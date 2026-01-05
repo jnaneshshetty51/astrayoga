@@ -13,12 +13,16 @@ import {
   BarChart3,
   AlertTriangle,
   Loader2,
+  ShoppingBag,
+  Target,
+  Zap
 } from 'lucide-react'
 import { StatCard, Card, CardHeader, Badge, Button } from '@/components/ui'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOwnerDashboardStats } from '@/hooks/useOrganization'
 import { useClasses } from '@/hooks/useClasses'
+import { useGrowthRecommendations } from '@/hooks/useMonetization'
 import { format } from 'date-fns'
 
 export default function OwnerDashboard() {
@@ -27,6 +31,7 @@ export default function OwnerDashboard() {
 
   const { data: stats, isLoading: statsLoading } = useOwnerDashboardStats()
   const { data: todaysClasses, isLoading: classesLoading } = useClasses({ date: today })
+  const { data: recommendations, isLoading: recsLoading } = useGrowthRecommendations()
 
   const isLoading = statsLoading || classesLoading
 
@@ -165,8 +170,8 @@ export default function OwnerDashboard() {
                           <div className="w-16 h-2 bg-sage-tint rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full ${(cls._count?.bookings || 0) / cls.capacity >= 0.9
-                                  ? 'bg-status-warning'
-                                  : 'bg-sage'
+                                ? 'bg-status-warning'
+                                : 'bg-sage'
                                 }`}
                               style={{
                                 width: `${((cls._count?.bookings || 0) / cls.capacity) * 100}%`,
@@ -241,6 +246,71 @@ export default function OwnerDashboard() {
                 </div>
               </Link>
             ))}
+          </div>
+
+          {/* Growth Opportunities (Smart Upsells) */}
+          <div className="space-y-4">
+            <h3 className="text-label uppercase text-text-secondary px-1 font-bold tracking-wider">Growth Opportunities</h3>
+
+            {!recsLoading && recommendations ? (
+              recommendations.map((rec, i) => {
+                const isUrgent = rec.priority === 'HIGH'
+                return (
+                  <Card
+                    key={i}
+                    className={`${isUrgent
+                      ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg'
+                      : rec.type === 'MARKETING'
+                        ? 'bg-amber-50 border-amber-100'
+                        : 'bg-white border-sage/10'
+                      } p-4 relative overflow-hidden group hover:shadow-md transition-all cursor-pointer border-none`}
+                  >
+                    {rec.type !== 'UPSELL' && (
+                      <div className="flex items-start gap-3 relative z-10">
+                        <div className={`p-2 rounded-xl ${rec.type === 'MARKETING' ? 'bg-amber-100 text-amber-600' : 'bg-sage/10 text-sage-deep'}`}>
+                          {rec.type === 'MARKETING' ? <Target className="h-5 w-5" /> : <ShoppingBag className="h-5 w-5" />}
+                        </div>
+                        <div className="flex-1">
+                          <p className={`text-body-sm font-bold ${rec.type === 'MARKETING' ? 'text-amber-900' : 'text-text-primary'}`}>{rec.title}</p>
+                          <p className={`text-[11px] ${rec.type === 'MARKETING' ? 'text-amber-700' : 'text-text-secondary'} mt-1 leading-relaxed`}>{rec.description}</p>
+                          <Link href={rec.actionLink}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className={`${rec.type === 'MARKETING' ? 'text-amber-700 hover:text-amber-900' : 'text-sage-deep hover:text-sage-700'} font-bold p-0 mt-3 h-auto text-[11px] hover:bg-transparent`}
+                            >
+                              {rec.actionLabel} <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+
+                    {rec.type === 'UPSELL' && (
+                      <div className="relative z-10">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-12 -mt-12"></div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <Zap className="h-4 w-4 text-amber-300 fill-amber-300" />
+                          <p className="text-body-sm font-bold uppercase tracking-tight">{rec.title}</p>
+                        </div>
+                        <p className="text-[11px] text-indigo-100 leading-relaxed">{rec.description}</p>
+                        <Link href={rec.actionLink}>
+                          <Button size="sm" className="w-full bg-white text-indigo-600 hover:bg-indigo-50 mt-3 h-9 text-[11px] font-bold border-none shadow-md">
+                            {rec.actionLabel}
+                          </Button>
+                        </Link>
+                      </div>
+                    )}
+                  </Card>
+                )
+              })
+            ) : recsLoading ? (
+              Array(2).fill(0).map((_, i) => (
+                <div key={i} className="h-24 animate-pulse bg-sand/20 rounded-card" />
+              ))
+            ) : (
+              <p className="text-body-xs text-text-disabled italic px-1">No opportunistic growth tasks today.</p>
+            )}
           </div>
         </div>
       </div>

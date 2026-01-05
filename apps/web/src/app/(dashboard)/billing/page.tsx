@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useAuth } from '@/contexts/AuthContext'
 import {
   CreditCard,
   IndianRupee,
@@ -49,6 +50,9 @@ const usageStats = {
 }
 
 export default function BillingPage() {
+  const { user } = useAuth()
+  const isTrial = user?.subscriptionStatus === 'TRIAL_ACTIVE'
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -56,7 +60,7 @@ export default function BillingPage() {
         <div>
           <h1 className="text-h1 text-text-primary">Billing & Subscription</h1>
           <p className="text-body text-text-secondary mt-1">
-            Manage your subscription and view invoices
+            {isTrial ? 'Manage your free trial and authorization' : 'Manage your subscription and view invoices'}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -69,24 +73,33 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Current Plan */}
-      <Card className="bg-gradient-to-br from-sage to-sage-deep text-white">
+      {/* Current Plan / Trial Status */}
+      <Card className={`${isTrial ? 'bg-gradient-to-br from-amber-500 to-amber-600' : 'bg-gradient-to-br from-sage to-sage-deep'} text-white border-none shadow-xl`}>
         <div className="flex items-start justify-between">
           <div>
-            <Badge variant="warning" size="sm" className="mb-3">Current Plan</Badge>
-            <h2 className="text-2xl font-semibold">{currentPlan.name}</h2>
+            <Badge variant={isTrial ? 'info' : 'warning'} size="sm" className={`mb-3 ${isTrial ? 'bg-white text-amber-600' : ''}`}>
+              {isTrial ? 'Active Trial' : 'Current Plan'}
+            </Badge>
+            <h2 className="text-2xl font-semibold">{isTrial ? 'AstraYoga Starter Growth Pack' : currentPlan.name}</h2>
             <p className="text-white/80 mt-1">
-              ₹{currentPlan.price.toLocaleString()}/month
+              {isTrial ? '₹1,499/month (after trial)' : `₹${currentPlan.price.toLocaleString()}/month`}
             </p>
           </div>
-          <Button variant="secondary" className="bg-white text-sage-deep hover:bg-white/90">
-            Upgrade Plan
-          </Button>
+          <div className="flex flex-col gap-2">
+            <Button variant="secondary" className="bg-white text-amber-600 hover:bg-white/90">
+              {isTrial ? 'Upgrade Now' : 'Change Plan'}
+            </Button>
+            {isTrial && (
+              <Button variant="ghost" className="text-white hover:bg-white/10 text-xs h-8">
+                Cancel Trial
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="mt-6 pt-6 border-t border-white/20">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {currentPlan.features.map((feature, index) => (
+            {(isTrial ? ['Up to 2 locations', 'Unlimited clients', 'Standard support', 'Essential analytics'] : currentPlan.features).map((feature, index) => (
               <div key={index} className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-white/80" />
                 <span className="text-body-sm text-white/90">{feature}</span>
@@ -95,11 +108,21 @@ export default function BillingPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-2 text-white/80">
-          <Clock className="h-4 w-4" />
-          <span className="text-body-sm">
-            Next billing: {new Date(currentPlan.nextBilling).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
-          </span>
+        <div className="mt-6 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-white/80">
+            <Clock className="h-4 w-4" />
+            <span className="text-body-sm">
+              {isTrial
+                ? `Trial ends: ${new Date(user.trialEndAt!).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                : `Next billing: ${new Date(currentPlan.nextBilling).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}
+            </span>
+          </div>
+          {isTrial && (
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-body-xs font-medium">
+              <AlertTriangle className="h-3 w-3" />
+              Auto-debit will start after trial
+            </div>
+          )}
         </div>
       </Card>
 
@@ -218,18 +241,22 @@ export default function BillingPage() {
       {/* Payment Method */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
-          <CardHeader title="Payment Method" />
-          <div className="mt-4 flex items-center gap-4 p-4 bg-sand rounded-lg">
-            <div className="p-3 bg-white rounded-lg">
-              <CreditCard className="h-6 w-6 text-sage-deep" />
+          <CardHeader title={isTrial ? 'Authorization Method' : 'Payment Method'} />
+          <div className="mt-4 flex items-center gap-4 p-4 bg-sand rounded-lg border border-sage/10">
+            <div className={`p-3 rounded-lg ${isTrial ? 'bg-sage/10' : 'bg-white'}`}>
+              {isTrial ? <CheckCircle className="h-6 w-6 text-sage-deep" /> : <CreditCard className="h-6 w-6 text-sage-deep" />}
             </div>
             <div>
-              <p className="text-body font-medium text-text-primary">•••• •••• •••• 4242</p>
-              <p className="text-body-sm text-text-secondary">Expires 12/2027</p>
+              <p className="text-body font-medium text-text-primary">
+                {isTrial ? 'UPI e-Mandate Authorized' : '•••• •••• •••• 4242'}
+              </p>
+              <p className="text-body-sm text-text-secondary">
+                {isTrial ? 'Auth ID: MANDATE_829103' : 'Expires 12/2027'}
+              </p>
             </div>
           </div>
           <Button variant="secondary" className="mt-4 w-full">
-            Update Payment Method
+            {isTrial ? 'Change Authorization' : 'Update Payment Method'}
           </Button>
         </Card>
 

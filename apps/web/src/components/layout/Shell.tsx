@@ -3,7 +3,10 @@
 import { ReactNode } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import Sidebar from './Sidebar'
+import TrialBanner from './TrialBanner'
 import { Bell, Search, Loader2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { differenceInDays } from 'date-fns'
 
 interface ShellProps {
   children: ReactNode
@@ -14,6 +17,13 @@ interface ShellProps {
 
 export default function Shell({ children, title, subtitle, actions }: ShellProps) {
   const { user, isLoading } = useAuth()
+  const router = useRouter()
+
+  const trialDaysRemaining = user?.trialEndAt
+    ? Math.max(0, differenceInDays(new Date(user.trialEndAt), new Date()))
+    : 0
+
+  const showTrialBanner = user?.subscriptionStatus === 'TRIAL_ACTIVE'
 
   // Show loading state
   if (isLoading) {
@@ -41,8 +51,14 @@ export default function Shell({ children, title, subtitle, actions }: ShellProps
 
   return (
     <div className="min-h-screen bg-sand">
+      {showTrialBanner && (
+        <TrialBanner
+          daysRemaining={trialDaysRemaining}
+          onUpgrade={() => router.push('/settings/billing')}
+        />
+      )}
       <Sidebar />
-      
+
       {/* Main Content */}
       <div className="pl-64">
         {/* Top Header */}

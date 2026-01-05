@@ -6,9 +6,14 @@ import {
   Calendar,
   TrendingUp,
   ShieldCheck,
-  Layers
+  Layers,
+  ShoppingBag,
+  BarChart3,
+  Target,
+  MessageSquare,
+  CheckCircle
 } from 'lucide-react'
-import { Button, Card } from '@/components/ui'
+import { Button, Card, Badge } from '@/components/ui'
 
 export default function Home() {
   return (
@@ -31,7 +36,7 @@ export default function Home() {
                   <Button variant="outline" size="sm">Sign In</Button>
                 </Link>
                 <Link href="/signup">
-                  <Button variant="primary" size="sm">Get Started</Button>
+                  <Button variant="primary" size="sm">Start Free Trial</Button>
                 </Link>
               </div>
             </div>
@@ -40,156 +45,277 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4">
+      <section className="pt-32 pb-12 px-4 relative overflow-hidden">
+        {/* Subtle Background Decoration */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full -z-10 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-sage/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-sage/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+        </div>
+
         <div className="max-w-7xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/10 border border-sage/20 mb-6">
-            <Sparkles className="h-4 w-4 text-sage-deep" />
-            <span className="text-body-sm text-sage-deep font-medium">Standardizing Yoga Studio Management</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sage/20 mb-8 shadow-sm scale-110">
+            <span className="flex h-2 w-2 rounded-full bg-status-success animate-pulse"></span>
+            <span className="text-body-xs text-text-primary font-bold uppercase tracking-wider italic">Revenue-First Studio Management</span>
           </div>
-          <h1 className="text-h1 text-text-primary md:text-6xl mb-6 max-w-4xl mx-auto leading-tight">
-            Elevate Your Yoga Studio with <span className="text-sage-deep">AstraYoga</span>
+
+          <h1 className="text-h1 text-text-primary md:text-[80px] mb-8 max-w-5xl mx-auto leading-[0.95] tracking-tight font-bold">
+            Built to Multiply <br />
+            <span className="text-sage-deep italic font-light drop-shadow-sm">Your Studio Revenue.</span>
           </h1>
-          <p className="text-body text-text-secondary md:text-xl mb-10 max-w-2xl mx-auto">
-            The all-in-one platform for modern yoga studios. Manage classes, track growth, and engage your community with effortless elegance.
+
+          <p className="text-body text-text-secondary md:text-xl mb-12 max-w-2xl mx-auto leading-relaxed">
+            Standardize your management while unlocking four distinct revenue streams. Join 200+ elite studios scaling through SaaS, Retail, and MaaS.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/signup" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:px-10 h-14 text-lg">
-                Start Free Trial
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/login" className="w-full sm:w-auto">
-              <Button variant="outline" size="lg" className="w-full sm:px-10 h-14 text-lg bg-white">
-                View Demo
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-16">
+            <div className="flex flex-col items-center gap-4 w-full sm:w-auto">
+              <Link href="/signup" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full sm:px-12 h-16 text-xl shadow-2xl shadow-sage/40 bg-sage-deep hover:bg-sage transition-all hover:scale-105 active:scale-95">
+                  Start Your Free Trial
+                  <ArrowRight className="ml-3 h-6 w-6" />
+                </Button>
+              </Link>
+              <div className="flex items-center gap-4 text-body-xs text-text-secondary font-medium uppercase tracking-tighter">
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-3 w-3 text-status-success" /> 7-Day Free Trial</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-3 w-3 text-status-success" /> No Credit Card</span>
+              </div>
+            </div>
+            <Link href="/login" className="w-full sm:w-auto group">
+              <Button variant="outline" size="lg" className="w-full sm:px-10 h-16 text-xl bg-white/50 backdrop-blur-sm border-sage/20 hover:border-sage-deep hover:text-sage-deep transition-all">
+                See it in Action
               </Button>
             </Link>
           </div>
 
-          {/* Hero Visual Mockup */}
-          <div className="mt-20 relative">
-            <div className="absolute inset-0 bg-gradient-to-t from-sand via-transparent to-transparent z-10 h-full w-full"></div>
-            <div className="bg-white rounded-2xl shadow-2xl p-4 md:p-8 transform perspective-1000 rotate-x-2 border border-sage/20 relative">
-              <div className="flex items-center gap-4 mb-8 pb-4 border-b border-sand">
-                <div className="flex gap-2">
-                  <div className="w-3 h-3 rounded-full bg-status-error/40"></div>
-                  <div className="w-3 h-3 rounded-full bg-status-warning/40"></div>
-                  <div className="w-3 h-3 rounded-full bg-status-success/40"></div>
-                </div>
-                <div className="h-6 w-1/3 bg-sand rounded-full"></div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="col-span-2 space-y-6">
-                  <div className="h-40 bg-sage/5 rounded-xl border border-sage/10 animate-pulse"></div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="h-24 bg-sand rounded-xl"></div>
-                    <div className="h-24 bg-sand rounded-xl"></div>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="h-full min-h-[300px] bg-sand rounded-xl"></div>
-                </div>
-              </div>
+          {/* Social Proof Bar */}
+          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-6 pt-8 border-t border-sage/10 grayscale opacity-60">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              <span className="text-body-sm font-bold tracking-tight">200+ ACTIVE STUDIOS</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5" />
+              <span className="text-body-sm font-bold tracking-tight">4.9/5 USER RATING</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5" />
+              <span className="text-body-sm font-bold tracking-tight">TRUSTED BY ELITE YOGIS</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Grid */}
+      {/* The Four Pillars of Monetization */}
       <section id="features" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-h2 text-text-primary mb-4">Precision-Built Management</h2>
-            <p className="text-body text-text-secondary max-w-2xl mx-auto">
-              Everything you need to run your studio, from attendance tracking to advanced financial analytics.
+          <div className="text-center mb-20">
+            <Badge variant="neutral" className="mb-4 bg-sand text-text-secondary border-none uppercase tracking-widest px-4 py-1">The AstraYoga Method</Badge>
+            <h2 className="text-h2 text-text-primary mb-6 md:text-5xl">Stack Your Revenue Streams</h2>
+            <p className="text-body text-text-secondary max-w-2xl mx-auto text-lg leading-relaxed">
+              Why settle for simple management? AstraYoga integrates four distinct profit centers into one professional dashboard.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               {
-                icon: Calendar,
-                title: "Seamless Scheduling",
-                desc: "Intelligent class management with real-time occupancy and automated waitlists."
-              },
-              {
-                icon: Users,
-                title: "Community Growth",
-                desc: "Track student progress, manage memberships, and build lasting relationships."
-              },
-              {
-                icon: TrendingUp,
-                title: "Advanced Analytics",
-                desc: "Deep insights into revenue, attendance patterns, and instructor performance."
-              },
-              {
-                icon: ShieldCheck,
-                title: "Strict Security",
-                desc: "Enterprise-grade data protection and role-based access control for your staff."
-              },
-              {
                 icon: Layers,
-                title: "Multi-Location",
-                desc: "Manage multiple branches from a single unified super-admin dashboard."
+                title: "SaaS Engine",
+                desc: "Enterprise-grade membership and recurring subscription management with automated billing.",
+                color: "bg-blue-50 text-blue-600",
+                stats: "99% Retention Rate"
               },
               {
-                icon: Sparkles,
-                title: "Premium Experience",
-                desc: "A beautiful, calm interface designed for yoga practitioners and owners alike."
+                icon: ShoppingBag,
+                title: "Affiliate Retail",
+                desc: "Drop-shipped yoga gear and apparel integrated into your studio store. Zero inventory, pure profit.",
+                color: "bg-status-success/10 text-status-success",
+                stats: "15% Commission avg."
+              },
+              {
+                icon: Target,
+                title: "Growth MaaS",
+                desc: "Professional 'Marketing-as-a-Service' to fill your classes via Instagram Ads and Google Ads.",
+                color: "bg-status-error/10 text-status-error",
+                stats: "20+ Leads/Month"
+              },
+              {
+                icon: BarChart3,
+                title: "Unified Hub",
+                desc: "One central wallet for all earnings. Track every rupee from subscriptions, store, and services.",
+                color: "bg-purple-50 text-purple-600",
+                stats: "Real-time Payouts"
               }
-            ].map((feature, i) => (
-              <Card key={i} className="p-8 border-none bg-sand/30 hover:shadow-lg transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center mb-6 shadow-sm group-hover:bg-sage transition-colors">
-                  <feature.icon className="h-6 w-6 text-sage-deep group-hover:text-white" />
+            ].map((pillar, i) => (
+              <Card key={i} className="p-8 border-none bg-sand/20 hover:shadow-2xl transition-all group relative overflow-hidden h-full flex flex-col">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-white/40 rounded-full translate-x-1/2 -translate-y-1/2 group-hover:scale-110 transition-transform"></div>
+
+                <div className={`w-14 h-14 rounded-2xl ${pillar.color} flex items-center justify-center mb-6 shadow-sm`}>
+                  <pillar.icon className="h-7 w-7" />
                 </div>
-                <h3 className="text-h4 text-text-primary mb-3">{feature.title}</h3>
-                <p className="text-body-sm text-text-secondary leading-relaxed">
-                  {feature.desc}
+
+                <h3 className="text-h4 text-text-primary mb-4 font-bold">{pillar.title}</h3>
+                <p className="text-body-sm text-text-secondary leading-relaxed mb-6 flex-1">
+                  {pillar.desc}
                 </p>
+
+                <div className="pt-4 border-t border-white flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted">{pillar.stats}</span>
+                  <ArrowRight className="h-4 w-4 text-text-disabled group-hover:text-sage-deep group-hover:translate-x-1 transition-all" />
+                </div>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonial / Social Proof */}
-      <section className="py-24 bg-sage-deep text-white">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <div className="flex justify-center mb-8">
-            {[1, 2, 3, 4, 5].map(i => <div key={i} className="w-6 h-6 text-status-warning mx-0.5 animate-pulse">★</div>)}
-          </div>
-          <blockquote className="text-2xl md:text-4xl font-light italic mb-8 max-w-4xl mx-auto leading-relaxed">
-            "AstraYoga has completely transformed how we manage our retreat centers. The interface is as calming as a morning vinyasa flow."
-          </blockquote>
-          <div className="flex items-center justify-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-sage-soft"></div>
-            <div className="text-left">
-              <p className="font-bold">Elena Vance</p>
-              <p className="text-sage-soft text-sm">Founder, Serenity Yoga Collective</p>
+      {/* Interactive Revenue Hub Visual */}
+      <section className="py-24 bg-sand/30 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="space-y-8">
+              <div>
+                <Badge variant="info" className="mb-4 px-4 py-1">Advanced Analytics</Badge>
+                <h2 className="text-h2 text-text-primary leading-tight md:text-5xl">
+                  Watch Your Studio <br /> <span className="text-sage-deep font-light italic">Actually Grow.</span>
+                </h2>
+                <p className="text-body text-text-secondary mt-8 max-w-xl text-lg leading-relaxed">
+                  Stop flying blind. Our Revenue Hub doesn't just show spreadsheets—it provides actionable growth "Smart Tasks" that tell you exactly how to fill your next class.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-sage-deep flex items-center justify-center">
+                      <CheckCircle className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <span className="text-body-sm font-bold text-text-primary italic">Live Attendance Tracking</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-sage-deep flex items-center justify-center">
+                      <CheckCircle className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <span className="text-body-sm font-bold text-text-primary italic">Automated Waitlists</span>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-sage-deep flex items-center justify-center">
+                      <CheckCircle className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <span className="text-body-sm font-bold text-text-primary italic">One-Click Withdrawals</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-sage-deep flex items-center justify-center">
+                      <CheckCircle className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <span className="text-body-sm font-bold text-text-primary italic">Multi-Channel Marketing</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-6">
+                <Link href="/signup">
+                  <Button size="lg" className="h-16 px-10 shadow-xl shadow-sage/20 bg-text-primary hover:bg-black transition-all group">
+                    Build Your Empire
+                    <TrendingUp className="ml-3 h-5 w-5 group-hover:-translate-y-1 transition-transform" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* High-Fidelity UI Mockup */}
+            <div className="relative scale-110 translate-x-12">
+              <div className="absolute inset-0 bg-sage-deep rounded-[40px] rotate-3 scale-95 opacity-5 blur-2xl"></div>
+              <Card className="p-0 border-none bg-white shadow-[0_50px_100px_-20px_rgba(45,64,56,0.15)] relative z-10 overflow-hidden rounded-[32px]">
+                {/* Dashboard Bar */}
+                <div className="h-14 bg-sand/50 border-b border-sand px-6 flex items-center justify-between">
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 rounded-full bg-status-error/20"></div>
+                    <div className="w-3 h-3 rounded-full bg-status-warning/20"></div>
+                    <div className="w-3 h-3 rounded-full bg-status-success/20"></div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="h-2 w-12 bg-sage/20 rounded-full"></div>
+                    <div className="h-2 w-12 bg-sage/20 rounded-full"></div>
+                  </div>
+                </div>
+
+                <div className="p-8 space-y-8">
+                  {/* Stats Row */}
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="p-6 bg-sage/5 rounded-2xl space-y-1">
+                      <p className="text-[10px] font-bold text-sage-deep uppercase tracking-widest">Total Monthly Revenue</p>
+                      <p className="text-3xl font-bold text-text-primary">₹1,84,500</p>
+                      <p className="text-[10px] text-status-success font-bold">+12% from last month</p>
+                    </div>
+                    <div className="p-6 bg-purple-50 rounded-2xl space-y-1">
+                      <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest">Passive Commissions</p>
+                      <p className="text-3xl font-bold text-text-primary">₹24,900</p>
+                      <p className="text-[10px] text-purple-400 font-bold">Generated while sleeping</p>
+                    </div>
+                  </div>
+
+                  {/* Graph Area */}
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm font-bold text-text-primary uppercase tracking-tight">Revenue Trajectory</p>
+                      <div className="flex gap-2">
+                        <div className="h-1.5 w-6 bg-sage rounded-full"></div>
+                        <div className="h-1.5 w-6 bg-sand rounded-full"></div>
+                      </div>
+                    </div>
+                    <div className="h-40 bg-sand/30 rounded-2xl flex items-end gap-3 p-4">
+                      {[30, 45, 35, 70, 55, 90, 85, 100].map((h, i) => (
+                        <div key={i} className="flex-1 bg-gradient-to-t from-sage/40 to-sage/10 rounded-t-xl group hover:from-sage hover:to-sage-tint transition-all" style={{ height: `${h}%` }}></div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Action Item */}
+                  <div className="p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-center justify-between group cursor-pointer hover:bg-amber-100 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-white shadow-sm flex items-center justify-center text-amber-600">
+                        <Target className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-amber-900">Low Attendance Alert</p>
+                        <p className="text-xs text-amber-700">"Morning Vinyasa" is 40% full. Launch ad campaign?</p>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-5 w-5 text-amber-400 group-hover:translate-x-1 transition-all" />
+                  </div>
+                </div>
+              </Card>
             </div>
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-sand">
+      <section className="py-32 bg-white">
         <div className="max-w-5xl mx-auto px-4">
-          <Card className="bg-sage text-white p-12 text-center rounded-3xl border-none shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
-            <div className="relative z-10">
-              <h2 className="text-h2 text-white mb-6">Ready to find your studio's flow?</h2>
-              <p className="text-lg text-sage-tint mb-10 max-w-xl mx-auto">
-                Join hundreds of studios scaling their impact with AstraYoga's premium management suite.
+          <Card className="bg-sage-deep text-white p-16 text-center rounded-[48px] border-none shadow-[0_40px_80px_-20px_rgba(45,64,56,0.3)] relative overflow-hidden group">
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/asfalt-light.png')] opacity-10"></div>
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-white/10 transition-all duration-700"></div>
+
+            <div className="relative z-10 max-w-2xl mx-auto">
+              <Badge className="bg-white/20 text-white border-none px-6 py-1.5 mb-8 text-xs font-bold tracking-widest uppercase">Take the Next Step</Badge>
+              <h2 className="text-h2 text-white mb-8 md:text-5xl leading-tight">Join the Elite 1% of Studio Owners.</h2>
+              <p className="text-xl text-sage-tint mb-12 leading-relaxed font-light">
+                Standardize your operations, multiply your revenue, and lead your community with AstraYoga. Start your 7-day masterclass today.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
                 <Link href="/signup" className="w-full sm:w-auto">
-                  <Button variant="secondary" size="lg" className="w-full bg-white text-sage-deep hover:bg-sage-tint">
-                    Launch Your Studio
+                  <Button variant="secondary" size="lg" className="w-full bg-white text-sage-deep hover:bg-sage-tint shadow-2xl px-12 h-16 text-lg font-bold">
+                    Join AstraYoga Now
                   </Button>
                 </Link>
                 <Link href="/login" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" className="w-full border-white text-white hover:bg-white/10">
-                    Talk to Support
+                  <Button variant="outline" size="lg" className="w-full border-white/30 text-white hover:bg-white/10 px-10 h-16 text-lg">
+                    View Enterprise Plan
                   </Button>
                 </Link>
               </div>
@@ -199,23 +325,59 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 bg-white border-t border-sand">
+      <footer className="py-20 bg-sand/30 border-t border-sage/10">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded bg-sage flex items-center justify-center">
-                <span className="text-white text-xs font-bold">A</span>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div className="col-span-1 md:col-span-2 space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-sage-deep flex items-center justify-center">
+                  <span className="text-white font-bold leading-none">A</span>
+                </div>
+                <span className="text-2xl text-text-primary font-bold tracking-tight">AstraYoga</span>
               </div>
-              <span className="text-lg text-text-primary font-bold">AstraYoga</span>
+              <p className="text-body-sm text-text-secondary max-w-sm leading-relaxed">
+                The world's leading revenue-first studio management platform. Built by practitioners, for founders.
+              </p>
+              <div className="flex gap-4">
+                <div className="w-8 h-8 rounded-full bg-white shadow-sm border border-sage/10 flex items-center justify-center hover:bg-sage-tint transition-all cursor-pointer">
+                  <Target className="h-4 w-4 text-text-secondary" />
+                </div>
+                <div className="w-8 h-8 rounded-full bg-white shadow-sm border border-sage/10 flex items-center justify-center hover:bg-sage-tint transition-all cursor-pointer">
+                  <Users className="h-4 w-4 text-text-secondary" />
+                </div>
+              </div>
             </div>
-            <div className="flex gap-8 text-body-sm text-text-secondary">
-              <a href="#" className="hover:text-sage">Terms</a>
-              <a href="#" className="hover:text-sage">Privacy</a>
-              <a href="#" className="hover:text-sage">Contact</a>
+
+            <div className="space-y-6">
+              <h5 className="font-bold text-text-primary uppercase tracking-widest text-xs">Platform</h5>
+              <ul className="space-y-4 text-body-sm text-text-secondary">
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">SaaS Engine</li>
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">Affiliate Store</li>
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">Growth MaaS</li>
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">ROI Analytics</li>
+              </ul>
             </div>
-            <p className="text-body-sm text-text-muted">
-              © 2026 AstraYoga Platform. All rights reserved.
+
+            <div className="space-y-6">
+              <h5 className="font-bold text-text-primary uppercase tracking-widest text-xs">Company</h5>
+              <ul className="space-y-4 text-body-sm text-text-secondary">
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">Our Story</li>
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">Manifesto</li>
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">Contact</li>
+                <li className="hover:text-sage-deep cursor-pointer transition-colors">Enterprise</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-8 border-t border-sage/10 flex flex-col md:flex-row justify-between items-center gap-6">
+            <p className="text-body-xs text-text-muted italic">
+              © 2026 AstraYoga Platform. Revenue-First Management.
             </p>
+            <div className="flex gap-8 text-body-xs text-text-muted font-bold uppercase tracking-widest">
+              <a href="#" className="hover:text-sage-deep">Terms</a>
+              <a href="#" className="hover:text-sage-deep">Privacy</a>
+              <a href="#" className="hover:text-sage-deep">Security</a>
+            </div>
           </div>
         </div>
       </footer>

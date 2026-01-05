@@ -190,6 +190,26 @@ export const API_CONFIG = {
       DASHBOARD_STATS: '/api/organization/dashboard-stats',
       LOCATIONS: '/api/organization/locations',
     },
+
+    // Revenue Hub
+    REVENUE: {
+      STATS: '/api/revenue/stats',
+      HISTORY: '/api/revenue/history',
+      WITHDRAW: '/api/revenue/withdraw',
+    },
+
+    // Affiliate Store
+    STORE: {
+      PRODUCTS: '/api/store/products',
+      PROCESS_SALE: '/api/store/process-sale',
+    },
+
+    // Growth Hub
+    GROWTH: {
+      SERVICES: '/api/growth/services',
+      PURCHASE: '/api/growth/purchase',
+      RECOMMENDATIONS: '/api/growth/recommendations',
+    },
   },
 };
 

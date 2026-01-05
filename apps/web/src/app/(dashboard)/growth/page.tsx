@@ -1,425 +1,176 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
 import {
-  TrendingUp,
-  TrendingDown,
-  Users,
-  UserPlus,
-  RefreshCcw,
   Target,
-  Calendar,
-  ArrowUpRight,
-  ArrowDownRight,
+  Megaphone,
+  MessageSquare,
+  Instagram,
+  Sparkles,
+  Users,
+  TrendingUp,
+  Zap,
+  ArrowRight,
+  PlayCircle,
   BarChart3,
-  PieChart,
-  Activity,
+  Search,
+  Loader2
 } from 'lucide-react'
-import { Card, CardHeader, Badge, Button, StatCard } from '@/components/ui'
+import { Card, Button, Badge } from '@/components/ui'
+import { useMarketingServices } from '@/hooks/useMonetization'
 
-// Mock growth data
-const monthlyMetrics = {
-  newClients: { current: 24, previous: 18, target: 30 },
-  returningClients: { current: 156, previous: 148 },
-  renewalRate: { current: 78, previous: 72, target: 85 },
-  avgOccupancy: { current: 72, previous: 68, target: 80 },
-  revenue: { current: 245000, previous: 218000, target: 280000 },
-  churnRate: { current: 8, previous: 12 },
-}
+export default function GrowthHubPage() {
+  const { data: services, isLoading } = useMarketingServices()
 
-// Client acquisition trend
-const acquisitionTrend = [
-  { month: 'Aug', new: 15, returning: 120 },
-  { month: 'Sep', new: 18, returning: 132 },
-  { month: 'Oct', new: 22, returning: 140 },
-  { month: 'Nov', new: 18, returning: 148 },
-  { month: 'Dec', new: 24, returning: 156 },
-  { month: 'Jan', new: 12, returning: 160 },
-]
-
-// Class occupancy by type
-const occupancyByType = [
-  { type: 'Morning Flow', occupancy: 92, trend: 'up' },
-  { type: 'Power Yoga', occupancy: 78, trend: 'up' },
-  { type: 'Meditation', occupancy: 65, trend: 'stable' },
-  { type: 'Gentle Stretch', occupancy: 88, trend: 'up' },
-  { type: 'Restorative', occupancy: 54, trend: 'down' },
-]
-
-// Lead conversion funnel
-const funnelData = {
-  leads: 45,
-  trials: 28,
-  converted: 18,
-  leadToTrial: 62,
-  trialToMember: 64,
-}
-
-// Top performing periods
-const peakTimes = [
-  { time: '6:00 AM', day: 'Mon-Fri', avgOccupancy: 94 },
-  { time: '8:00 AM', day: 'Sat', avgOccupancy: 92 },
-  { time: '5:30 PM', day: 'Mon-Wed', avgOccupancy: 88 },
-]
-
-export default function GrowthDashboardPage() {
-  const [timeRange, setTimeRange] = useState<'month' | 'quarter' | 'year'>('month')
-
-  const getChangePercent = (current: number, previous: number) => {
-    return Math.round(((current - previous) / previous) * 100)
+  const getIconForType = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'ads': return Target
+      case 'social': return Instagram
+      case 'automation': return MessageSquare
+      default: return Sparkles
+    }
   }
 
-  const maxAcquisition = Math.max(...acquisitionTrend.map((d) => d.new + d.returning))
+  const getColorForType = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'ads': return 'text-status-error'
+      case 'social': return 'text-pink-500'
+      case 'automation': return 'text-status-success'
+      default: return 'text-purple-500'
+    }
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10 animate-fade-in pb-12">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-h1 text-text-primary">Growth Dashboard</h1>
+          <h1 className="text-h1 text-text-primary">Grow Your Studio</h1>
           <p className="text-body text-text-secondary mt-1">
-            Strategic overview of studio growth and performance
+            Marketing-as-a-Service (MaaS) to scale your classes and community.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {(['month', 'quarter', 'year'] as const).map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range)}
-              className={`px-4 py-2 rounded-button text-body-sm font-medium transition-all ${
-                timeRange === range
-                  ? 'bg-sage text-white'
-                  : 'bg-white text-text-secondary hover:bg-sage-tint'
-              }`}
-            >
-              {range === 'month' ? 'This Month' : range === 'quarter' ? 'Quarter' : 'Year'}
-            </button>
-          ))}
+        <div className="flex items-center gap-3">
+          <Button variant="outline" icon={BarChart3}>View Marketing ROI</Button>
+          <Button variant="primary" icon={Zap} iconPosition="right">Get Growth Audit</Button>
         </div>
       </div>
 
-      {/* Key Metrics - Clickable for drill-down */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link href="/leads/funnel">
-          <Card className="bg-gradient-to-br from-sage to-sage-deep text-white cursor-pointer hover:shadow-lg transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-white/80 text-body-sm">New Clients</p>
-                <p className="text-3xl font-semibold mt-1">{monthlyMetrics.newClients.current}</p>
-                <div className="flex items-center gap-1 mt-2">
-                  {getChangePercent(monthlyMetrics.newClients.current, monthlyMetrics.newClients.previous) > 0 ? (
-                    <ArrowUpRight className="h-4 w-4" />
-                  ) : (
-                    <ArrowDownRight className="h-4 w-4" />
-                  )}
-                  <span className="text-body-sm">
-                    {Math.abs(getChangePercent(monthlyMetrics.newClients.current, monthlyMetrics.newClients.previous))}% vs last month
-                  </span>
-                </div>
-              </div>
-              <div className="p-2 bg-white/20 rounded-lg">
-                <UserPlus className="h-6 w-6" />
-              </div>
-            </div>
-            <div className="mt-4 pt-4 border-t border-white/20">
-              <div className="flex justify-between text-body-sm">
-                <span className="text-white/70">Target</span>
-                <span>{monthlyMetrics.newClients.target}</span>
-              </div>
-              <div className="w-full h-2 bg-white/20 rounded-full mt-2">
-                <div
-                  className="h-full bg-white rounded-full"
-                  style={{ width: `${(monthlyMetrics.newClients.current / monthlyMetrics.newClients.target) * 100}%` }}
-                />
-              </div>
-            </div>
-          </Card>
-        </Link>
-
-        <Link href="/renewals">
-          <Card className="cursor-pointer hover:shadow-card-hover transition-shadow h-full">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-text-secondary text-body-sm">Renewal Rate</p>
-                <p className="text-3xl font-semibold text-text-primary mt-1">
-                  {monthlyMetrics.renewalRate.current}%
-                </p>
-                <div className="flex items-center gap-1 mt-2 text-status-success">
-                  <ArrowUpRight className="h-4 w-4" />
-                  <span className="text-body-sm">
-                    +{monthlyMetrics.renewalRate.current - monthlyMetrics.renewalRate.previous}% vs last month
-                  </span>
-                </div>
-              </div>
-              <div className="p-2 bg-sage-tint rounded-lg">
-                <RefreshCcw className="h-6 w-6 text-sage-deep" />
-              </div>
-            </div>
-            <div className="mt-4 pt-4 border-t border-border">
-              <div className="flex justify-between text-body-sm">
-                <span className="text-text-secondary">Target</span>
-                <span className="text-text-primary">{monthlyMetrics.renewalRate.target}%</span>
-              </div>
-            </div>
-          </Card>
-        </Link>
-
-        <Link href="/classes/performance">
-          <Card className="cursor-pointer hover:shadow-card-hover transition-shadow h-full">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-text-secondary text-body-sm">Avg. Occupancy</p>
-                <p className="text-3xl font-semibold text-text-primary mt-1">
-                  {monthlyMetrics.avgOccupancy.current}%
-                </p>
-                <div className="flex items-center gap-1 mt-2 text-status-success">
-                  <ArrowUpRight className="h-4 w-4" />
-                  <span className="text-body-sm">
-                    +{monthlyMetrics.avgOccupancy.current - monthlyMetrics.avgOccupancy.previous}% vs last month
-                  </span>
-                </div>
-              </div>
-              <div className="p-2 bg-sage-tint rounded-lg">
-                <BarChart3 className="h-6 w-6 text-sage-deep" />
-              </div>
-            </div>
-            <div className="mt-4 pt-4 border-t border-border">
-              <div className="flex justify-between text-body-sm">
-                <span className="text-text-secondary">Target</span>
-                <span className="text-text-primary">{monthlyMetrics.avgOccupancy.target}%</span>
-              </div>
-            </div>
-          </Card>
-        </Link>
-
-        <Link href="/clients/insights">
-          <Card className="cursor-pointer hover:shadow-card-hover transition-shadow h-full">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-text-secondary text-body-sm">Churn Rate</p>
-                <p className="text-3xl font-semibold text-text-primary mt-1">
-                  {monthlyMetrics.churnRate.current}%
-                </p>
-                <div className="flex items-center gap-1 mt-2 text-status-success">
-                  <ArrowDownRight className="h-4 w-4" />
-                  <span className="text-body-sm">
-                    -{monthlyMetrics.churnRate.previous - monthlyMetrics.churnRate.current}% vs last month
-                  </span>
-                </div>
-              </div>
-              <div className="p-2 bg-status-success/10 rounded-lg">
-                <Activity className="h-6 w-6 text-status-success" />
-              </div>
-            </div>
-            <div className="mt-4 pt-4 border-t border-border">
-              <p className="text-body-sm text-text-secondary">
-                Lower is better · Click for at-risk clients
-              </p>
-            </div>
-          </Card>
-        </Link>
-      </div>
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Client Acquisition Trend */}
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader
-              title="Client Acquisition Trend"
-              subtitle="New vs returning clients"
-              action={
-                <Link href="/analytics">
-                  <Button variant="ghost" size="sm">
-                    View Details
-                  </Button>
-                </Link>
-              }
-            />
-            <div className="mt-6">
-              <div className="flex items-end justify-between gap-4 h-48">
-                {acquisitionTrend.map((data, index) => (
-                  <div key={data.month} className="flex-1 flex flex-col items-center gap-2">
-                    <div className="w-full flex flex-col items-center gap-1">
-                      <div
-                        className="w-full bg-sage-tint rounded-t"
-                        style={{ height: `${(data.returning / maxAcquisition) * 120}px` }}
-                      />
-                      <div
-                        className="w-full bg-terracotta rounded-t -mt-1"
-                        style={{ height: `${(data.new / maxAcquisition) * 120}px` }}
-                      />
-                    </div>
-                    <span className="text-xs text-text-secondary">{data.month}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-center gap-6 mt-4 pt-4 border-t border-border">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-terracotta" />
-                  <span className="text-body-sm text-text-secondary">New Clients</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-sage-tint" />
-                  <span className="text-body-sm text-text-secondary">Returning</span>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Lead Conversion Funnel */}
-        <Card>
-          <CardHeader
-            title="Lead Funnel"
-            subtitle="This month"
-            action={
-              <Link href="/leads/funnel">
-                <Button variant="ghost" size="sm">
-                  Details
-                </Button>
-              </Link>
-            }
-          />
-          <div className="mt-6 space-y-4">
-            <div className="text-center">
-              <div className="w-full py-4 bg-status-info/10 rounded-lg">
-                <p className="text-2xl font-semibold text-status-info">{funnelData.leads}</p>
-                <p className="text-body-sm text-text-secondary">Leads</p>
-              </div>
-              <div className="flex justify-center my-2">
-                <div className="w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-status-info/30" />
-              </div>
-              <p className="text-body-sm text-text-secondary mb-2">{funnelData.leadToTrial}% conversion</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-4/5 mx-auto py-4 bg-status-warning/10 rounded-lg">
-                <p className="text-2xl font-semibold text-status-warning">{funnelData.trials}</p>
-                <p className="text-body-sm text-text-secondary">Trials</p>
-              </div>
-              <div className="flex justify-center my-2">
-                <div className="w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-status-warning/30" />
-              </div>
-              <p className="text-body-sm text-text-secondary mb-2">{funnelData.trialToMember}% conversion</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-3/5 mx-auto py-4 bg-status-success/10 rounded-lg">
-                <p className="text-2xl font-semibold text-status-success">{funnelData.converted}</p>
-                <p className="text-body-sm text-text-secondary">Members</p>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* Second Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Class Occupancy */}
-        <Card>
-          <CardHeader
-            title="Class Occupancy"
-            subtitle="By class type"
-            action={
-              <Link href="/classes/performance">
-                <Button variant="ghost" size="sm">
-                  View All
-                </Button>
-              </Link>
-            }
-          />
-          <div className="mt-4 space-y-3">
-            {occupancyByType.map((cls) => (
-              <div key={cls.type} className="flex items-center gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-body text-text-primary">{cls.type}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-body font-medium text-text-primary">{cls.occupancy}%</span>
-                      {cls.trend === 'up' && <TrendingUp className="h-4 w-4 text-status-success" />}
-                      {cls.trend === 'down' && <TrendingDown className="h-4 w-4 text-status-error" />}
-                    </div>
-                  </div>
-                  <div className="w-full h-2 bg-sage-tint rounded-full">
-                    <div
-                      className={`h-full rounded-full ${
-                        cls.occupancy >= 80 ? 'bg-status-success' : cls.occupancy >= 60 ? 'bg-sage' : 'bg-status-warning'
-                      }`}
-                      style={{ width: `${cls.occupancy}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Peak Times */}
-        <Card>
-          <CardHeader
-            title="Peak Times"
-            subtitle="Highest occupancy periods"
-          />
-          <div className="mt-4 space-y-3">
-            {peakTimes.map((peak, index) => (
-              <div
-                key={index}
-                className={`flex items-center justify-between p-4 rounded-lg ${
-                  index === 0 ? 'bg-terracotta/10' : 'bg-sage-tint/50'
-                }`}
-              >
-                <div className="flex items-center gap-4">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                    index === 0 ? 'bg-terracotta text-white' : 'bg-sage-tint text-sage-deep'
-                  }`}>
-                    {index + 1}
-                  </div>
-                  <div>
-                    <p className="text-body font-medium text-text-primary">{peak.time}</p>
-                    <p className="text-body-sm text-text-secondary">{peak.day}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className={`text-xl font-semibold ${index === 0 ? 'text-terracotta' : 'text-sage-deep'}`}>
-                    {peak.avgOccupancy}%
-                  </p>
-                  <p className="text-body-sm text-text-secondary">avg occupancy</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 pt-4 border-t border-border">
-            <Link href="/classes/performance">
-              <Button variant="secondary" className="w-full">
-                Optimize Schedule
-              </Button>
-            </Link>
-          </div>
-        </Card>
-      </div>
-
-      {/* Quick Actions */}
-      <Card className="bg-gradient-to-r from-sage-tint to-sand">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-h3 text-text-primary">Ready to grow?</h3>
-            <p className="text-body text-text-secondary mt-1">
-              Explore analytics, campaigns, and client insights
+      {/* Featured Service Card */}
+      <Card className="p-0 border-none bg-gradient-to-br from-sage to-sage-deep text-white shadow-2xl overflow-hidden relative group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full translate-x-1/2 -translate-y-1/2 transition-transform group-hover:scale-110"></div>
+        <div className="flex flex-col lg:flex-row items-center gap-10 p-10 relative z-10">
+          <div className="flex-1 space-y-6 text-center lg:text-left">
+            <Badge className="bg-white/20 text-white border-0 px-4 py-1.5 uppercase font-bold tracking-widest">Most Popular</Badge>
+            <h2 className="text-h1 text-white leading-tight">Fill Your Classes with<br />Expert Ad Management</h2>
+            <p className="text-sage-tint text-lg max-w-xl mx-auto lg:mx-0">
+              We manage your entire marketing funnel—from creative design to ad placement—guaranteeing 20+ leads in your first month.
             </p>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+              <Button size="lg" className="bg-white text-sage-deep hover:bg-sage-tint border-0 font-bold px-8">
+                Request Strategy Call
+              </Button>
+              <Button variant="outline" size="lg" className="border-white/30 text-white bg-white/5 hover:bg-white/10" icon={PlayCircle}>
+                Watch Case Study
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Link href="/analytics">
-              <Button variant="secondary">Analytics Hub</Button>
-            </Link>
-            <Link href="/campaigns">
-              <Button variant="primary">Create Campaign</Button>
-            </Link>
+          <div className="w-full lg:w-80 space-y-4">
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20 p-6 text-center" hover={false}>
+              <p className="text-body-xs text-sage-tint uppercase font-bold tracking-widest">Target Leads</p>
+              <p className="text-h2 text-white mt-1">120-150</p>
+              <p className="text-body-xs text-sage-tint mt-1">Avg per campaign</p>
+            </Card>
+            <Card className="bg-white/10 backdrop-blur-md border border-white/20 p-6 text-center" hover={false}>
+              <p className="text-body-xs text-sage-tint uppercase font-bold tracking-widest">Avg Cost Per Lead</p>
+              <p className="text-h2 text-white mt-1">₹85</p>
+              <div className="flex items-center justify-center gap-1 text-status-success text-body-xs mt-1">
+                <TrendingUp className="h-3 w-3" />
+                <span>12% Lower than industry avg</span>
+              </div>
+            </Card>
           </div>
         </div>
+      </Card>
+
+      {/* Service Catalog */}
+      <div className="space-y-8">
+        <div className="flex items-center justify-between">
+          <h3 className="text-h3 text-text-primary font-bold">Marketing Services Catalog</h3>
+          <div className="hidden md:flex items-center gap-2">
+            <Badge variant="neutral">Social Media</Badge>
+            <Badge variant="neutral">Advertising</Badge>
+            <Badge variant="neutral">Automation</Badge>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {Array(4).fill(0).map((_, i) => (
+              <div key={i} className="h-48 animate-pulse bg-sand/20 rounded-card" />
+            ))}
+          </div>
+        ) : services && services.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {services.map((service) => {
+              const Icon = getIconForType(service.type)
+              return (
+                <Card key={service.id} className="p-8 border-none bg-white shadow-xl hover:shadow-2xl transition-all duration-300 group">
+                  <div className="flex flex-col md:flex-row gap-8">
+                    <div className={`w-20 h-20 rounded-3xl bg-sand flex items-center justify-center shrink-0 ${getColorForType(service.type)} transform transition-transform group-hover:rotate-6`}>
+                      <Icon className="h-10 w-10" />
+                    </div>
+                    <div className="flex-1 space-y-4">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h4 className="text-h4 text-text-primary font-bold">{service.name}</h4>
+                          <div className="flex gap-2 mt-2">
+                            <Badge variant="info" size="sm" className="bg-sage/5 text-sage-deep border-sage/10 uppercase text-[9px] tracking-wider">{service.type}</Badge>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-body-sm text-text-secondary leading-relaxed">
+                        {service.description}
+                      </p>
+                      <div className="flex items-center justify-between pt-4 border-t border-sand">
+                        <p className="text-h4 text-text-primary font-bold">₹{Number(service.price).toLocaleString()}</p>
+                        <Button variant="ghost" size="sm" className="text-sage-deep font-bold p-0 group">
+                          Learn More <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              )
+            })}
+          </div>
+        ) : (
+          <Card className="p-12 text-center border-none bg-white">
+            <Megaphone className="h-12 w-12 text-text-disabled mx-auto mb-4" />
+            <h3 className="text-h4 text-text-primary font-bold">No services available</h3>
+            <p className="text-body-sm text-text-secondary mt-1">Our marketing experts are currently updating the catalog.</p>
+          </Card>
+        )}
+      </div>
+
+      {/* Trust Quote */}
+      <Card className="p-8 border-none bg-sand/30 text-center space-y-6">
+        <div className="flex justify-center -space-x-3">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="w-12 h-12 rounded-full border-4 border-white bg-sage/20 shadow-sm overflow-hidden flex items-center justify-center text-sage-deep font-bold text-xs uppercase">
+              U{i}
+            </div>
+          ))}
+          <div className="w-12 h-12 rounded-full border-4 border-white bg-sage text-white shadow-sm flex items-center justify-center font-bold text-xs">
+            +120
+          </div>
+        </div>
+        <p className="text-body text-text-primary font-medium max-w-2xl mx-auto italic">
+          "The Ad Management service alone recovered my entire AstraYoga subscription cost in just two weeks of new studio signups."
+        </p>
+        <p className="text-body-sm text-text-secondary">
+          <strong>Rahul Kumar</strong> — Founder, Prana Flow Yoga
+        </p>
       </Card>
     </div>
   )
 }
-

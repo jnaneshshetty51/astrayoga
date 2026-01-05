@@ -325,3 +325,52 @@ export interface ProcessRefundResponse {
   message: string;
 }
 
+// ============= REVENUE & GROWTH =============
+
+export interface RevenueStats {
+  totalRevenue: number;
+  subscriptionRevenue: number;
+  storeCommissions: number;
+  availableBalance: number;
+  withdrawalCount: number;
+  subscriptionStatus: string;
+}
+
+export interface RevenueTransaction {
+  id: string;
+  source: string;
+  type: 'SUBSCRIPTION' | 'AFFILIATE';
+  amount: number;
+  date: string;
+  status: string;
+}
+
+export interface StoreProduct {
+  id: string;
+  name: string;
+  description?: string;
+  category: string;
+  price: string | number;
+  commission: number;
+  imageUrl?: string;
+  isActive?: boolean;
+}
+
+export interface MarketingService {
+  id: string;
+  name: string;
+  description: string;
+  price: string | number;
+  type: string;
+}
+
+export interface GrowthRecommendation {
+  id: string;
+  title: string;
+  description: string;
+  type: 'UPSELL' | 'MARKETING' | 'STORE';
+  priority: 'HIGH' | 'MEDIUM' | 'LOW';
+  actionLink: string;
+  actionLabel: string;
+}
+

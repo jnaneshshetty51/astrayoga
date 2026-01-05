@@ -20,6 +20,8 @@ export interface User {
   locationName?: string
   organizationId?: string
   profileImage?: string
+  subscriptionStatus?: 'TRIAL_ACTIVE' | 'ACTIVE_PAID' | 'SUSPENDED' | 'EXPIRED'
+  trialEndAt?: string
 }
 
 interface AuthContextType {
@@ -53,6 +55,8 @@ function apiUserToUser(apiUser: ApiUser): User {
     locationName: apiUser.locationName,
     organizationId: apiUser.organizationId,
     profileImage: apiUser.profileImage,
+    subscriptionStatus: 'TRIAL_ACTIVE', // Mock for Phase 1
+    trialEndAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Mock for Phase 1
   }
 }
 

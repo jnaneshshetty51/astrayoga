@@ -75,10 +75,19 @@ model Organization {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // Revenue & Growth
+  subscriptionStatus SubscriptionStatus @default(TRIAL_ACTIVE)
+  trialEndAt         DateTime?
+  storeSlug          String?   @unique
+  commissionBalance  Decimal   @default(0.0) @db.Decimal(10, 2)
+
   users    User[]
   locations Location[]
   classes  Class[]
   auditLogs AuditLog[]
+  affiliateOrders AffiliateOrder[]
+  marketingOrders MarketingOrder[]
+  withdrawals    Withdrawal[]
 
   @@index([name])
 }
@@ -298,5 +307,115 @@ enum AuditLogStatus {
   WARNING
   ERROR
   INFO
+}
+
+enum SubscriptionStatus {
+  TRIAL_ACTIVE
+  ACTIVE_PAID
+  PAST_DUE
+  CANCELLED
+}
+
+// --- Revenue & Growth Models ---
+
+model StoreProduct {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  category    String
+  price       Decimal  @db.Decimal(10, 2)
+  commission  Decimal  @db.Decimal(5, 2) // Percentage: e.g., 15.00 for 15%
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  affiliateOrders AffiliateOrder[]
+}
+
+model AffiliateOrder {
+  id              String   @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  productId       String
+  product         StoreProduct @relation(fields: [productId], references: [id])
+  orderAmount     Decimal  @db.Decimal(10, 2)
+  commissionEarned Decimal  @db.Decimal(10, 2)
+  status          AffiliateOrderStatus @default(PENDING)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+enum AffiliateOrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+model MarketingService {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  price       Decimal  @db.Decimal(10, 2)
+  type        MarketingServiceType
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders      MarketingOrder[]
+}
+
+enum MarketingServiceType {
+  CONTENT_PACK
+  AD_MANAGEMENT
+  WHATSAPP_AUTOMATION
+  INFLUENCER_CAMPAIGN
+}
+
+model MarketingOrder {
+  id              String   @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  serviceId       String
+  service         MarketingService @relation(fields: [serviceId], references: [id])
+  amount          Decimal  @db.Decimal(10, 2)
+  status          MarketingOrderStatus @default(PENDING)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+enum MarketingOrderStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+model Withdrawal {
+  id              String   @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  amount          Decimal  @db.Decimal(10, 2)
+  status          WithdrawalStatus @default(PENDING)
+  bankDetails     Json?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
 }
 
