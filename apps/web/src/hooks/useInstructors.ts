@@ -12,7 +12,9 @@ export const instructorKeys = {
   list: (params?: any) => [...instructorKeys.lists(), params] as const,
   details: () => [...instructorKeys.all, 'detail'] as const,
   detail: (id: string) => [...instructorKeys.details(), id] as const,
+  dashboardStats: () => [...instructorKeys.all, 'dashboard-stats'] as const,
 };
+
 
 /**
  * Hook to fetch list of instructors
@@ -96,4 +98,15 @@ export function useDeleteInstructor() {
     },
   });
 }
+
+/**
+ * Hook to fetch instructor dashboard statistics
+ */
+export function useInstructorDashboardStats() {
+  return useQuery({
+    queryKey: instructorKeys.dashboardStats(),
+    queryFn: () => InstructorsService.getDashboardStats(),
+  });
+}
+
 

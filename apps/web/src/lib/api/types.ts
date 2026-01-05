@@ -65,20 +65,21 @@ export interface UpdateProfileRequest {
 export interface ClassType {
   id: string;
   name: string;
-  type: string;
-  description: string;
-  instructor: Instructor;
-  date: string;
-  time: string;
-  duration: number; // minutes
-  room: string;
-  level: 'Beginner' | 'Intermediate' | 'Advanced' | 'All Levels';
+  type?: string;
+  description?: string | null;
+  instructorId: string;
+  instructor?: Partial<Instructor>;
+  locationId: string;
+  location?: { id: string; name: string };
+  startTime: string;
+  endTime: string;
   capacity: number;
-  booked: number;
-  waitlistCount: number;
-  amenities: string[];
-  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
-  imageUrl?: string;
+  price: number;
+  status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
+  imageUrl?: string | null;
+  _count?: {
+    bookings: number;
+  };
 }
 
 export interface ClassListParams {
