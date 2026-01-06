@@ -76,7 +76,7 @@ const orgAdminNavItems = [
       { name: 'Payments', href: '/payments', icon: IndianRupee },
       { name: 'Refunds', href: '/refunds', icon: RotateCcw },
       { name: 'Payouts', href: '/payouts', icon: IndianRupee },
-      { name: 'Billing', href: '/billing', icon: CreditCard },
+      { name: 'Billing', href: '/settings/billing', icon: CreditCard },
     ],
   },
   {
@@ -169,7 +169,7 @@ const financeNavItems = [
   {
     section: 'Overview',
     items: [
-      { name: 'Billing', href: '/billing', icon: CreditCard },
+      { name: 'Billing', href: '/settings/billing', icon: CreditCard },
     ],
   },
   {
@@ -178,8 +178,8 @@ const financeNavItems = [
       { name: 'Payments', href: '/payments', icon: IndianRupee },
       { name: 'Refunds', href: '/refunds', icon: RotateCcw },
       { name: 'Payouts', href: '/payouts', icon: IndianRupee },
-      { name: 'Usage', href: '/billing/usage', icon: BarChart3 },
-      { name: 'Contracts', href: '/billing/contracts', icon: Shield },
+      { name: 'Usage', href: '/settings/billing/usage', icon: BarChart3 },
+      { name: 'Contracts', href: '/settings/billing/contracts', icon: Shield },
     ],
   },
   {

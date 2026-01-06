@@ -77,10 +77,10 @@ export default function BillingPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Link href="/billing/usage">
+          <Link href="/settings/billing/usage">
             <Button variant="secondary">View Usage</Button>
           </Link>
-          <Link href="/billing/contracts">
+          <Link href="/settings/billing/contracts">
             <Button variant="secondary">Contracts</Button>
           </Link>
         </div>

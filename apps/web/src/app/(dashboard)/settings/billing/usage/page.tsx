@@ -69,7 +69,7 @@ export default function UsagePage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/billing" className="p-2 hover:bg-sage-tint rounded-lg transition-colors">
+        <Link href="/settings/billing" className="p-2 hover:bg-sage-tint rounded-lg transition-colors">
           <ArrowLeft className="h-5 w-5 text-text-secondary" />
         </Link>
         <div className="flex-1">
@@ -95,9 +95,8 @@ export default function UsagePage() {
           <div className="mt-4">
             <div className="w-full h-2 bg-sage-tint rounded-full">
               <div
-                className={`h-full rounded-full ${
-                  usageData.locations.used >= usageData.locations.limit * 0.8 ? 'bg-status-warning' : 'bg-sage'
-                }`}
+                className={`h-full rounded-full ${usageData.locations.used >= usageData.locations.limit * 0.8 ? 'bg-status-warning' : 'bg-sage'
+                  }`}
                 style={{ width: `${(usageData.locations.used / usageData.locations.limit) * 100}%` }}
               />
             </div>

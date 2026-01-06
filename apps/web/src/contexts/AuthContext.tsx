@@ -79,7 +79,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         return '/dashboard?status=free'
       }
       if (user.subscriptionStatus === 'PAST_DUE') {
-        return '/billing?status=past_due'
+        return '/settings/billing?status=past_due'
       }
       return '/dashboard'
     }
@@ -90,7 +90,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
       case 'location_manager':
         return user.locationId ? `/org/locations/${user.locationId}` : '/dashboard'
       case 'finance':
-        return '/billing'
+        return '/settings/billing'
       case 'instructor':
         return '/dashboard'
       case 'client':

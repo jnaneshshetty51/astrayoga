@@ -89,7 +89,7 @@ export default function ContractsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/billing" className="p-2 hover:bg-sage-tint rounded-lg transition-colors">
+        <Link href="/settings/billing" className="p-2 hover:bg-sage-tint rounded-lg transition-colors">
           <ArrowLeft className="h-5 w-5 text-text-secondary" />
         </Link>
         <div className="flex-1">
@@ -145,18 +145,15 @@ export default function ContractsPage() {
                 <button
                   key={contract.id}
                   onClick={() => setSelectedContract(contract)}
-                  className={`w-full text-left p-5 transition-colors ${
-                    selectedContract.id === contract.id ? 'bg-sage-tint/50' : 'hover:bg-sage-tint/30'
-                  }`}
+                  className={`w-full text-left p-5 transition-colors ${selectedContract.id === contract.id ? 'bg-sage-tint/50' : 'hover:bg-sage-tint/30'
+                    }`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
-                      <div className={`p-2 rounded-lg ${
-                        contract.status === 'expiring' ? 'bg-status-warning/10' : 'bg-sage-tint'
-                      }`}>
-                        <FileText className={`h-5 w-5 ${
-                          contract.status === 'expiring' ? 'text-status-warning' : 'text-sage-deep'
-                        }`} />
+                      <div className={`p-2 rounded-lg ${contract.status === 'expiring' ? 'bg-status-warning/10' : 'bg-sage-tint'
+                        }`}>
+                        <FileText className={`h-5 w-5 ${contract.status === 'expiring' ? 'text-status-warning' : 'text-sage-deep'
+                          }`} />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -167,7 +164,7 @@ export default function ContractsPage() {
                         <div className="flex items-center gap-4 mt-2 text-body-sm text-text-secondary">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3.5 w-3.5" />
-                            {contract.endDate 
+                            {contract.endDate
                               ? `Expires ${new Date(contract.endDate).toLocaleDateString('en-IN')}`
                               : 'No expiry'
                             }
