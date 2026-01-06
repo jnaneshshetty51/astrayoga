@@ -15,6 +15,104 @@ export class AuthService {
    * Login with email and password
    */
   static async login(data: LoginRequest): Promise<LoginResponse> {
+    // Mock authentication bypass for development/testing
+    if (process.env.NEXT_PUBLIC_USE_MOCK_AUTH === 'true') {
+      console.log('🧪 Using Mock Authentication for:', data.email);
+
+      const mockUsers: Record<string, User> = {
+        'superadmin@astrayoga.com': {
+          id: 'mock-super-admin',
+          name: 'Super Admin',
+          email: 'superadmin@astrayoga.com',
+          phone: '+91 9999999999',
+          role: 'super_admin',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        'studio.active@astrayoga.com': {
+          id: 'mock-org-admin-active',
+          name: 'Active Studio Owner',
+          email: 'studio.active@astrayoga.com',
+          phone: '+91 8888888888',
+          role: 'org_admin',
+          subscriptionStatus: 'ACTIVE_PAID',
+          organizationId: 'mock-org-1',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        'studio.trial@astrayoga.com': {
+          id: 'mock-org-admin-trial',
+          name: 'Trial Studio Owner',
+          email: 'studio.trial@astrayoga.com',
+          phone: '+91 7777777777',
+          role: 'org_admin',
+          subscriptionStatus: 'TRIAL_ACTIVE',
+          trialEndAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          organizationId: 'mock-org-2',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        'studio.pastdue@astrayoga.com': {
+          id: 'mock-org-admin-past-due',
+          name: 'Past Due Studio Owner',
+          email: 'studio.pastdue@astrayoga.com',
+          phone: '+91 6666666666',
+          role: 'org_admin',
+          subscriptionStatus: 'PAST_DUE',
+          organizationId: 'mock-org-3',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        'finance@astrayoga.com': {
+          id: 'mock-finance',
+          name: 'Finance Manager',
+          email: 'finance@astrayoga.com',
+          phone: '+91 5555555555',
+          role: 'finance',
+          organizationId: 'mock-org-1',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        'instructor@astrayoga.com': {
+          id: 'mock-instructor',
+          name: 'Senior Instructor',
+          email: 'instructor@astrayoga.com',
+          phone: '+91 4444444444',
+          role: 'instructor',
+          organizationId: 'mock-org-1',
+          locationId: 'mock-loc-1',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        'client@astrayoga.com': {
+          id: 'mock-client',
+          name: 'Yoga Student',
+          email: 'client@astrayoga.com',
+          phone: '+91 3333333333',
+          role: 'client',
+          organizationId: 'mock-org-1',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      };
+
+      const user = mockUsers[data.email.toLowerCase()];
+
+      if (user) {
+        // Simple deterministic mock tokens
+        const tokens = {
+          accessToken: `mock-access-token-${user.role}`,
+          refreshToken: `mock-refresh-token-${user.id}`,
+        };
+
+        TokenManager.setTokens(tokens.accessToken, tokens.refreshToken);
+
+        return { user, tokens };
+      }
+
+      throw new Error('Mock user not found. Use a predefined test email.');
+    }
+
     const response = await apiClient.post<{
       success: boolean;
       user: User;
@@ -129,6 +227,28 @@ export class AuthService {
    * Get current user from token
    */
   static async getCurrentUser(): Promise<User> {
+    // Mock authentication bypass
+    if (process.env.NEXT_PUBLIC_USE_MOCK_AUTH === 'true') {
+      const token = TokenManager.getAccessToken();
+      if (!token || !token.startsWith('mock-access-token-')) {
+        throw new Error('No valid mock token found');
+      }
+
+      const role = token.replace('mock-access-token-', '') as User['role'];
+
+      // Return a basic mock user matching the role from the token
+      return {
+        id: `mock-user-${role}`,
+        name: `Mock ${role.replace('_', ' ')}`,
+        email: `${role}@astrayoga.com`,
+        phone: '+91 0000000000',
+        role: role,
+        subscriptionStatus: role === 'org_admin' ? 'ACTIVE_PAID' : undefined,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+    }
+
     const response = await apiClient.get<ApiResponse<User>>(
       API_CONFIG.ENDPOINTS.USER.PROFILE
     );
