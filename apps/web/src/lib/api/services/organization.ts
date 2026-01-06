@@ -10,6 +10,11 @@ export interface OrganizationStats {
     totalBookings: number;
     monthlyRevenue: number;
     revenueGrowth: number;
+    retentionCohorts?: Array<{
+        month: string;
+        total: number;
+        retention: number[];
+    }>;
 }
 
 export interface OwnerDashboardStats {
@@ -22,6 +27,11 @@ export interface OwnerDashboardStats {
     revenueGrowth?: number;
     projectedMonthlyRevenue?: number;
     isPremium?: boolean;
+    retentionCohorts?: Array<{
+        month: string;
+        total: number;
+        retention: number[];
+    }>;
 }
 
 export interface OrganizationLocation {

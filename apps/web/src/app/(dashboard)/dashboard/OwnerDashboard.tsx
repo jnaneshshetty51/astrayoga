@@ -18,6 +18,7 @@ import {
   Zap
 } from 'lucide-react'
 import { StatCard, Card, CardHeader, Badge, Button } from '@/components/ui'
+import { RetentionCohortChart } from '@/components/analytics'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOwnerDashboardStats } from '@/hooks/useOrganization'
@@ -55,6 +56,7 @@ export default function OwnerDashboard() {
     revenueGrowth: stats?.revenueGrowth || 0,
     projectedMonthlyRevenue: stats?.projectedMonthlyRevenue || 0,
     isPremium: stats?.isPremium || false,
+    retentionCohorts: stats?.retentionCohorts || [],
   }
 
   // Mock alerts for now (backend doesn't support yet)
@@ -161,45 +163,61 @@ export default function OwnerDashboard() {
 
         {/* REVENUE-FIRST MASTERY (Premium Snapshot) */}
         {user?.subscriptionStatus === 'ACTIVE_PAID' && (
-          <Card className="mt-6 bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 border-none shadow-2xl relative overflow-hidden p-6 text-white">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full -mr-40 -mt-40 blur-3xl"></div>
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <Badge variant="info" className="bg-white/10 text-white border-white/20 uppercase tracking-widest text-[10px] py-1">Revenue-First Mastery</Badge>
-                  <h2 className="text-2xl font-bold mt-2">Financial Snapshot</h2>
-                </div>
-                <div className="text-right">
-                  <p className="text-[10px] uppercase text-white/50 font-bold tracking-widest">Growth ROI</p>
-                  <p className="text-2xl font-bold text-emerald-400">+{dashboardStats.revenueGrowth || 12}%</p>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+            <div className="lg:col-span-2">
+              <Card className="bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 border-none shadow-2xl relative overflow-hidden p-6 text-white h-full">
+                <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full -mr-40 -mt-40 blur-3xl"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <Badge variant="info" className="bg-white/10 text-white border-white/20 uppercase tracking-widest text-[10px] py-1">Revenue-First Mastery</Badge>
+                      <h2 className="text-2xl font-bold mt-2">Financial Snapshot</h2>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] uppercase text-white/50 font-bold tracking-widest">Growth ROI</p>
+                      <p className="text-2xl font-bold text-emerald-400">+{dashboardStats.revenueGrowth || 12}%</p>
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-white/60 text-sm">Projected Monthly</span>
-                    <span className="text-xl font-bold">₹{dashboardStats.projectedMonthlyRevenue?.toLocaleString() || '45,200'}</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-400 w-[75%] shadow-[0_0_10px_rgba(52,211,153,0.5)]"></div>
-                  </div>
-                  <p className="text-[10px] text-white/40 italic">Masterclass automation is contributing 22% to this growth.</p>
-                </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-white/60 text-sm">Projected Monthly</span>
+                        <span className="text-xl font-bold">₹{dashboardStats.projectedMonthlyRevenue?.toLocaleString() || '45,200'}</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-full bg-emerald-400 w-[75%] shadow-[0_0_10px_rgba(52,211,153,0.5)]"></div>
+                      </div>
+                      <p className="text-[10px] text-white/40 italic">Masterclass automation is contributing 22% to this growth.</p>
+                    </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                    <p className="text-[10px] uppercase text-white/50 mb-1">Weekly Mastery</p>
-                    <p className="text-lg font-bold">₹{dashboardStats.weeklyRevenue.toLocaleString()}</p>
-                  </div>
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                    <p className="text-[10px] uppercase text-white/50 mb-1">Direct ROI</p>
-                    <p className="text-lg font-bold">4.2x</p>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
+                        <p className="text-[10px] uppercase text-white/50 mb-1">Weekly Mastery</p>
+                        <p className="text-lg font-bold">₹{dashboardStats.weeklyRevenue.toLocaleString()}</p>
+                      </div>
+                      <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
+                        <p className="text-[10px] uppercase text-white/50 mb-1">Direct ROI</p>
+                        <p className="text-lg font-bold">4.2x</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
-          </Card>
+
+            <Card className="h-full">
+              <CardHeader
+                title="Client Retention"
+                subtitle="Cohort return rates"
+              />
+              <div className="mt-4">
+                <RetentionCohortChart
+                  data={dashboardStats.retentionCohorts || []}
+                />
+              </div>
+            </Card>
+          </div>
         )}
 
         {/* Main Content Grid */}

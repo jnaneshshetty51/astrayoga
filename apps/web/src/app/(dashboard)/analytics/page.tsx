@@ -19,7 +19,7 @@ import {
   Building2,
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button } from '@/components/ui'
-import { RevenueChart, RevenueBreakdownChart } from '@/components/analytics'
+import { RevenueChart, RevenueBreakdownChart, RetentionCohortChart } from '@/components/analytics'
 import { usePlatformStats } from '@/hooks/useSuperAdmin'
 
 export default function AnalyticsHubPage() {
@@ -174,17 +174,17 @@ export default function AnalyticsHubPage() {
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Revenue Trend */}
+        {/* Retention Cohorts */}
         <div className="lg:col-span-2">
           <Card>
             <CardHeader
-              title="Revenue Trend"
-              subtitle="Monthly revenue over time"
+              title="Organization Retention"
+              subtitle="Cohort-based platform stickiness"
             />
-            <div className="mt-6 flex items-center justify-center min-h-[300px] border-2 border-dashed border-border rounded-lg">
-              <p className="text-body-sm text-text-secondary text-center px-4">
-                Trend data generation is being updated. <br /> Check back soon for comparative insights.
-              </p>
+            <div className="mt-6">
+              <RetentionCohortChart
+                data={stats?.retentionCohorts || []}
+              />
             </div>
           </Card>
         </div>
@@ -192,7 +192,8 @@ export default function AnalyticsHubPage() {
         {/* Revenue Breakdown */}
         <Card>
           <CardHeader title="Revenue Breakdown" subtitle="By category" />
-          <div className="mt-6 flex items-center justify-center min-h-[300px] border-2 border-dashed border-border rounded-lg">
+          <div className="mt-6 flex flex-col items-center justify-center min-h-[300px] border-2 border-dashed border-border rounded-lg">
+            <PieChart className="h-12 w-12 text-text-disabled mb-2" />
             <p className="text-body-sm text-text-secondary text-center px-4">
               Category analysis will be available <br /> after payment classification update.
             </p>

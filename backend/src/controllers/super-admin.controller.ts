@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express'
 import prisma from '../config/database.js'
 import { AuthRequest } from '../middleware/auth.js'
 import { AuditService } from '../services/audit.service.js'
+import { AnalyticsService } from '../services/analytics.service.js'
 
 // Organizations Management
 export const getOrganizations = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -9,14 +10,14 @@ export const getOrganizations = async (req: AuthRequest, res: Response, next: Ne
         const { search, status, page = 1, pageSize = 10 } = req.query
         const skip = (Number(page) - 1) * Number(pageSize)
         const take = Number(pageSize)
-        
+
         const where: any = {}
         if (status === 'active') {
             where.isActive = true
         } else if (status === 'inactive') {
             where.isActive = false
         }
-        
+
         if (search) {
             where.OR = [
                 { name: { contains: search as string, mode: 'insensitive' } },
@@ -265,7 +266,7 @@ export const deleteOrganization = async (req: AuthRequest, res: Response, next: 
 export const getPlatformStats = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
         const { timeRange = '30d' } = req.query
-        
+
         // Calculate date range
         const now = new Date()
         const startDate = new Date(now)
@@ -288,6 +289,7 @@ export const getPlatformStats = async (req: AuthRequest, res: Response, next: Ne
             totalRevenue,
             revenueThisPeriod,
             newSignupsThisMonth,
+            retentionCohorts,
         ] = await Promise.all([
             prisma.organization.count(),
             prisma.organization.count({ where: { isActive: true } }),
@@ -312,14 +314,15 @@ export const getPlatformStats = async (req: AuthRequest, res: Response, next: Ne
                     },
                 },
             }),
+            AnalyticsService.getOrganizationRetentionCohorts(),
         ])
 
         // Calculate averages
-        const avgRevenuePerOrg = activeOrgCount > 0 
-            ? Number(totalRevenue._sum.amount || 0) / activeOrgCount 
+        const avgRevenuePerOrg = activeOrgCount > 0
+            ? Number(totalRevenue._sum.amount || 0) / activeOrgCount
             : 0
-        const avgClientsPerOrg = activeOrgCount > 0 
-            ? userCount / activeOrgCount 
+        const avgClientsPerOrg = activeOrgCount > 0
+            ? userCount / activeOrgCount
             : 0
 
         res.json({
@@ -335,6 +338,7 @@ export const getPlatformStats = async (req: AuthRequest, res: Response, next: Ne
                 avgRevenuePerOrg,
                 avgClientsPerOrg,
                 newSignupsThisMonth,
+                retentionCohorts,
             },
         })
     } catch (error) {
@@ -503,7 +507,7 @@ export const getAllPayments = async (req: AuthRequest, res: Response, next: Next
                 where.createdAt.lte = new Date(endDate as string)
             }
         }
-        
+
         if (search) {
             where.OR = [
                 { razorpayOrderId: { contains: search as string, mode: 'insensitive' } },
@@ -572,7 +576,7 @@ export const getAllSubscriptions = async (req: AuthRequest, res: Response, next:
         const pageNum = parseInt(page as string, 10)
         const limitNum = parseInt(limit as string, 10)
         const skip = (pageNum - 1) * limitNum
-        
+
         const where: any = {}
         if (status === 'active') {
             where.isActive = true

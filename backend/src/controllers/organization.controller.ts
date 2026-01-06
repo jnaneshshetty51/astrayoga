@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express'
 import prisma from '../config/database.js'
 import { AuthRequest } from '../middleware/auth.js'
+import { AnalyticsService } from '../services/analytics.service.js'
 
 /**
  * Get statistics for the current user's organization
@@ -32,6 +33,7 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
             activeMembershipCount,
             todayClassCount,
             pendingBookingCount,
+            retentionCohorts,
         ] = await Promise.all([
             prisma.location.count({ where: { organizationId } }),
             prisma.location.count({ where: { organizationId, isActive: true } }),
@@ -63,7 +65,8 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
                     class: { organizationId },
                     status: 'CONFIRMED'
                 }
-            })
+            }),
+            AnalyticsService.getClientRetentionCohorts(organizationId)
         ])
 
         res.json({
@@ -80,6 +83,7 @@ export const getOrganizationStats = async (req: AuthRequest, res: Response, next
                 todayClasses: todayClassCount,
                 pendingBookings: pendingBookingCount,
                 revenueGrowth: 0,
+                retentionCohorts,
             },
         })
     } catch (error) {

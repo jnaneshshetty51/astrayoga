@@ -35,6 +35,11 @@ export interface PlatformStats {
   avgRevenuePerOrg: number;
   avgClientsPerOrg: number;
   newSignupsThisMonth: number;
+  retentionCohorts?: Array<{
+    month: string;
+    total: number;
+    retention: number[];
+  }>;
 }
 
 export interface PlatformSettings {
