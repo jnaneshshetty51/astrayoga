@@ -61,6 +61,8 @@ export interface User {
   locationId?: string;
   locationName?: string;
   organizationId?: string;
+  subscriptionStatus?: 'FREE' | 'TRIAL_ACTIVE' | 'ACTIVE_PAID' | 'PAST_DUE' | 'CANCELLED';
+  trialEndAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -368,7 +370,7 @@ export interface GrowthRecommendation {
   id: string;
   title: string;
   description: string;
-  type: 'UPSELL' | 'MARKETING' | 'STORE';
+  type: 'UPSELL' | 'MARKETING' | 'STORE' | 'ONBOARDING';
   priority: 'HIGH' | 'MEDIUM' | 'LOW';
   actionLink: string;
   actionLabel: string;

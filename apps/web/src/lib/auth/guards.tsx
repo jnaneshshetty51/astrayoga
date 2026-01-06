@@ -36,8 +36,20 @@ export function ProtectedRoute({
         localStorage.setItem('auth_return_url', returnUrl);
       }
       router.push('/');
+      return;
     }
-  }, [isAuthenticated, isLoading, router, pathname]);
+
+    // Block Free users from restricted pages
+    if (!isLoading && isAuthenticated && user?.subscriptionStatus === 'FREE') {
+      const lockedPrefixes = ['/revenue', '/store', '/growth', '/clients', '/payments', '/analytics', '/marketing', '/automation', '/insights', '/renewals', '/leads', '/campaigns', '/communications'];
+      const isLocked = lockedPrefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
+
+      if (isLocked) {
+        console.warn('Access denied: Restricted page for FREE user');
+        router.push('/dashboard?status=free');
+      }
+    }
+  }, [isAuthenticated, isLoading, router, pathname, user?.subscriptionStatus]);
 
   // Show loading state
   if (isLoading) {
@@ -84,6 +96,13 @@ export function ProtectedRoute({
         </div>
       </div>
     );
+  }
+
+  // Double check locked routes for Free users to prevent flash of content
+  if (user.subscriptionStatus === 'FREE') {
+    const lockedPrefixes = ['/revenue', '/store', '/growth', '/clients', '/payments', '/analytics', '/marketing', '/automation', '/insights', '/renewals', '/leads', '/campaigns', '/communications'];
+    const isLocked = lockedPrefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
+    if (isLocked) return null;
   }
 
   // Check permission requirement

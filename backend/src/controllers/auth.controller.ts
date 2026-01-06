@@ -45,10 +45,24 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
     let trialEndAt = null;
 
     if (user.organizationId) {
-      const organization = await prisma.organization.findUnique({
+      let organization = await prisma.organization.findUnique({
         where: { id: user.organizationId },
-        select: { subscriptionStatus: true, trialEndAt: true },
+        select: { id: true, subscriptionStatus: true, trialEndAt: true },
       });
+
+      // AUTO-CONVERSION LOGIC: If trial expired, convert to ACTIVE_PAID
+      if (
+        organization?.subscriptionStatus === 'TRIAL_ACTIVE' &&
+        organization.trialEndAt &&
+        new Date(organization.trialEndAt) < new Date()
+      ) {
+        organization = await prisma.organization.update({
+          where: { id: organization.id },
+          data: { subscriptionStatus: 'ACTIVE_PAID' },
+          select: { id: true, subscriptionStatus: true, trialEndAt: true }
+        });
+      }
+
       subscriptionStatus = organization?.subscriptionStatus || null;
       trialEndAt = organization?.trialEndAt?.toISOString() || null;
     }

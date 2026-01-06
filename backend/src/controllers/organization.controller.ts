@@ -228,6 +228,36 @@ export const getOwnerDashboardStats = async (req: AuthRequest, res: Response, ne
         const expectedRevenue = todaysClasses.reduce((sum, cls) => sum + Number(cls.price) * cls._count.bookings, 0)
         const activeInstructors = new Set(todaysClasses.map(c => c.instructorId)).size
 
+        // Calculate Revenue Growth and Projected Mastery (for Paid Users)
+        let revenueGrowth = 0
+        let projectedMonthlyRevenue = 0
+
+        const org = await prisma.organization.findUnique({
+            where: { id: organizationId },
+            select: { subscriptionStatus: true }
+        })
+
+        if (org?.subscriptionStatus === 'ACTIVE_PAID') {
+            const lastMonthRevenue = await prisma.payment.aggregate({
+                where: {
+                    user: { organizationId },
+                    status: 'SUCCESS',
+                    createdAt: {
+                        gte: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+                        lte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+                    },
+                },
+                _sum: { amount: true },
+            })
+
+            const currentMonthRevenue = Number(weeklyRevenue._sum.amount || 0) * 4 // Rough projection
+            const prevAmt = Number(lastMonthRevenue._sum.amount || 0)
+            if (prevAmt > 0) {
+                revenueGrowth = ((currentMonthRevenue - prevAmt) / prevAmt) * 100
+            }
+            projectedMonthlyRevenue = currentMonthRevenue * 1.2 // Assuming 20% growth from marketing nudges
+        }
+
         res.json({
             success: true,
             stats: {
@@ -237,6 +267,9 @@ export const getOwnerDashboardStats = async (req: AuthRequest, res: Response, ne
                 pendingDues: Number(pendingPayments._sum.amount || 0),
                 pendingDuesCount: pendingPayments._count,
                 weeklyRevenue: Number(weeklyRevenue._sum.amount || 0),
+                revenueGrowth: Math.round(revenueGrowth),
+                projectedMonthlyRevenue: Math.round(projectedMonthlyRevenue),
+                isPremium: org?.subscriptionStatus === 'ACTIVE_PAID'
             },
         })
     } catch (error) {

@@ -317,6 +317,13 @@ export default function Sidebar() {
     setShowLocationPicker(false)
   }
 
+  // Check if a route is locked for Free users
+  const isLockedForFreeUser = (href: string) => {
+    if (user?.subscriptionStatus !== 'FREE') return false
+    const lockedPrefixes = ['/revenue', '/store', '/growth', '/clients', '/payments', '/analytics', '/marketing', '/automation', '/insights', '/renewals', '/leads', '/campaigns', '/communications']
+    return lockedPrefixes.some(prefix => href === prefix || href.startsWith(prefix + '/'))
+  }
+
   return (
     <aside className="w-64 h-screen bg-white border-r border-border flex flex-col fixed left-0 top-0">
       {/* Logo */}
@@ -401,27 +408,52 @@ export default function Sidebar() {
             <ul className="space-y-1">
               {section.items.map((item) => {
                 const active = isActive(item.href)
-                return (
-                  <li key={item.name}>
-                    <Link
-                      href={item.href}
-                      className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${active
-                        ? 'bg-sage-tint text-sage-deep font-medium'
+                const locked = isLockedForFreeUser(item.href)
+
+                const content = (
+                  <div
+                    className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${active
+                      ? 'bg-sage-tint text-sage-deep font-medium'
+                      : locked
+                        ? 'text-text-disabled cursor-not-allowed opacity-60'
                         : 'text-text-secondary hover:bg-sage-tint/50 hover:text-text-primary'
-                        }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <item.icon
-                          className={`h-5 w-5 ${active ? 'text-sage-deep' : 'text-text-secondary group-hover:text-sage'
-                            }`}
-                        />
-                        <span>{item.name}</span>
-                      </div>
-                      {'badge' in item && (item as any).badge && (item as any).badge > 0 && (
+                      }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <item.icon
+                        className={`h-5 w-5 ${active
+                          ? 'text-sage-deep'
+                          : locked
+                            ? 'text-text-disabled'
+                            : 'text-text-secondary group-hover:text-sage'
+                          }`}
+                      />
+                      <span className={locked ? 'line-through decoration-text-disabled/30' : ''}>{item.name}</span>
+                    </div>
+                    {locked ? (
+                      <Shield className="h-3.5 w-3.5 text-text-disabled" />
+                    ) : (
+                      'badge' in item && (item as any).badge && (item as any).badge > 0 && (
                         <Badge variant="error" size="sm">
                           {(item as any).badge}
                         </Badge>
-                      )}
+                      )
+                    )}
+                  </div>
+                )
+
+                if (locked) {
+                  return (
+                    <li key={item.name} title="Free Trial Required">
+                      {content}
+                    </li>
+                  )
+                }
+
+                return (
+                  <li key={item.name}>
+                    <Link href={item.href}>
+                      {content}
                     </Link>
                   </li>
                 )

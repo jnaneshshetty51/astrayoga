@@ -19,6 +19,9 @@ export interface OwnerDashboardStats {
     pendingDues: number;
     pendingDuesCount: number;
     weeklyRevenue: number;
+    revenueGrowth?: number;
+    projectedMonthlyRevenue?: number;
+    isPremium?: boolean;
 }
 
 export interface OrganizationLocation {
@@ -77,5 +80,18 @@ export const OrganizationService = {
     getProfile: async (): Promise<OrganizationProfile> => {
         const response = await apiClient.get<{ success: boolean; organization: OrganizationProfile }>(API_CONFIG.ENDPOINTS.ORGANIZATION.PROFILE);
         return response.data.organization;
+    },
+
+    /**
+     * Start a 7-day free trial for the organization
+     */
+    startTrial: async (): Promise<{ success: boolean; trialEndAt: string }> => {
+        const response = await apiClient.post<{ success: boolean; message: string; trialEndAt: string }>(
+            API_CONFIG.ENDPOINTS.AUTH.START_TRIAL
+        );
+        return {
+            success: response.data.success,
+            trialEndAt: response.data.trialEndAt
+        };
     },
 };

@@ -52,6 +52,15 @@ const usageStats = {
 export default function BillingPage() {
   const { user } = useAuth()
   const isTrial = user?.subscriptionStatus === 'TRIAL_ACTIVE'
+  const isPaid = user?.subscriptionStatus === 'ACTIVE_PAID'
+
+  const planName = isPaid ? 'AstraYoga Pro Growth' : isTrial ? 'Starter Masterclass (Trial)' : 'Free Plan'
+  const planPrice = isPaid ? 4999 : isTrial ? 1499 : 0
+  const planFeatures = isPaid
+    ? ['Unlimited locations', 'Unlimited clients', 'Advanced Automation', 'White-label Portal', 'Custom Marketing ROI']
+    : isTrial
+      ? ['Up to 2 locations', 'Unlimited clients', 'Standard support', 'Essential analytics']
+      : ['1 location', 'Up to 50 clients', 'Basic community']
 
   return (
     <div className="space-y-6">
@@ -60,7 +69,11 @@ export default function BillingPage() {
         <div>
           <h1 className="text-h1 text-text-primary">Billing & Subscription</h1>
           <p className="text-body text-text-secondary mt-1">
-            {isTrial ? 'Manage your free trial and authorization' : 'Manage your subscription and view invoices'}
+            {isTrial
+              ? 'Manage your free trial and authorization'
+              : isPaid
+                ? 'Manage your professional subscription and revenue payouts'
+                : 'Upgrade to unlock masterclass features'}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -74,21 +87,27 @@ export default function BillingPage() {
       </div>
 
       {/* Current Plan / Trial Status */}
-      <Card className={`${isTrial ? 'bg-gradient-to-br from-amber-500 to-amber-600' : 'bg-gradient-to-br from-sage to-sage-deep'} text-white border-none shadow-xl`}>
-        <div className="flex items-start justify-between">
+      <Card className={`${isPaid ? 'bg-gradient-to-br from-indigo-600 to-purple-700' : isTrial ? 'bg-gradient-to-br from-amber-500 to-amber-600' : 'bg-gradient-to-br from-sage to-sage-deep'} text-white border-none shadow-xl relative overflow-hidden`}>
+        {/* Abstract design elements */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-black/5 rounded-full -ml-24 -mb-24 blur-2xl"></div>
+
+        <div className="flex items-start justify-between relative z-10">
           <div>
-            <Badge variant={isTrial ? 'info' : 'warning'} size="sm" className={`mb-3 ${isTrial ? 'bg-white text-amber-600' : ''}`}>
-              {isTrial ? 'Active Trial' : 'Current Plan'}
+            <Badge variant={isPaid ? 'success' : isTrial ? 'info' : 'warning'} size="sm" className={`mb-3 ${isTrial || isPaid ? 'bg-white text-indigo-900' : ''}`}>
+              {isPaid ? 'Premium Subscription' : isTrial ? 'Active Trial' : 'Current Plan'}
             </Badge>
-            <h2 className="text-2xl font-semibold">{isTrial ? 'AstraYoga Starter Growth Pack' : currentPlan.name}</h2>
+            <h2 className="text-2xl font-semibold">{planName}</h2>
             <p className="text-white/80 mt-1">
-              {isTrial ? '₹1,499/month (after trial)' : `₹${currentPlan.price.toLocaleString()}/month`}
+              ₹{planPrice.toLocaleString()}/month
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            <Button variant="secondary" className="bg-white text-amber-600 hover:bg-white/90">
-              {isTrial ? 'Upgrade Now' : 'Change Plan'}
-            </Button>
+            {!isPaid && (
+              <Button variant="secondary" className="bg-white text-indigo-900 hover:bg-white/90">
+                {isTrial ? 'Lock in Pro Early' : 'Upgrade Now'}
+              </Button>
+            )}
             {isTrial && (
               <Button variant="ghost" className="text-white hover:bg-white/10 text-xs h-8">
                 Cancel Trial
@@ -97,9 +116,9 @@ export default function BillingPage() {
           </div>
         </div>
 
-        <div className="mt-6 pt-6 border-t border-white/20">
+        <div className="mt-6 pt-6 border-t border-white/20 relative z-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {(isTrial ? ['Up to 2 locations', 'Unlimited clients', 'Standard support', 'Essential analytics'] : currentPlan.features).map((feature, index) => (
+            {planFeatures.map((feature, index) => (
               <div key={index} className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-white/80" />
                 <span className="text-body-sm text-white/90">{feature}</span>
@@ -108,19 +127,27 @@ export default function BillingPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6 flex items-center justify-between relative z-10">
           <div className="flex items-center gap-2 text-white/80">
             <Clock className="h-4 w-4" />
             <span className="text-body-sm">
-              {isTrial
-                ? `Trial ends: ${new Date(user.trialEndAt!).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`
-                : `Next billing: ${new Date(currentPlan.nextBilling).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`}
+              {isTrial && user.trialEndAt
+                ? `Trial ends: ${new Date(user.trialEndAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                : isPaid
+                  ? `Next billing: ${new Date(Date.now() + 25 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                  : 'Subscription inactive'}
             </span>
           </div>
           {isTrial && (
             <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-body-xs font-medium">
-              <AlertTriangle className="h-3 w-3" />
-              Auto-debit will start after trial
+              <AlertTriangle className="h-3 w-3 text-amber-300" />
+              Auto-debit scheduled after trial
+            </div>
+          )}
+          {isPaid && (
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-body-xs font-medium">
+              <CheckCircle className="h-3 w-3 text-emerald-300" />
+              Direct Payouts Active
             </div>
           )}
         </div>

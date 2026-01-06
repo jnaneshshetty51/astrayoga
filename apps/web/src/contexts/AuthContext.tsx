@@ -20,7 +20,7 @@ export interface User {
   locationName?: string
   organizationId?: string
   profileImage?: string
-  subscriptionStatus?: 'TRIAL_ACTIVE' | 'ACTIVE_PAID' | 'SUSPENDED' | 'EXPIRED'
+  subscriptionStatus?: 'FREE' | 'TRIAL_ACTIVE' | 'ACTIVE_PAID' | 'PAST_DUE' | 'CANCELLED'
   trialEndAt?: string
 }
 
@@ -55,8 +55,8 @@ function apiUserToUser(apiUser: ApiUser): User {
     locationName: apiUser.locationName,
     organizationId: apiUser.organizationId,
     profileImage: apiUser.profileImage,
-    subscriptionStatus: 'TRIAL_ACTIVE', // Mock for Phase 1
-    trialEndAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Mock for Phase 1
+    subscriptionStatus: apiUser.subscriptionStatus as any,
+    trialEndAt: apiUser.trialEndAt,
   }
 }
 
@@ -69,21 +69,28 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter()
   const pathname = usePathname()
 
-  // Get redirect path based on role
+  // Get redirect path based on role and subscription status
   const getRedirectPath = (): string => {
     if (!user) return '/login'
+
+    // For Org Admins and Owners, route based on subscription status
+    if (user.role === 'org_admin' || user.role === 'owner') {
+      if (user.subscriptionStatus === 'FREE') {
+        return '/dashboard?status=free'
+      }
+      if (user.subscriptionStatus === 'PAST_DUE') {
+        return '/billing?status=past_due'
+      }
+      return '/dashboard'
+    }
 
     switch (user.role) {
       case 'super_admin':
         return '/super-admin/dashboard'
-      case 'org_admin':
-        return '/org'
       case 'location_manager':
         return user.locationId ? `/org/locations/${user.locationId}` : '/dashboard'
       case 'finance':
         return '/billing'
-      case 'owner':
-        return '/growth'
       case 'instructor':
         return '/dashboard'
       case 'client':

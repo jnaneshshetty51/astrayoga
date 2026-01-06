@@ -25,6 +25,7 @@ export const API_CONFIG = {
       VERIFY_OTP: '/api/auth/verify-otp',
       REFRESH_TOKEN: '/api/auth/refresh',
       LOGOUT: '/api/auth/logout',
+      START_TRIAL: '/api/auth/start-trial',
     },
 
     // User

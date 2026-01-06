@@ -20,8 +20,8 @@ export default function Shell({ children, title, subtitle, actions }: ShellProps
   const router = useRouter()
 
   const trialDaysRemaining = user?.trialEndAt
-    ? Math.max(0, differenceInDays(new Date(user.trialEndAt), new Date()))
-    : 0
+    ? Math.max(0, Math.ceil(differenceInDays(new Date(user.trialEndAt), new Date())))
+    : 7 // Default to 7 if missing but in trial
 
   const showTrialBanner = user?.subscriptionStatus === 'TRIAL_ACTIVE'
 

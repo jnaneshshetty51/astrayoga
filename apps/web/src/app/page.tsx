@@ -75,9 +75,10 @@ export default function Home() {
                   <ArrowRight className="ml-3 h-6 w-6" />
                 </Button>
               </Link>
-              <div className="flex items-center gap-4 text-body-xs text-text-secondary font-medium uppercase tracking-tighter">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-body-xs text-text-secondary font-medium uppercase tracking-tighter">
                 <span className="flex items-center gap-1.5"><CheckCircle className="h-3 w-3 text-status-success" /> 7-Day Free Trial</span>
-                <span className="flex items-center gap-1.5"><CheckCircle className="h-3 w-3 text-status-success" /> No Credit Card</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-3 w-3 text-status-success" /> No charge today</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-3 w-3 text-status-success" /> Cancel anytime</span>
               </div>
             </div>
             <Link href="/login" className="w-full sm:w-auto group">
@@ -289,6 +290,78 @@ export default function Home() {
                 </div>
               </Card>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Transparent Pricing Section */}
+      <section id="pricing" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <Badge variant="neutral" className="mb-4 bg-sand text-text-secondary border-none uppercase tracking-widest px-4 py-1">Plans Preview</Badge>
+            <h2 className="text-h2 text-text-primary mb-6 md:text-5xl">Transparent Pricing</h2>
+            <p className="text-body text-text-secondary max-w-2xl mx-auto text-lg">
+              Start your 7-day free trial. No charge today. Cancel anytime.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                name: 'Starter',
+                price: '2,499',
+                description: 'Perfect for independent instructors and small studios.',
+                features: ['Up to 50 clients', 'Basic Scheduling', 'Essential Revenue Hub', '1 Location'],
+                cta: 'Start with Starter',
+                popular: false
+              },
+              {
+                name: 'Growth',
+                price: '5,999',
+                description: 'Scale your revenue with advanced marketing and automation.',
+                features: ['Up to 250 clients', 'Full Automation', 'Growth MaaS Access', 'Up to 3 Locations'],
+                cta: 'Scale with Growth',
+                popular: true
+              },
+              {
+                name: 'Pro',
+                price: '12,999',
+                description: 'Enterprise-grade features for multi-location empires.',
+                features: ['Unlimited Clients', 'Custom Analytics', 'Priority Support', 'Unlimited Locations'],
+                cta: 'Join as Pro',
+                popular: false
+              }
+            ].map((plan, i) => (
+              <Card key={i} className={`p-8 rounded-[32px] flex flex-col h-full border-none transition-all hover:translate-y-[-8px] shadow-sm hover:shadow-2xl ${plan.popular ? 'bg-sage-deep text-white shadow-sage-deep/20 lg:scale-105 active:scale-100 z-10' : 'bg-sand/20 text-text-primary'}`}>
+                {plan.popular && (
+                  <Badge variant="success" className="w-fit mb-6 bg-white text-sage-deep border-none font-bold">MOST POPULAR</Badge>
+                )}
+                <h3 className="text-h4 font-bold mb-2">{plan.name}</h3>
+                <div className="flex items-baseline gap-1 mb-6">
+                  <span className="text-h2 font-bold italic">₹{plan.price}</span>
+                  <span className={`text-body-sm font-medium ${plan.popular ? 'text-sage-tint' : 'text-text-muted'}`}>/ month</span>
+                </div>
+                <p className={`text-body-sm mb-8 leading-relaxed ${plan.popular ? 'text-sage-tint' : 'text-text-secondary'}`}>{plan.description}</p>
+
+                <ul className="space-y-4 mb-10 flex-1">
+                  {plan.features.map((feature, fIndex) => (
+                    <li key={fIndex} className="flex items-center gap-3">
+                      <CheckCircle className={`h-5 w-5 flex-shrink-0 ${plan.popular ? 'text-white' : 'text-sage-deep'}`} />
+                      <span className="text-body-sm font-medium">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link href="/signup">
+                  <Button className={`w-full h-14 text-base font-bold shadow-lg ${plan.popular ? 'bg-white text-sage-deep hover:bg-sand' : 'bg-sage-deep text-white hover:bg-sage'}`}>
+                    {plan.cta}
+                  </Button>
+                </Link>
+                <p className={`text-[10px] text-center mt-4 font-bold uppercase tracking-widest ${plan.popular ? 'text-sage-tint' : 'text-text-muted'}`}>
+                  Auto-billing starts after 7 days
+                </p>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
