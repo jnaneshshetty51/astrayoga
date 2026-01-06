@@ -2,7 +2,25 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 
 // Auth Stack
 export type AuthStackParamList = {
+  Onboarding: undefined;
+  Welcome: undefined;
+  Signup: undefined;
   Login: undefined;
+  OtpVerify: {
+    phone: string;
+    email?: string;
+  };
+  TrialIntro: undefined;
+  TrialPlanSelection: undefined;
+  MandateAuthorization: {
+    plan: {
+      id: string;
+      name: string;
+      price: number;
+      interval: 'month';
+    };
+  };
+  TrialStarted: undefined;
 };
 
 // Client Tab Navigator

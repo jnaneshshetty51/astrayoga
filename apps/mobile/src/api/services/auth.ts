@@ -3,6 +3,8 @@ import { API_CONFIG } from '../config';
 import {
   LoginRequest,
   LoginResponse,
+  SignupRequest,
+  SignupResponse,
   User,
 } from '../types';
 
@@ -14,6 +16,70 @@ export const RealAuthService = {
     try {
       const response = await apiClient.post<LoginResponse>(
         API_CONFIG.ENDPOINTS.AUTH.LOGIN,
+        data
+      );
+
+      // Store tokens
+      const { accessToken, refreshToken } = response.data;
+      await TokenManager.setTokens(accessToken, refreshToken);
+
+      return response.data;
+    } catch (error) {
+      throw parseApiError(error);
+    }
+  },
+
+  /**
+   * Send OTP for phone/email verification
+   */
+  async sendOtp(data: { phone?: string; email?: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await apiClient.post('/api/auth/send-otp', data);
+      return response.data;
+    } catch (error) {
+      throw parseApiError(error);
+    }
+  },
+
+  /**
+   * Start trial for organization
+   */
+  async startTrial(): Promise<{ success: boolean; trialEndAt: string; organization: any }> {
+    try {
+      const response = await apiClient.post('/api/auth/start-trial');
+      return response.data;
+    } catch (error) {
+      throw parseApiError(error);
+    }
+  },
+
+  /**
+   * Verify OTP and login
+   */
+  async verifyOtp(data: VerifyOtpRequest): Promise<VerifyOtpResponse> {
+    try {
+      const response = await apiClient.post<VerifyOtpResponse>(
+        API_CONFIG.ENDPOINTS.AUTH.VERIFY_OTP,
+        data
+      );
+
+      // Store tokens
+      const { accessToken, refreshToken } = response.data;
+      await TokenManager.setTokens(accessToken, refreshToken);
+
+      return response.data;
+    } catch (error) {
+      throw parseApiError(error);
+    }
+  },
+
+  /**
+   * Signup with organization details
+   */
+  async signup(data: SignupRequest): Promise<SignupResponse> {
+    try {
+      const response = await apiClient.post<SignupResponse>(
+        API_CONFIG.ENDPOINTS.AUTH.SIGNUP,
         data
       );
 

@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, Button, Badge } from '../../components/ui';
+import { FeatureGate } from '../../components';
 import { colors, spacing, typography, borderRadius } from '../../theme';
 import { Calendar, Plus, Clock, Users, Check, Trash2, X, Play } from 'lucide-react-native';
 import { useOrgClasses } from '../../hooks/useOrganization';
@@ -121,15 +122,21 @@ export function OrgAdminClassesScreen() {
               {isSelectionMode ? 'Cancel' : 'Select'}
             </Text>
           </TouchableOpacity>
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Plus size={18} color={colors.text.inverse} />}
-            onPress={() => {
-              // TODO: Navigate to create class screen
-            }}
-            title="Add"
-          />
+          <FeatureGate
+            requiredStatus={['TRIAL_ACTIVE', 'ACTIVE_PAID']}
+            feature="adding classes"
+            showUpgrade={true}
+          >
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Plus size={18} color={colors.text.inverse} />}
+              onPress={() => {
+                // TODO: Navigate to create class screen
+              }}
+              title="Add"
+            />
+          </FeatureGate>
         </View>
       </View>
 

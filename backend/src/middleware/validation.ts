@@ -22,13 +22,15 @@ export const validateLogin = [
 ]
 
 export const validateSignup = [
-  body('name').notEmpty().withMessage('Name is required').trim(),
+  body('fullName').notEmpty().withMessage('Full name is required').trim(),
+  body('studioName').notEmpty().withMessage('Studio name is required').trim(),
   body('email').isEmail().withMessage('Invalid email address').normalizeEmail(),
+  body('phone').notEmpty().withMessage('Phone number is required').matches(/^[6-9]\d{9}$/).withMessage('Invalid phone number format'),
   body('password')
     .notEmpty()
     .withMessage('Password is required')
-    .isLength({ min: 6 })
-    .withMessage('Password must be at least 6 characters'),
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters'),
   (req: Request, res: Response, next: NextFunction) => {
     const errors = validationResult(req)
     if (!errors.isEmpty()) {

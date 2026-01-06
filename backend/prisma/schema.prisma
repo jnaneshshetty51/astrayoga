@@ -321,6 +321,7 @@ enum AuditLogStatus {
 }
 
 enum SubscriptionStatus {
+  FREE
   TRIAL_ACTIVE
   ACTIVE_PAID
   PAST_DUE

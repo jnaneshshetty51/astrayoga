@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography, borderRadius } from '../../theme';
 import { Card, Button } from '../../components/ui';
 import { SimpleChart } from '../../components/ui/SimpleChart';
+import { FeatureGate } from '../../components';
 import { BarChart3, TrendingUp, Users, Activity, IndianRupee, Download, Calendar, DollarSign } from 'lucide-react-native';
 import { useReports, useOrganizationStats } from '../../hooks';
 import * as Haptics from 'expo-haptics';
@@ -82,16 +83,27 @@ export function OrgAdminAnalyticsScreen() {
         <SafeAreaView style={styles.container} edges={['top']}>
             <View style={styles.header}>
                 <Text style={styles.title}>Analytics</Text>
-                <Button
-                    title="Export"
-                    variant="ghost"
-                    size="sm"
-                    icon={<Download size={18} color={colors.sage[600]} />}
-                    onPress={handleGenerateReport}
-                />
+                <FeatureGate
+                  requiredStatus={['TRIAL_ACTIVE', 'ACTIVE_PAID']}
+                  feature="analytics and reporting"
+                  showUpgrade={true}
+                >
+                  <Button
+                      title="Export"
+                      variant="ghost"
+                      size="sm"
+                      icon={<Download size={18} color={colors.sage[600]} />}
+                      onPress={handleGenerateReport}
+                  />
+                </FeatureGate>
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <FeatureGate
+              requiredStatus={['TRIAL_ACTIVE', 'ACTIVE_PAID']}
+              feature="analytics dashboard"
+              showUpgrade={true}
+            >
+              <ScrollView contentContainerStyle={styles.scrollContent}>
                 {/* Date Range Picker */}
                 <View style={styles.dateRangeContainer}>
                     <DateRangePicker
@@ -177,7 +189,8 @@ export function OrgAdminAnalyticsScreen() {
                         </Card>
                     ))}
                 </View>
-            </ScrollView>
+              </ScrollView>
+            </FeatureGate>
         </SafeAreaView>
     );
 }

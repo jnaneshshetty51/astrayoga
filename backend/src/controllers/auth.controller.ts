@@ -40,6 +40,19 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
       })
     }
 
+    // Get organization data for subscription status
+    let subscriptionStatus = null;
+    let trialEndAt = null;
+
+    if (user.organizationId) {
+      const organization = await prisma.organization.findUnique({
+        where: { id: user.organizationId },
+        select: { subscriptionStatus: true, trialEndAt: true },
+      });
+      subscriptionStatus = organization?.subscriptionStatus || null;
+      trialEndAt = organization?.trialEndAt?.toISOString() || null;
+    }
+
     // Generate tokens
     const accessToken = jwt.sign(
       {
@@ -75,6 +88,8 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
         email: user.email,
         phone: user.phone,
         role: user.role,
+        subscriptionStatus,
+        trialEndAt,
       },
       tokens: {
         accessToken,
@@ -86,9 +101,122 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
   }
 }
 
+export const sendOtp = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { phone, email } = req.body
+
+    // Validate that either phone or email is provided
+    if (!phone && !email) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Phone number or email is required', code: 'MISSING_CONTACT' },
+      })
+    }
+
+    let user = null
+
+    // Find user by phone or email
+    if (phone) {
+      user = await prisma.user.findFirst({
+        where: { phone },
+      })
+    } else if (email) {
+      user = await prisma.user.findUnique({
+        where: { email },
+      })
+    }
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'User not found. Please check your credentials.', code: 'USER_NOT_FOUND' },
+      })
+    }
+
+    // TODO: Implement actual OTP sending via SMS/Email service
+    // For now, return success (development mode)
+    const otp = Math.floor(100000 + Math.random() * 900000).toString() // 6-digit OTP
+
+    // In development, return OTP in response for testing
+    res.json({
+      success: true,
+      message: 'OTP sent successfully',
+      ...(env.NODE_ENV === 'development' && { otp }), // Only include OTP in development
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const startTrial = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Authentication required', code: 'UNAUTHORIZED' },
+      });
+    }
+
+    // Get user's organization
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId },
+      include: { organization: true },
+    });
+
+    if (!user?.organization) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'Organization not found', code: 'ORG_NOT_FOUND' },
+      });
+    }
+
+    // Check if already on trial or paid
+    if (user.organization.subscriptionStatus === 'TRIAL_ACTIVE' || user.organization.subscriptionStatus === 'ACTIVE_PAID') {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Trial already active or subscription active', code: 'TRIAL_ALREADY_ACTIVE' },
+      });
+    }
+
+    // Calculate trial end date (7 days from now)
+    const trialEndDate = new Date();
+    trialEndDate.setDate(trialEndDate.getDate() + 7);
+
+    // Update organization to trial status
+    const updatedOrg = await prisma.organization.update({
+      where: { id: user.organization.id },
+      data: {
+        subscriptionStatus: 'TRIAL_ACTIVE',
+        trialEndAt: trialEndDate,
+      },
+    });
+
+    res.json({
+      success: true,
+      message: 'Trial started successfully',
+      trialEndAt: trialEndDate.toISOString(),
+      organization: {
+        id: updatedOrg.id,
+        subscriptionStatus: updatedOrg.subscriptionStatus,
+        trialEndAt: updatedOrg.trialEndAt?.toISOString(),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const signup = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { name, email, password } = req.body
+    const { fullName, studioName, email, phone, password } = req.body
+
+    // Validate required fields
+    if (!fullName || !studioName || !email || !phone || !password) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'All fields are required', code: 'MISSING_FIELDS' },
+      })
+    }
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
@@ -102,16 +230,40 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
       })
     }
 
+    // Check if organization name already exists
+    const existingOrg = await prisma.organization.findFirst({
+      where: { name: studioName },
+    })
+
+    if (existingOrg) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Organization with this name already exists', code: 'ORG_NAME_EXISTS' },
+      })
+    }
+
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    // Create user
+    // Create organization first
+    const organization = await prisma.organization.create({
+      data: {
+        name: studioName,
+        email,
+        phone,
+        subscriptionStatus: 'FREE', // Start as free user
+      },
+    })
+
+    // Create user as organization admin
     const user = await prisma.user.create({
       data: {
-        name,
+        name: fullName,
         email,
+        phone,
         password: hashedPassword,
-        role: 'CLIENT', // Default role for public signups
+        role: 'ORG_ADMIN',
+        organizationId: organization.id,
       },
     })
 
@@ -150,6 +302,9 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
         email: user.email,
         phone: user.phone,
         role: user.role,
+        organizationId: user.organizationId,
+        subscriptionStatus: organization.subscriptionStatus,
+        trialEndAt: organization.trialEndAt?.toISOString() || null,
       },
       tokens: {
         accessToken,

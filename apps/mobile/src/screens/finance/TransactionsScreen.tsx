@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography, borderRadius } from '../../theme';
 import { Card, Badge, Button } from '../../components/ui';
+import { FeatureGate } from '../../components';
 import { Search, Filter, IndianRupee, Download, ChevronRight } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useFinance } from '../../hooks/useFinance';
@@ -38,9 +39,15 @@ export function TransactionsScreen() {
         <SafeAreaView style={styles.container} edges={['top']}>
             <View style={styles.header}>
                 <Text style={styles.title}>Transactions</Text>
-                <TouchableOpacity onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}>
-                    <Download size={20} color={colors.sage[600]} />
-                </TouchableOpacity>
+                <FeatureGate
+                  requiredStatus={['TRIAL_ACTIVE', 'ACTIVE_PAID']}
+                  feature="exporting transactions"
+                  showUpgrade={true}
+                >
+                  <TouchableOpacity onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}>
+                      <Download size={20} color={colors.sage[600]} />
+                  </TouchableOpacity>
+                </FeatureGate>
             </View>
 
             <View style={styles.searchContainer}>

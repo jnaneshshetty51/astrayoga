@@ -40,6 +40,20 @@ export interface VerifyOtpResponse {
   refreshToken: string;
 }
 
+export interface SignupRequest {
+  fullName: string;
+  studioName: string;
+  email: string;
+  phone: string;
+  password: string;
+}
+
+export interface SignupResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+}
+
 // ============= USER =============
 
 export type UserRole =
@@ -49,6 +63,13 @@ export type UserRole =
   | 'LOCATION_MANAGER'
   | 'FINANCE'
   | 'SUPER_ADMIN';
+
+export type SubscriptionStatus =
+  | 'FREE'
+  | 'TRIAL_ACTIVE'
+  | 'ACTIVE_PAID'
+  | 'PAST_DUE'
+  | 'CANCELLED';
 
 export interface User {
   id: string;
@@ -61,6 +82,8 @@ export interface User {
   membershipExpiry?: string;
   organizationId?: string;
   locationId?: string;
+  subscriptionStatus?: SubscriptionStatus;
+  trialEndAt?: string;
   createdAt: string;
   updatedAt: string;
 }

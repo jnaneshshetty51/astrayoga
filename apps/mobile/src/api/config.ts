@@ -25,6 +25,8 @@ export const API_CONFIG = {
     // Auth
     AUTH: {
       LOGIN: '/api/auth/login',
+      SIGNUP: '/api/auth/signup',
+      SEND_OTP: '/api/auth/send-otp',
       VERIFY_OTP: '/api/auth/verify-otp',
       REFRESH_TOKEN: '/api/auth/refresh',
       LOGOUT: '/api/auth/logout',

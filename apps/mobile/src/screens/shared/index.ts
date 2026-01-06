@@ -11,3 +11,7 @@ export { EditProfileScreen } from './EditProfileScreen';
 export { HelpSupportScreen } from './HelpSupportScreen';
 export { FeedbackScreen } from './FeedbackScreen';
 export { LiveChatScreen } from './LiveChatScreen';
+export { TrialIntroScreen } from './TrialIntroScreen';
+export { TrialPlanSelectionScreen } from './TrialPlanSelectionScreen';
+export { MandateAuthorizationScreen } from './MandateAuthorizationScreen';
+export { TrialStartedScreen } from './TrialStartedScreen';

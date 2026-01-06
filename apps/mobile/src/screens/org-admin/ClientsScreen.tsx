@@ -8,9 +8,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card, Avatar, Badge } from '../../components/ui';
+import { Card, Avatar, Badge, Button } from '../../components/ui';
+import { FeatureGate } from '../../components';
 import { colors, spacing, typography, borderRadius } from '../../theme';
-import { Users, Search, Check, Trash2, ShieldCheck, X } from 'lucide-react-native';
+import { Users, Search, Check, Trash2, ShieldCheck, X, Plus } from 'lucide-react-native';
 import { useOrgClients } from '../../hooks/useOrganization';
 import { useBulkActions } from '../../hooks/useAdmin';
 import * as Haptics from 'expo-haptics';
@@ -113,14 +114,34 @@ export function OrgAdminClientsScreen() {
             {filteredClients.length} total clients
           </Text>
         </View>
-        <TouchableOpacity
-          style={styles.selectButton}
-          onPress={toggleSelectionMode}
-        >
-          <Text style={styles.selectButtonText}>
-            {isSelectionMode ? 'Cancel' : 'Select'}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={styles.selectButton}
+            onPress={toggleSelectionMode}
+          >
+            <Text style={styles.selectButtonText}>
+              {isSelectionMode ? 'Cancel' : 'Select'}
+            </Text>
+          </TouchableOpacity>
+
+          {!isSelectionMode && (
+            <FeatureGate
+              requiredStatus={['TRIAL_ACTIVE', 'ACTIVE_PAID']}
+              feature="adding clients"
+              showUpgrade={true}
+            >
+              <Button
+                variant="primary"
+                size="sm"
+                icon={<Plus size={18} color={colors.text.inverse} />}
+                onPress={() => {
+                  // TODO: Navigate to add client screen
+                }}
+                title="Add"
+              />
+            </FeatureGate>
+          )}
+        </View>
       </View>
 
       {/* Search */}
@@ -241,6 +262,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.md,
     paddingBottom: spacing.sm,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   selectButton: {
     paddingHorizontal: spacing.sm,

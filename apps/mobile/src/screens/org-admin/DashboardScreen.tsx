@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useOrganizationStats } from '../../hooks';
+import { TrialBanner } from '../../components';
 
 export function OrgAdminDashboardScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
@@ -106,6 +107,9 @@ export function OrgAdminDashboardScreen({ navigation }: any) {
             {user?.organizationId ? 'Organization Overview' : 'Welcome back'}
           </Text>
         </View>
+
+        {/* Trial Banner for Free Users */}
+        <TrialBanner />
 
         {/* Stats Grid */}
         <View style={styles.statsGrid}>
