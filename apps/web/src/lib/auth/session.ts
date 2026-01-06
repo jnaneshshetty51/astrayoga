@@ -24,6 +24,8 @@ export interface SessionData {
 export function initSession(userId: string, email: string, role: string, rememberMe: boolean = false): void {
   if (typeof window === 'undefined') return;
 
+  console.log('🕒 initSession:', { userId, email, role, rememberMe });
+
   const sessionData: SessionData = {
     userId,
     email,
@@ -62,15 +64,21 @@ export function isSessionValid(): boolean {
   if (typeof window === 'undefined') return false;
 
   const session = getSession();
-  if (!session) return false;
+  if (!session) {
+    console.log('🕒 isSessionValid: No session found');
+    return false;
+  }
 
   const timeoutStr = localStorage.getItem(SESSION_TIMEOUT_KEY);
   const timeout = timeoutStr ? parseInt(timeoutStr, 10) : DEFAULT_SESSION_TIMEOUT;
 
   const now = Date.now();
   const elapsed = now - session.timestamp;
+  const isValid = elapsed < timeout;
 
-  return elapsed < timeout;
+  console.log('🕒 isSessionValid:', { isValid, elapsed, timeout, now, sessionTimestamp: session.timestamp });
+
+  return isValid;
 }
 
 /**
@@ -143,7 +151,7 @@ export function setupSessionTimeout(
   onTimeout: () => void,
   onWarning?: (remainingTime: number) => void
 ): () => void {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === 'undefined') return () => { };
 
   const timeout = getSessionTimeout();
   const warningTime = 5 * 60 * 1000; // Warn 5 minutes before expiry
@@ -201,7 +209,7 @@ export function setupSessionTimeout(
  * Setup activity listeners to extend session on user activity
  */
 export function setupActivityListeners(): () => void {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === 'undefined') return () => { };
 
   const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
   let lastActivity = Date.now();

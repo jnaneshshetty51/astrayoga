@@ -255,11 +255,12 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string, password: string, remember: boolean = false): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true)
     setRememberMe(remember)
+    console.log('🔐 AuthContext: login called for:', email);
 
     try {
       // Real API call with email and password
       const loginResult = await AuthService.login({ email, password })
-      console.log('Login successful:', loginResult)
+      console.log('🔐 AuthContext: AuthService.login success:', loginResult);
 
       const userData = apiUserToUser(loginResult.user)
       setIsAuthenticated(true)
@@ -267,6 +268,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
 
       // Initialize session
       initSession(userData.id, userData.email, userData.role, remember)
+      console.log('🔐 AuthContext: session initialized');
 
       // Save to localStorage
       localStorage.setItem('astrayoga_auth', JSON.stringify({
@@ -274,6 +276,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         user: userData,
         currentLocationId: userData.locationId || null,
       }))
+      console.log('🔐 AuthContext: local auth state saved');
 
       setIsLoading(false)
 
