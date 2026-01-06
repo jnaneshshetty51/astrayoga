@@ -12,6 +12,8 @@ import {
     User,
     LogOut,
     Zap,
+    CreditCard,
+    Sparkles,
 } from 'lucide-react-native';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -29,8 +31,16 @@ export function OrgAdminMoreScreen({ navigation }: any) {
             ]
         },
         {
+            title: 'Business Tools',
+            items: [
+                { id: 'Commission', label: 'Commission Withdrawal', icon: IndianRupee, screen: 'CommissionWithdrawal' },
+                { id: 'Addons', label: 'Add-ons Marketplace', icon: Sparkles, screen: 'AddonsMarketplace' },
+            ]
+        },
+        {
             title: 'Profile & Settings',
             items: [
+                { id: 'Subscription', label: 'Subscription', icon: CreditCard, screen: 'SubscriptionManagement' },
                 { id: 'Profile', label: 'My Profile', icon: User, screen: 'Profile' },
                 { id: 'Settings', label: 'Settings', icon: Settings, screen: 'Settings' },
             ]

@@ -11,6 +11,10 @@ import { TrialIntroScreen } from '../screens/shared/TrialIntroScreen';
 import { TrialPlanSelectionScreen } from '../screens/shared/TrialPlanSelectionScreen';
 import { MandateAuthorizationScreen } from '../screens/shared/MandateAuthorizationScreen';
 import { TrialStartedScreen } from '../screens/shared/TrialStartedScreen';
+import { SubscriptionManagementScreen } from '../screens/shared/SubscriptionManagementScreen';
+import { SubscriptionSuccessScreen } from '../screens/shared/SubscriptionSuccessScreen';
+import { CommissionWithdrawalScreen } from '../screens/shared/CommissionWithdrawalScreen';
+import { AddonsMarketplaceScreen } from '../screens/shared/AddonsMarketplaceScreen';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -59,6 +63,10 @@ export function AuthNavigator() {
           <Stack.Screen name="TrialPlanSelection" component={TrialPlanSelectionScreen} />
           <Stack.Screen name="MandateAuthorization" component={MandateAuthorizationScreen} />
           <Stack.Screen name="TrialStarted" component={TrialStartedScreen} />
+          <Stack.Screen name="SubscriptionManagement" component={SubscriptionManagementScreen} />
+          <Stack.Screen name="SubscriptionSuccess" component={SubscriptionSuccessScreen} />
+          <Stack.Screen name="CommissionWithdrawal" component={CommissionWithdrawalScreen} />
+          <Stack.Screen name="AddonsMarketplace" component={AddonsMarketplaceScreen} />
         </>
       )}
     </Stack.Navigator>

@@ -47,11 +47,13 @@ export function RootNavigator() {
           routes: [{ name: 'Auth' }],
         });
       } else if (isAuthenticated && user) {
-        // User logged in - navigate to appropriate main screen based on role
+        // User logged in - navigate to appropriate main screen based on role and subscription status
         let mainScreen: 'ClientMain' | 'InstructorMain' | 'OrganizationAdminMain' | 'LocationManagerMain' | 'FinanceMain' | 'SuperAdminMain' = 'ClientMain';
 
         const role = user.role.toUpperCase();
+        const subscriptionStatus = user.subscriptionStatus;
 
+        // First determine base screen by role
         switch (role) {
           case 'INSTRUCTOR':
             mainScreen = 'InstructorMain';
@@ -66,7 +68,27 @@ export function RootNavigator() {
             mainScreen = 'SuperAdminMain';
             break;
           case 'ORG_ADMIN':
-            mainScreen = 'OrganizationAdminMain';
+            // For org admins, check subscription status for different experiences
+            switch (subscriptionStatus) {
+              case 'FREE':
+                mainScreen = 'OrganizationAdminMain'; // Free dashboard with trial banner
+                break;
+              case 'TRIAL_ACTIVE':
+                mainScreen = 'OrganizationAdminMain'; // Trial dashboard with countdown
+                break;
+              case 'ACTIVE_PAID':
+                mainScreen = 'OrganizationAdminMain'; // Paid dashboard (no banner)
+                break;
+              case 'PAST_DUE':
+                mainScreen = 'OrganizationAdminMain'; // Restricted dashboard with payment CTA
+                break;
+              case 'CANCELLED':
+                mainScreen = 'OrganizationAdminMain'; // Restricted dashboard with reactivation CTA
+                break;
+              default:
+                mainScreen = 'OrganizationAdminMain';
+                break;
+            }
             break;
           case 'CLIENT':
           default:

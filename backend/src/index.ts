@@ -19,6 +19,7 @@ import superAdminRoutes from './routes/super-admin.routes.js'
 import revenueRoutes from './routes/revenue.routes.js'
 import storeRoutes from './routes/store.routes.js'
 import growthRoutes from './routes/growth.routes.js'
+import trialRoutes from './routes/trial.routes.js'
 
 const app = express()
 
@@ -108,6 +109,7 @@ app.use('/api/super-admin', superAdminRoutes)
 app.use('/api/revenue', revenueRoutes)
 app.use('/api/store', storeRoutes)
 app.use('/api/growth', growthRoutes)
+app.use('/api/trial', trialRoutes)
 
 // 404 handler
 app.use(notFoundHandler)

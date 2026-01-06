@@ -19,8 +19,21 @@ export type AuthStackParamList = {
       price: number;
       interval: 'month';
     };
+    isUpgrade?: boolean;
   };
   TrialStarted: undefined;
+  SubscriptionManagement: undefined;
+  SubscriptionSuccess: {
+    plan: {
+      id: string;
+      name: string;
+      price: number;
+      interval: 'month';
+    };
+    isUpgrade?: boolean;
+  };
+  CommissionWithdrawal: undefined;
+  AddonsMarketplace: undefined;
 };
 
 // Client Tab Navigator

@@ -24,12 +24,22 @@ import {
 } from 'lucide-react-native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useOrganizationStats } from '../../hooks';
-import { TrialBanner } from '../../components';
+import { TrialBanner, RestrictedDashboard } from '../../components';
 
 export function OrgAdminDashboardScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [refreshing, setRefreshing] = React.useState(false);
+
+  // Check subscription status for restricted access
+  const subscriptionStatus = user?.subscriptionStatus;
+  const isRestricted = subscriptionStatus === 'PAST_DUE' || subscriptionStatus === 'CANCELLED';
+
+  // Show restricted dashboard for payment issues
+  if (isRestricted) {
+    const restrictionType = subscriptionStatus === 'PAST_DUE' ? 'payment_failed' : 'subscription_cancelled';
+    return <RestrictedDashboard restrictionType={restrictionType} />;
+  }
 
   // Fetch organization stats
   const { data: statsData, isLoading, refetch } = useOrganizationStats();
