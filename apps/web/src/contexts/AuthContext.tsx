@@ -70,25 +70,26 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname()
 
   // Get redirect path based on role and subscription status
-  const getRedirectPath = (): string => {
-    if (!user) return '/login'
+  const getRedirectPath = (u: User | null = user): string => {
+    const activeUser = u || user;
+    if (!activeUser) return '/login'
 
     // For Org Admins and Owners, route based on subscription status
-    if (user.role === 'org_admin' || user.role === 'owner') {
-      if (user.subscriptionStatus === 'FREE') {
+    if (activeUser.role === 'org_admin' || activeUser.role === 'owner') {
+      if (activeUser.subscriptionStatus === 'FREE') {
         return '/dashboard?status=free'
       }
-      if (user.subscriptionStatus === 'PAST_DUE') {
+      if (activeUser.subscriptionStatus === 'PAST_DUE') {
         return '/settings/billing?status=past_due'
       }
       return '/dashboard'
     }
 
-    switch (user.role) {
+    switch (activeUser.role) {
       case 'super_admin':
         return '/super-admin/dashboard'
       case 'location_manager':
-        return user.locationId ? `/org/locations/${user.locationId}` : '/dashboard'
+        return activeUser.locationId ? `/org/locations/${activeUser.locationId}` : '/dashboard'
       case 'finance':
         return '/settings/billing'
       case 'instructor':
@@ -129,53 +130,76 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   // Check authentication on mount
   useEffect(() => {
     const checkAuth = async () => {
+      console.log('🔐 AuthContext: checkAuth started');
       try {
         // Check if we have tokens
         const accessToken = TokenManager.getAccessToken()
+        console.log('🔐 AuthContext: accessToken exists:', !!accessToken);
 
         if (accessToken) {
           // Try to get user from API
           try {
+            console.log('🔐 AuthContext: fetching current user');
             const apiUser = await AuthService.getCurrentUser()
             const userData = apiUserToUser(apiUser)
+            console.log('🔐 AuthContext: apiUser fetched:', userData.email);
 
             // Check session validity
-            if (isSessionValid()) {
+            const isValid = isSessionValid();
+            console.log('🔐 AuthContext: isSessionValid:', isValid);
+
+            if (isValid) {
               setIsAuthenticated(true)
               setUser(userData)
               initSession(userData.id, userData.email, userData.role, rememberMe)
+              console.log('🔐 AuthContext: Auth established');
             } else {
-              // Session expired, clear and logout
+              console.warn('🔐 AuthContext: Session invalid, logging out');
               await logout()
               return
             }
           } catch (error) {
+            console.error('🔐 AuthContext: getCurrentUser failed:', error);
             // API call failed, try localStorage fallback
             const storedAuth = localStorage.getItem('astrayoga_auth')
+            console.log('🔐 AuthContext: storedAuth exists:', !!storedAuth);
+
             if (storedAuth) {
               try {
                 const { isAuthenticated: storedIsAuthenticated, user: storedUser } = JSON.parse(storedAuth)
-                if (storedIsAuthenticated && storedUser && isSessionValid()) {
+                const isValid = isSessionValid();
+                console.log('🔐 AuthContext: storedIsAuthenticated:', storedIsAuthenticated, 'isSessionValid:', isValid);
+
+                if (storedIsAuthenticated && storedUser && isValid) {
                   setIsAuthenticated(storedIsAuthenticated)
                   setUser(storedUser)
+                  console.log('🔐 AuthContext: Restored from storage');
                 } else {
+                  console.warn('🔐 AuthContext: Storage auth invalid, logging out');
                   await logout()
                   return
                 }
-              } catch {
+              } catch (e) {
+                console.error('🔐 AuthContext: Parse stored auth failed:', e);
                 await logout()
                 return
               }
             } else {
+              // No token and no stored auth? Just stay not authenticated
+              // But here we had a token, so if no stored auth, something is weird
+              console.warn('🔐 AuthContext: Token exists but no stored auth, logging out');
               await logout()
               return
             }
           }
+        } else {
+          console.log('🔐 AuthContext: No access token found');
         }
       } catch (error) {
-        console.error('Auth check failed:', error)
+        console.error('🔐 AuthContext: Auth check fatal error:', error)
       } finally {
         setIsLoading(false)
+        console.log('🔐 AuthContext: isLoading set to false');
       }
     }
 
@@ -259,7 +283,7 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         localStorage.removeItem('auth_return_url')
         router.push(returnUrl)
       } else {
-        router.push(getRedirectPath())
+        router.push(getRedirectPath(userData))
       }
 
       return { success: true }

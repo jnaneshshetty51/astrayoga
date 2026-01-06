@@ -17,7 +17,7 @@ export class AuthService {
   static async login(data: LoginRequest): Promise<LoginResponse> {
     // Mock authentication bypass for development/testing
     if (process.env.NEXT_PUBLIC_USE_MOCK_AUTH === 'true') {
-      console.log('🧪 Using Mock Authentication for:', data.email);
+      console.log('🧪 AuthService: Using Mock Login for:', data.email);
 
       const mockUsers: Record<string, User> = {
         'superadmin@astrayoga.com': {
@@ -97,6 +97,7 @@ export class AuthService {
       };
 
       const user = mockUsers[data.email.toLowerCase()];
+      console.log('🧪 AuthService: Mock user found:', !!user);
 
       if (user) {
         // Simple deterministic mock tokens
@@ -106,10 +107,12 @@ export class AuthService {
         };
 
         TokenManager.setTokens(tokens.accessToken, tokens.refreshToken);
+        console.log('🧪 AuthService: Tokens set in TokenManager');
 
         return { user, tokens };
       }
 
+      console.error('🧪 AuthService: Mock user NOT found for email:', data.email);
       throw new Error('Mock user not found. Use a predefined test email.');
     }
 
@@ -230,17 +233,30 @@ export class AuthService {
     // Mock authentication bypass
     if (process.env.NEXT_PUBLIC_USE_MOCK_AUTH === 'true') {
       const token = TokenManager.getAccessToken();
+      console.log('🧪 AuthService: Mock getCurrentUser - Token:', token);
+
       if (!token || !token.startsWith('mock-access-token-')) {
+        console.warn('🧪 AuthService: Mock getCurrentUser - No valid mock token');
         throw new Error('No valid mock token found');
       }
 
       const role = token.replace('mock-access-token-', '') as User['role'];
+      console.log('🧪 AuthService: Mock getCurrentUser - Detected Role:', role);
+
+      // Fixed consistency: match emails with login mock
+      const roleToEmail: Record<string, string> = {
+        'super_admin': 'superadmin@astrayoga.com',
+        'org_admin': 'studio.active@astrayoga.com', // Default to active for refresh
+        'finance': 'finance@astrayoga.com',
+        'instructor': 'instructor@astrayoga.com',
+        'client': 'client@astrayoga.com'
+      };
 
       // Return a basic mock user matching the role from the token
       return {
         id: `mock-user-${role}`,
         name: `Mock ${role.replace('_', ' ')}`,
-        email: `${role}@astrayoga.com`,
+        email: roleToEmail[role] || `${role}@astrayoga.com`,
         phone: '+91 0000000000',
         role: role,
         subscriptionStatus: role === 'org_admin' ? 'ACTIVE_PAID' : undefined,
