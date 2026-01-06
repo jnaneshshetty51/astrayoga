@@ -11,38 +11,20 @@ import {
   CalendarCheck,
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button } from '@/components/ui'
+import {
+  MOCK_CLIENT_INFO,
+  MOCK_CLIENT_UPCOMING_CLASSES,
+  MOCK_CLIENT_NOTIFICATIONS,
+} from '@/lib/mock-data'
 
-// Mock client data
-const clientInfo = {
-  name: 'Neha Gupta',
-  memberSince: 'Jan 2024',
-  plan: 'Premium Monthly',
-  validUntil: 'Jan 31, 2026',
-  daysRemaining: 29,
-  classesAttended: 48,
-  classesThisMonth: 8,
-}
-
-// Upcoming classes
-const upcomingClasses = [
-  { id: 1, name: 'Morning Flow', date: 'Tomorrow', time: '6:00 AM', instructor: 'Priya Sharma', status: 'confirmed' },
-  { id: 2, name: 'Power Yoga', date: 'Jan 4', time: '7:30 AM', instructor: 'Arjun Reddy', status: 'confirmed' },
-  { id: 3, name: 'Meditation', date: 'Jan 5', time: '6:30 PM', instructor: 'Vikram Joshi', status: 'waitlist' },
-]
-
-// Notifications
-const notifications = [
-  { id: 1, message: 'Your membership expires in 29 days. Renew now to get 10% off!', type: 'warning', action: '/portal/membership' },
-  { id: 2, message: 'Morning Flow class confirmed for tomorrow at 6 AM.', type: 'success', action: null },
-]
 
 export default function ClientPortalPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
       <div className="bg-gradient-to-r from-sage to-sage-deep rounded-2xl p-6 text-white">
-        <h1 className="text-h1">Welcome back, {clientInfo.name.split(' ')[0]}!</h1>
-        <p className="text-white/80 mt-1">You&apos;ve attended {clientInfo.classesThisMonth} classes this month. Keep it up! 🧘</p>
+        <h1 className="text-h1">Welcome back, {MOCK_CLIENT_INFO.name.split(' ')[0]}!</h1>
+        <p className="text-white/80 mt-1">You&apos;ve attended {MOCK_CLIENT_INFO.classesThisMonth} classes this month. Keep it up! 🧘</p>
         <div className="flex items-center gap-4 mt-4">
           <Link href="/portal/book">
             <Button variant="secondary" className="bg-white text-sage-deep hover:bg-white/90">
@@ -58,19 +40,17 @@ export default function ClientPortalPage() {
       </div>
 
       {/* Notifications */}
-      {notifications.length > 0 && (
+      {MOCK_CLIENT_NOTIFICATIONS.length > 0 && (
         <div className="space-y-2">
-          {notifications.map((notif) => (
+          {MOCK_CLIENT_NOTIFICATIONS.map((notif) => (
             <div
               key={notif.id}
-              className={`flex items-center justify-between p-4 rounded-lg ${
-                notif.type === 'warning' ? 'bg-status-warning/10' : 'bg-status-success/10'
-              }`}
+              className={`flex items-center justify-between p-4 rounded-lg ${notif.type === 'warning' ? 'bg-status-warning/10' : 'bg-status-success/10'
+                }`}
             >
               <div className="flex items-center gap-3">
-                <Bell className={`h-5 w-5 ${
-                  notif.type === 'warning' ? 'text-status-warning' : 'text-status-success'
-                }`} />
+                <Bell className={`h-5 w-5 ${notif.type === 'warning' ? 'text-status-warning' : 'text-status-success'
+                  }`} />
                 <p className="text-body text-text-primary">{notif.message}</p>
               </div>
               {notif.action && (
@@ -89,32 +69,30 @@ export default function ClientPortalPage() {
           <div className="inline-flex p-3 bg-sage-tint rounded-xl mb-2">
             <Calendar className="h-6 w-6 text-sage-deep" />
           </div>
-          <p className="text-2xl font-semibold text-text-primary">{clientInfo.classesAttended}</p>
+          <p className="text-2xl font-semibold text-text-primary">{MOCK_CLIENT_INFO.classesAttended}</p>
           <p className="text-body-sm text-text-secondary">Total Classes</p>
         </Card>
         <Card className="text-center">
           <div className="inline-flex p-3 bg-sage-tint rounded-xl mb-2">
             <CalendarCheck className="h-6 w-6 text-sage-deep" />
           </div>
-          <p className="text-2xl font-semibold text-text-primary">{clientInfo.classesThisMonth}</p>
+          <p className="text-2xl font-semibold text-text-primary">{MOCK_CLIENT_INFO.classesThisMonth}</p>
           <p className="text-body-sm text-text-secondary">This Month</p>
         </Card>
         <Card className="text-center">
           <div className="inline-flex p-3 bg-status-success/10 rounded-xl mb-2">
             <CreditCard className="h-6 w-6 text-status-success" />
           </div>
-          <p className="text-2xl font-semibold text-text-primary">{clientInfo.plan}</p>
+          <p className="text-2xl font-semibold text-text-primary">{MOCK_CLIENT_INFO.plan}</p>
           <p className="text-body-sm text-text-secondary">Current Plan</p>
         </Card>
         <Card className="text-center">
-          <div className={`inline-flex p-3 rounded-xl mb-2 ${
-            clientInfo.daysRemaining <= 7 ? 'bg-status-warning/10' : 'bg-sage-tint'
-          }`}>
-            <Clock className={`h-6 w-6 ${
-              clientInfo.daysRemaining <= 7 ? 'text-status-warning' : 'text-sage-deep'
-            }`} />
+          <div className={`inline-flex p-3 rounded-xl mb-2 ${MOCK_CLIENT_INFO.daysRemaining <= 7 ? 'bg-status-warning/10' : 'bg-sage-tint'
+            }`}>
+            <Clock className={`h-6 w-6 ${MOCK_CLIENT_INFO.daysRemaining <= 7 ? 'text-status-warning' : 'text-sage-deep'
+              }`} />
           </div>
-          <p className="text-2xl font-semibold text-text-primary">{clientInfo.daysRemaining}</p>
+          <p className="text-2xl font-semibold text-text-primary">{MOCK_CLIENT_INFO.daysRemaining}</p>
           <p className="text-body-sm text-text-secondary">Days Left</p>
         </Card>
       </div>
@@ -130,7 +108,7 @@ export default function ClientPortalPage() {
           }
         />
         <div className="mt-4 divide-y divide-border">
-          {upcomingClasses.map((cls) => (
+          {MOCK_CLIENT_UPCOMING_CLASSES.map((cls) => (
             <div key={cls.id} className="py-4 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-sage-tint rounded-xl flex flex-col items-center justify-center">
@@ -174,18 +152,18 @@ export default function ClientPortalPage() {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-white/80 text-body-sm">Membership</p>
-            <h2 className="text-h2 mt-1">{clientInfo.plan}</h2>
-            <p className="text-white/80 text-body-sm mt-2">Member since {clientInfo.memberSince}</p>
+            <h2 className="text-h2 mt-1">{MOCK_CLIENT_INFO.plan}</h2>
+            <p className="text-white/80 text-body-sm mt-2">Member since {MOCK_CLIENT_INFO.memberSince}</p>
           </div>
           <div className="text-right">
             <p className="text-white/80 text-body-sm">Valid Until</p>
-            <p className="text-xl font-semibold">{clientInfo.validUntil}</p>
+            <p className="text-xl font-semibold">{MOCK_CLIENT_INFO.validUntil}</p>
           </div>
         </div>
         <div className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between">
           <p className="text-white/80">
-            {clientInfo.daysRemaining <= 7 ? '⚠️ ' : ''}
-            {clientInfo.daysRemaining} days remaining
+            {MOCK_CLIENT_INFO.daysRemaining <= 7 ? '⚠️ ' : ''}
+            {MOCK_CLIENT_INFO.daysRemaining} days remaining
           </p>
           <Link href="/portal/membership">
             <Button variant="secondary" className="bg-white text-sage-deep hover:bg-white/90" size="sm">

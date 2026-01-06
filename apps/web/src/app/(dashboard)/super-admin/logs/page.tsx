@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button, SkeletonTable } from '@/components/ui'
 import { useAuditLogs } from '@/hooks/useSuperAdmin'
+import { MOCK_AUDIT_LOGS } from '@/lib/mock-data'
 
 const actionTypes = ['All', 'Created', 'Updated', 'Deleted', 'Viewed', 'Suspended', 'Failed']
 const statusFilters = ['All', 'Success', 'Warning', 'Error', 'Info']
@@ -37,9 +38,10 @@ export default function AuditLogsPage() {
 
   // Transform API logs data
   const auditLogs = useMemo(() => {
-    if (!logsData) return []
+    const displayData = logsData?.items?.length ? logsData : MOCK_AUDIT_LOGS
+    if (!displayData) return []
 
-    const logs = logsData.items || []
+    const logs = displayData.items || []
     return logs.map((log) => ({
       id: log.id,
       timestamp: log.timestamp,

@@ -16,56 +16,8 @@ import {
 import { Card, CardHeader, Badge, Button, SkeletonCard } from '@/components/ui'
 import { useUpcomingBookings, usePastBookings, useCancelBooking } from '@/hooks/useBookings'
 import { toast } from '@/lib/toast'
+import { MOCK_CLIENT_BOOKED_CLASSES } from '@/lib/mock-data'
 
-// Mock booked classes (fallback)
-const mockBookedClasses = [
-  {
-    id: 1,
-    name: 'Morning Flow',
-    date: '2026-01-03',
-    time: '6:00 AM',
-    instructor: 'Priya Sharma',
-    status: 'upcoming',
-    canCancel: true,
-  },
-  {
-    id: 2,
-    name: 'Power Yoga',
-    date: '2026-01-04',
-    time: '7:30 AM',
-    instructor: 'Arjun Reddy',
-    status: 'upcoming',
-    canCancel: true,
-  },
-  {
-    id: 3,
-    name: 'Meditation',
-    date: '2026-01-05',
-    time: '6:30 PM',
-    instructor: 'Vikram Joshi',
-    status: 'waitlist',
-    position: 2,
-    canCancel: true,
-  },
-  {
-    id: 4,
-    name: 'Morning Flow',
-    date: '2026-01-02',
-    time: '6:00 AM',
-    instructor: 'Priya Sharma',
-    status: 'completed',
-    canCancel: false,
-  },
-  {
-    id: 5,
-    name: 'Gentle Stretch',
-    date: '2025-12-30',
-    time: '10:00 AM',
-    instructor: 'Meera Singh',
-    status: 'completed',
-    canCancel: false,
-  },
-]
 
 type FilterType = 'all' | 'upcoming' | 'completed' | 'waitlist'
 
@@ -85,7 +37,9 @@ export default function MySchedulePage() {
       ...(pastBookings || []),
     ]
 
-    return allBookings.map((booking) => {
+    const data = allBookings.length > 0 ? allBookings : MOCK_CLIENT_BOOKED_CLASSES
+
+    return data.map((booking: any) => {
       const start = new Date(booking.class.startTime);
       const timeDisplay = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
@@ -192,8 +146,8 @@ export default function MySchedulePage() {
             key={f.key}
             onClick={() => setFilter(f.key as FilterType)}
             className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${filter === f.key
-                ? 'bg-sage text-white'
-                : 'bg-white text-text-secondary hover:bg-sage-tint'
+              ? 'bg-sage text-white'
+              : 'bg-white text-text-secondary hover:bg-sage-tint'
               }`}
           >
             {f.label}
@@ -223,7 +177,7 @@ export default function MySchedulePage() {
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-4">
                   <div className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center ${cls.status === 'upcoming' ? 'bg-status-success/10' :
-                      cls.status === 'waitlist' ? 'bg-status-warning/10' : 'bg-sage-tint'
+                    cls.status === 'waitlist' ? 'bg-status-warning/10' : 'bg-sage-tint'
                     }`}>
                     <span className="text-body-sm font-medium text-text-primary">
                       {new Date(cls.date).toLocaleDateString('en-US', { day: 'numeric' })}

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button, StatCard, SkeletonCard, SkeletonTable } from '@/components/ui'
 import { useAllPayments } from '@/hooks/useSuperAdmin'
+import { MOCK_PAYMENTS } from '@/lib/mock-data'
 
 const filters = ['All', 'Today', 'This Week', 'This Month', 'Pending', 'Failed']
 const statusFilters = ['All Statuses', 'Completed', 'Pending', 'Failed']
@@ -35,9 +36,10 @@ export default function SuperAdminPaymentsPage() {
 
   // Transform API payments data
   const allPayments = useMemo(() => {
-    if (!paymentsData) return []
+    const displayData = paymentsData?.items?.length ? paymentsData : MOCK_PAYMENTS
+    if (!displayData) return []
 
-    const payments = paymentsData.items || []
+    const payments = displayData.items || []
     return payments.map((payment) => {
       const date = new Date(payment.createdAt)
       const dateStr = date.toISOString().split('T')[0]
@@ -232,8 +234,8 @@ export default function SuperAdminPaymentsPage() {
                   key={filter}
                   onClick={() => setStatusFilter(filter)}
                   className={`px-4 py-2 text-body-sm font-medium transition-all ${statusFilter === filter
-                      ? 'bg-sage text-white'
-                      : 'text-text-secondary hover:bg-sage-tint'
+                    ? 'bg-sage text-white'
+                    : 'text-text-secondary hover:bg-sage-tint'
                     }`}
                 >
                   {filter}
@@ -251,8 +253,8 @@ export default function SuperAdminPaymentsPage() {
               key={filter}
               onClick={() => setActiveFilter(filter)}
               className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${activeFilter === filter
-                  ? 'bg-sage text-white'
-                  : 'bg-white text-text-secondary hover:bg-sage-tint'
+                ? 'bg-sage text-white'
+                : 'bg-white text-text-secondary hover:bg-sage-tint'
                 }`}
             >
               {filter}

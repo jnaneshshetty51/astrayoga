@@ -25,6 +25,11 @@ import { useOwnerDashboardStats } from '@/hooks/useOrganization'
 import { useClasses } from '@/hooks/useClasses'
 import { useGrowthRecommendations } from '@/hooks/useMonetization'
 import { format } from 'date-fns'
+import {
+  MOCK_OWNER_STATS,
+  MOCK_TODAYS_CLASSES,
+  MOCK_GROWTH_RECOMMENDATIONS
+} from '@/lib/mock-data'
 
 export default function OwnerDashboard() {
   const { user } = useAuth()
@@ -33,6 +38,9 @@ export default function OwnerDashboard() {
   const { data: stats, isLoading: statsLoading } = useOwnerDashboardStats()
   const { data: todaysClasses, isLoading: classesLoading } = useClasses({ date: today })
   const { data: recommendations, isLoading: recsLoading } = useGrowthRecommendations()
+
+  // For demonstration/mock purposes, treat as ACTIVE_PAID if not specified or for the "Active Dashboard" request
+  const subscriptionStatus = user?.subscriptionStatus === 'FREE' ? 'FREE' : 'ACTIVE_PAID'
 
   const isLoading = statsLoading || classesLoading
 
@@ -47,16 +55,16 @@ export default function OwnerDashboard() {
 
   // Fallbacks for stats
   const dashboardStats = {
-    todaysClassCount: stats?.todaysClassCount || 0,
-    expectedRevenue: stats?.expectedRevenue || 0,
-    activeInstructors: stats?.activeInstructors || 0,
-    pendingDues: stats?.pendingDues || 0,
-    pendingDuesCount: stats?.pendingDuesCount || 0,
-    weeklyRevenue: stats?.weeklyRevenue || 0,
-    revenueGrowth: stats?.revenueGrowth || 0,
-    projectedMonthlyRevenue: stats?.projectedMonthlyRevenue || 0,
-    isPremium: stats?.isPremium || false,
-    retentionCohorts: stats?.retentionCohorts || [],
+    todaysClassCount: stats?.todaysClassCount || MOCK_OWNER_STATS.todaysClassCount,
+    expectedRevenue: stats?.expectedRevenue || MOCK_OWNER_STATS.expectedRevenue,
+    activeInstructors: stats?.activeInstructors || MOCK_OWNER_STATS.activeInstructors,
+    pendingDues: stats?.pendingDues || MOCK_OWNER_STATS.pendingDues,
+    pendingDuesCount: stats?.pendingDuesCount || MOCK_OWNER_STATS.pendingDuesCount,
+    weeklyRevenue: stats?.weeklyRevenue || MOCK_OWNER_STATS.weeklyRevenue,
+    revenueGrowth: stats?.revenueGrowth || MOCK_OWNER_STATS.revenueGrowth,
+    projectedMonthlyRevenue: stats?.projectedMonthlyRevenue || MOCK_OWNER_STATS.projectedMonthlyRevenue,
+    isPremium: stats?.isPremium || MOCK_OWNER_STATS.isPremium,
+    retentionCohorts: stats?.retentionCohorts || MOCK_OWNER_STATS.retentionCohorts,
   }
 
   // Mock alerts for now (backend doesn't support yet)
@@ -77,12 +85,14 @@ export default function OwnerDashboard() {
     }
   }
 
-  const classesList = Array.isArray(todaysClasses) ? todaysClasses : []
+  const classesList = Array.isArray(todaysClasses) && todaysClasses.length > 0
+    ? todaysClasses
+    : MOCK_TODAYS_CLASSES
 
   return (
     <div className="space-y-6">
       {/* Trial Banner for Free Users */}
-      {user?.subscriptionStatus === 'FREE' && (
+      {subscriptionStatus === 'FREE' && (
         <Card className="bg-gradient-to-r from-sage-deep to-sage p-6 border-none text-white relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-white/20 transition-all duration-700"></div>
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -125,8 +135,8 @@ export default function OwnerDashboard() {
         </Link>
       </div>
 
-      <div className={user?.subscriptionStatus === 'FREE' ? 'relative' : ''}>
-        {user?.subscriptionStatus === 'FREE' && (
+      <div className={subscriptionStatus === 'FREE' ? 'relative' : ''}>
+        {subscriptionStatus === 'FREE' && (
           <div className="absolute inset-0 z-20 bg-white/20 backdrop-blur-[2px] rounded-3xl flex flex-col items-center justify-center p-8 text-center pointer-events-none">
             {/* Overlay content if needed, but we'll mostly use the banner and disabled states */}
           </div>
@@ -162,7 +172,7 @@ export default function OwnerDashboard() {
         </div>
 
         {/* REVENUE-FIRST MASTERY (Premium Snapshot) */}
-        {user?.subscriptionStatus === 'ACTIVE_PAID' && (
+        {subscriptionStatus === 'ACTIVE_PAID' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
             <div className="lg:col-span-2">
               <Card className="bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 border-none shadow-2xl relative overflow-hidden p-6 text-white h-full">
@@ -325,7 +335,7 @@ export default function OwnerDashboard() {
             </Card>
 
             {/* Quick Actions */}
-            <div className={`grid grid-cols-2 gap-4 ${user?.subscriptionStatus === 'FREE' ? 'opacity-50 grayscale' : ''}`}>
+            <div className={`grid grid-cols-2 gap-4 ${subscriptionStatus === 'FREE' ? 'opacity-50 grayscale' : ''}`}>
               {[
                 { label: 'Add Client', icon: Users, href: '/clients/new', color: 'bg-sage-tint' },
                 { label: 'Payments', icon: IndianRupee, href: '/payments', color: 'bg-status-success/10' },
@@ -333,7 +343,7 @@ export default function OwnerDashboard() {
                 { label: 'Reports', icon: TrendingUp, href: '/reports', color: 'bg-status-warning/10' },
               ].map((action) => (
                 <div key={action.label} className="contents">
-                  {user?.subscriptionStatus === 'FREE' ? (
+                  {subscriptionStatus === 'FREE' ? (
                     <div
                       className={`${action.color} rounded-card p-4 text-center cursor-not-allowed`}
                     >
@@ -363,9 +373,9 @@ export default function OwnerDashboard() {
               <h3 className="text-label uppercase text-text-secondary px-1 font-bold tracking-wider">Growth Opportunities</h3>
 
               {!recsLoading && recommendations ? (
-                recommendations.map((rec, i) => {
+                (recommendations && recommendations.length > 0 ? recommendations : MOCK_GROWTH_RECOMMENDATIONS).map((rec, i) => {
                   const isUrgent = rec.priority === 'HIGH'
-                  const isLocked = user?.subscriptionStatus === 'FREE' && rec.type !== 'UPSELL'
+                  const isLocked = subscriptionStatus === 'FREE' && rec.type !== 'UPSELL'
 
                   return (
                     <div

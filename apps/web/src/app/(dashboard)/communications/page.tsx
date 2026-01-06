@@ -16,60 +16,8 @@ import {
   Mail,
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button, Avatar, Input } from '@/components/ui'
+import { MOCK_COMMUNICATION_LOGS } from '@/lib/mock-data'
 
-// Mock message history
-const messageHistory = [
-  {
-    id: 1,
-    client: 'Arjun Reddy',
-    phone: '9876500001',
-    lastMessage: 'Your membership expires in 3 days. Renew now to continue your yoga journey!',
-    type: 'renewal',
-    status: 'delivered',
-    timestamp: '2026-01-02 10:30 AM',
-    direction: 'outbound',
-  },
-  {
-    id: 2,
-    client: 'Meera Singh',
-    phone: '9876500002',
-    lastMessage: 'Thank you for renewing! See you at Morning Flow tomorrow.',
-    type: 'confirmation',
-    status: 'delivered',
-    timestamp: '2026-01-02 09:15 AM',
-    direction: 'outbound',
-  },
-  {
-    id: 3,
-    client: 'Sanjay Kapoor',
-    phone: '9876512345',
-    lastMessage: 'Hi! Your trial class is scheduled for tomorrow at 6 AM. Looking forward to seeing you!',
-    type: 'reminder',
-    status: 'delivered',
-    timestamp: '2026-01-01 06:00 PM',
-    direction: 'outbound',
-  },
-  {
-    id: 4,
-    client: 'Neha Gupta',
-    phone: '9876500008',
-    lastMessage: 'We miss you! Come back and get 20% off your next membership.',
-    type: 'win-back',
-    status: 'read',
-    timestamp: '2025-12-30 11:00 AM',
-    direction: 'outbound',
-  },
-  {
-    id: 5,
-    client: 'Vikram Joshi',
-    phone: '9876500003',
-    lastMessage: 'Payment reminder: ₹4,500 is overdue. Please complete payment to avoid service interruption.',
-    type: 'payment',
-    status: 'delivered',
-    timestamp: '2025-12-28 02:00 PM',
-    direction: 'outbound',
-  },
-]
 
 // Quick templates
 const quickTemplates = [
@@ -135,8 +83,8 @@ export default function CommunicationsPage() {
     }
   }
 
-  const filteredMessages = messageHistory.filter(
-    (msg) =>
+  const filteredMessages = MOCK_COMMUNICATION_LOGS.filter(
+    (msg: any) =>
       (activeType === 'All' || msg.type.toLowerCase() === activeType.toLowerCase()) &&
       (msg.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
         msg.lastMessage.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -235,11 +183,10 @@ export default function CommunicationsPage() {
                       setSelectedAudience(segment.id)
                       setComposeData({ ...composeData, audience: segment.name })
                     }}
-                    className={`flex items-center justify-between p-3 rounded-lg border text-left transition-all ${
-                      selectedAudience === segment.id
-                        ? 'border-sage bg-sage-tint'
-                        : 'border-border bg-white hover:bg-sand'
-                    }`}
+                    className={`flex items-center justify-between p-3 rounded-lg border text-left transition-all ${selectedAudience === segment.id
+                      ? 'border-sage bg-sage-tint'
+                      : 'border-border bg-white hover:bg-sand'
+                      }`}
                   >
                     <div>
                       <p className="text-body font-medium text-text-primary">{segment.name}</p>
@@ -288,11 +235,10 @@ export default function CommunicationsPage() {
                         message: `[${template.name}] - Template message will be loaded here...`,
                       })
                     }
-                    className={`px-3 py-1.5 rounded-full text-body-sm transition-all ${
-                      composeData.template === template.name
-                        ? 'bg-sage text-white'
-                        : 'bg-sage-tint text-text-secondary hover:bg-sage-soft'
-                    }`}
+                    className={`px-3 py-1.5 rounded-full text-body-sm transition-all ${composeData.template === template.name
+                      ? 'bg-sage text-white'
+                      : 'bg-sage-tint text-text-secondary hover:bg-sage-soft'
+                      }`}
                   >
                     {template.name}
                   </button>
@@ -343,8 +289,8 @@ export default function CommunicationsPage() {
               }}>
                 Cancel
               </Button>
-              <Button 
-                variant="primary" 
+              <Button
+                variant="primary"
                 icon={Send}
                 disabled={!(selectedAudience || composeData.recipient) || !composeData.message}
               >
@@ -362,11 +308,10 @@ export default function CommunicationsPage() {
             <button
               key={type}
               onClick={() => setActiveType(type)}
-              className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${
-                activeType === type
-                  ? 'bg-sage text-white'
-                  : 'bg-white text-text-secondary hover:bg-sage-tint'
-              }`}
+              className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all ${activeType === type
+                ? 'bg-sage text-white'
+                : 'bg-white text-text-secondary hover:bg-sage-tint'
+                }`}
             >
               {type}
             </button>
@@ -390,7 +335,7 @@ export default function CommunicationsPage() {
           <CardHeader title="Message History" subtitle={`${filteredMessages.length} messages`} />
         </div>
         <div className="divide-y divide-border">
-          {filteredMessages.map((message) => (
+          {filteredMessages.map((message: any) => (
             <div
               key={message.id}
               className="p-5 hover:bg-sage-tint/30 transition-colors cursor-pointer"

@@ -33,6 +33,16 @@ import {
   MapPin,
   Check,
   RotateCcw,
+  BarChart,
+  ShoppingBag,
+  Share2,
+  Lock,
+  LifeBuoy,
+  FileSearch,
+  Wrench,
+  Globe,
+  DollarSign,
+  HeartPulse,
 } from 'lucide-react'
 import { Avatar, Badge } from '@/components/ui'
 import { useAuth } from '@/contexts/AuthContext'
@@ -217,25 +227,47 @@ const instructorNavItems = [
 // Navigation items for Super Admin (Platform Owner)
 const superAdminNavItems = [
   {
-    section: 'Platform',
+    section: 'Executive',
     items: [
-      { name: 'Global Dashboard', href: '/super-admin/dashboard', icon: LayoutDashboard },
-      { name: 'Organizations', href: '/super-admin/organizations', icon: Building2 },
-      { name: 'Platform Stats', href: '/super-admin/stats', icon: BarChart3 },
+      { name: 'Overview', href: '/super-admin/dashboard', icon: HeartPulse },
+      { name: 'Studios', href: '/super-admin/organizations', icon: Building2 },
+      { name: 'Users', href: '/super-admin/users', icon: Users },
     ],
   },
   {
     section: 'Finance',
     items: [
-      { name: 'All Payments', href: '/super-admin/payments', icon: IndianRupee },
-      { name: 'Subscriptions', href: '/super-admin/billing', icon: CreditCard },
+      { name: 'Subscriptions', href: '/super-admin/revenue', icon: CreditCard },
+      { name: 'Payments', href: '/super-admin/payments', icon: DollarSign },
     ],
   },
   {
-    section: 'System',
+    section: 'Commerce',
     items: [
-      { name: 'Platform Settings', href: '/super-admin/settings', icon: Settings },
-      { name: 'Audit Logs', href: '/super-admin/logs', icon: Shield },
+      { name: 'Marketplace', href: '/super-admin/marketplace', icon: ShoppingBag },
+      { name: 'Affiliates', href: '/super-admin/affiliates', icon: Share2 },
+    ],
+  },
+  {
+    section: 'Growth',
+    items: [
+      { name: 'Analytics', href: '/super-admin/analytics', icon: BarChart },
+      { name: 'Marketing', href: '/super-admin/marketing', icon: Megaphone },
+    ],
+  },
+  {
+    section: 'Operations',
+    items: [
+      { name: 'Support', href: '/super-admin/support', icon: LifeBuoy },
+      { name: 'Security', href: '/super-admin/security', icon: Lock },
+    ],
+  },
+  {
+    section: 'Infrastructure',
+    items: [
+      { name: 'System Config', href: '/super-admin/config', icon: Wrench },
+      { name: 'Audit Logs', href: '/super-admin/logs', icon: FileSearch },
+      { name: 'Settings', href: '/super-admin/settings', icon: Settings },
     ],
   },
 ]

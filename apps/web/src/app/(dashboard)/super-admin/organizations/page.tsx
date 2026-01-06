@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button, SkeletonCard, Pagination } from '@/components/ui'
 import { useSuperAdminOrganizations } from '@/hooks/useSuperAdmin'
+import { MOCK_ORGANIZATIONS } from '@/lib/mock-data'
 import { exportToCSV, formatCurrencyForExport, formatDateForExport, type ExportColumn } from '@/lib/utils/export'
 
 function formatDate(date: string): string {
@@ -40,9 +41,10 @@ export default function SuperAdminOrganizations() {
 
     // Transform API organizations data
     const organizations = useMemo(() => {
-        if (!organizationsData?.items) return []
+        const displayData = organizationsData?.items?.length ? organizationsData : MOCK_ORGANIZATIONS
+        if (!displayData?.items) return []
 
-        return organizationsData.items.map((org: any) => ({
+        return displayData.items.map((org: any) => ({
             id: org.id,
             name: org.name,
             subscription: 'Standard', // Would need subscription data

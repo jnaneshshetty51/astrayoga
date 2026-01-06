@@ -13,94 +13,10 @@ import {
   User,
 } from 'lucide-react'
 import { Button, Card, CardHeader, Badge, Avatar, StatCard } from '@/components/ui'
+import { MOCK_PAYOUTS, MOCK_PAYOUT_RULES, MOCK_PAYOUT_HISTORY } from '@/lib/mock-data'
 import ExportModal from '@/components/ExportModal'
 import { ExportColumn, formatters } from '@/utils/export'
 
-// Payout Rules
-const payoutRules = [
-  {
-    id: 1,
-    instructor: 'Ananya Sharma',
-    type: 'per-class',
-    amount: 500,
-    effectiveFrom: 'Jan 1, 2026',
-  },
-  {
-    id: 2,
-    instructor: 'Rahul Verma',
-    type: 'per-class',
-    amount: 450,
-    effectiveFrom: 'Jan 1, 2026',
-  },
-  {
-    id: 3,
-    instructor: 'Priya Patel',
-    type: 'monthly',
-    amount: 15000,
-    effectiveFrom: 'Dec 1, 2025',
-  },
-]
-
-// Calculated Payouts
-const payouts = [
-  {
-    id: 1,
-    instructor: 'Ananya Sharma',
-    period: 'December 2025',
-    classes: 48,
-    amount: 24000,
-    status: 'paid',
-    paidOn: '2026-01-01',
-    date: '2025-12-01',
-  },
-  {
-    id: 2,
-    instructor: 'Rahul Verma',
-    period: 'December 2025',
-    classes: 32,
-    amount: 14400,
-    status: 'paid',
-    paidOn: '2026-01-01',
-    date: '2025-12-01',
-  },
-  {
-    id: 3,
-    instructor: 'Priya Patel',
-    period: 'December 2025',
-    classes: 20,
-    amount: 15000,
-    status: 'paid',
-    paidOn: '2026-01-01',
-    date: '2025-12-01',
-  },
-  {
-    id: 4,
-    instructor: 'Ananya Sharma',
-    period: 'January 2026 (Partial)',
-    classes: 4,
-    amount: 2000,
-    status: 'pending',
-    paidOn: null,
-    date: '2026-01-01',
-  },
-  {
-    id: 5,
-    instructor: 'Rahul Verma',
-    period: 'January 2026 (Partial)',
-    classes: 2,
-    amount: 900,
-    status: 'pending',
-    paidOn: null,
-    date: '2026-01-01',
-  },
-]
-
-// Payout History
-const payoutHistory = [
-  { month: 'December 2025', total: 53400, instructors: 3, paidOn: 'Jan 1, 2026' },
-  { month: 'November 2025', total: 48500, instructors: 3, paidOn: 'Dec 1, 2025' },
-  { month: 'October 2025', total: 45000, instructors: 2, paidOn: 'Nov 1, 2025' },
-]
 
 // Export columns configuration
 const payoutExportColumns: ExportColumn[] = [
@@ -118,11 +34,11 @@ export default function PayoutsPage() {
   const [activeTab, setActiveTab] = useState<Tab>('payouts')
   const [showExportModal, setShowExportModal] = useState(false)
 
-  const totalPending = payouts
+  const totalPending = MOCK_PAYOUTS
     .filter((p) => p.status === 'pending')
     .reduce((sum, p) => sum + p.amount, 0)
 
-  const totalPaidThisMonth = payouts
+  const totalPaidThisMonth = MOCK_PAYOUTS
     .filter((p) => p.status === 'paid' && p.period.includes('December'))
     .reduce((sum, p) => sum + p.amount, 0)
 
@@ -134,7 +50,7 @@ export default function PayoutsPage() {
         onClose={() => setShowExportModal(false)}
         title="Export Payouts"
         description="Download payout data as CSV or JSON"
-        data={payouts}
+        data={MOCK_PAYOUTS}
         columns={payoutExportColumns}
         filename="astrayoga_payouts"
         showDateFilter={true}
@@ -149,8 +65,8 @@ export default function PayoutsPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button 
-            variant="secondary" 
+          <Button
+            variant="secondary"
             icon={Download}
             onClick={() => setShowExportModal(true)}
           >
@@ -196,31 +112,28 @@ export default function PayoutsPage() {
       <div className="flex gap-1 bg-white rounded-card p-1 shadow-card w-fit">
         <button
           onClick={() => setActiveTab('payouts')}
-          className={`px-6 py-2.5 rounded-button text-body font-medium transition-all ${
-            activeTab === 'payouts'
-              ? 'bg-sage text-white'
-              : 'text-text-secondary hover:text-text-primary'
-          }`}
+          className={`px-6 py-2.5 rounded-button text-body font-medium transition-all ${activeTab === 'payouts'
+            ? 'bg-sage text-white'
+            : 'text-text-secondary hover:text-text-primary'
+            }`}
         >
           Current Payouts
         </button>
         <button
           onClick={() => setActiveTab('rules')}
-          className={`px-6 py-2.5 rounded-button text-body font-medium transition-all ${
-            activeTab === 'rules'
-              ? 'bg-sage text-white'
-              : 'text-text-secondary hover:text-text-primary'
-          }`}
+          className={`px-6 py-2.5 rounded-button text-body font-medium transition-all ${activeTab === 'rules'
+            ? 'bg-sage text-white'
+            : 'text-text-secondary hover:text-text-primary'
+            }`}
         >
           Payout Rules
         </button>
         <button
           onClick={() => setActiveTab('history')}
-          className={`px-6 py-2.5 rounded-button text-body font-medium transition-all ${
-            activeTab === 'history'
-              ? 'bg-sage text-white'
-              : 'text-text-secondary hover:text-text-primary'
-          }`}
+          className={`px-6 py-2.5 rounded-button text-body font-medium transition-all ${activeTab === 'history'
+            ? 'bg-sage text-white'
+            : 'text-text-secondary hover:text-text-primary'
+            }`}
         >
           History
         </button>
@@ -254,7 +167,7 @@ export default function PayoutsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {payouts.map((payout, index) => (
+                {MOCK_PAYOUTS.map((payout, index) => (
                   <tr
                     key={payout.id}
                     className="hover:bg-sage-tint/30 transition-colors animate-slide-up"
@@ -313,7 +226,7 @@ export default function PayoutsPage() {
                     Total Pending Payouts
                   </p>
                   <p className="text-body-sm text-text-secondary">
-                    {payouts.filter((p) => p.status === 'pending').length} instructors
+                    {MOCK_PAYOUTS.filter((p) => p.status === 'pending').length} instructors
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
@@ -332,7 +245,7 @@ export default function PayoutsPage() {
 
       {activeTab === 'rules' && (
         <div className="space-y-4">
-          {payoutRules.map((rule, index) => (
+          {MOCK_PAYOUT_RULES.map((rule, index) => (
             <Card
               key={rule.id}
               className="animate-slide-up"
@@ -379,7 +292,7 @@ export default function PayoutsPage() {
       {activeTab === 'history' && (
         <Card padding="none">
           <div className="divide-y divide-border">
-            {payoutHistory.map((month, index) => (
+            {MOCK_PAYOUT_HISTORY.map((month, index) => (
               <div
                 key={month.month}
                 className="p-5 flex items-center justify-between hover:bg-sage-tint/30 transition-colors animate-slide-up"

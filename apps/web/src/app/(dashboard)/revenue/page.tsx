@@ -15,6 +15,7 @@ import {
     Loader2
 } from 'lucide-react'
 import { Card, Button, Badge } from '@/components/ui'
+import { MOCK_ORG_STATS, MOCK_REVENUE_HISTORY } from '@/lib/mock-data'
 import { useAuth } from '@/contexts/AuthContext'
 import { useRevenueStats, useRevenueHistory } from '@/hooks/useMonetization'
 import Link from 'next/link'
@@ -28,21 +29,21 @@ export default function RevenueHubPage() {
     const stats = [
         {
             title: 'Total Revenue',
-            value: `₹${(statsData?.totalRevenue || 0).toLocaleString()}`,
-            change: '+12.5%',
+            value: `₹${(statsData?.totalRevenue || MOCK_ORG_STATS.monthlyRevenue).toLocaleString()}`,
+            change: `+${MOCK_ORG_STATS.revenueGrowth}%`,
             icon: TrendingUp,
             color: 'text-sage'
         },
         {
             title: 'Store Commissions',
-            value: `₹${(statsData?.storeCommissions || 0).toLocaleString()}`,
+            value: `₹${(statsData?.storeCommissions || Math.floor(MOCK_ORG_STATS.monthlyRevenue * 0.15)).toLocaleString()}`,
             change: '+24.1%',
             icon: ShoppingBag,
             color: 'text-amber-500'
         },
         {
             title: 'Active Subscriptions',
-            value: statsData?.subscriptionStatus === 'TRIAL_ACTIVE' ? 'Trial' : 'Active',
+            value: statsData?.subscriptionStatus === 'TRIAL_ACTIVE' ? 'Trial' : (statsData?.subscriptionStatus || 'Active'),
             change: 'MoM',
             icon: Zap,
             color: 'text-status-success'
@@ -173,8 +174,8 @@ export default function RevenueHubPage() {
                                         <td colSpan={4} className="px-8 py-5 h-16 bg-sand/10"></td>
                                     </tr>
                                 ))
-                            ) : historyData && historyData.length > 0 ? (
-                                historyData.map((tx) => (
+                            ) : (historyData && historyData.length > 0) || MOCK_REVENUE_HISTORY.length > 0 ? (
+                                (historyData || MOCK_REVENUE_HISTORY).map((tx) => (
                                     <tr key={tx.id} className="hover:bg-sand/20 transition-colors group">
                                         <td className="px-8 py-5">
                                             <div className="flex items-center gap-3">

@@ -25,83 +25,13 @@ import {
   Copy,
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button } from '@/components/ui'
+import { MOCK_AUTOMATION_RULES } from '@/lib/mock-data'
 
-// Mock automation rules
-const automationRules = [
-  {
-    id: 1,
-    name: 'Renewal Reminder - 7 Days',
-    description: 'Send WhatsApp reminder when membership expires in 7 days',
-    trigger: 'Membership expires in 7 days',
-    action: 'Send WhatsApp message',
-    template: 'renewal_reminder_7d',
-    status: 'active',
-    lastRun: '2 hours ago',
-    runsToday: 12,
-    successRate: 98,
-  },
-  {
-    id: 2,
-    name: 'Missed Class Follow-up',
-    description: 'Send message after client misses a class without cancellation',
-    trigger: 'Client marked absent',
-    action: 'Send WhatsApp message',
-    template: 'missed_class_followup',
-    status: 'active',
-    lastRun: '1 hour ago',
-    runsToday: 5,
-    successRate: 100,
-  },
-  {
-    id: 3,
-    name: 'Inactive Client Nudge',
-    description: 'Reach out to clients who haven\'t attended in 14 days',
-    trigger: 'No attendance for 14 days',
-    action: 'Send WhatsApp message',
-    template: 'inactive_nudge',
-    status: 'active',
-    lastRun: '6 hours ago',
-    runsToday: 8,
-    successRate: 95,
-  },
-  {
-    id: 4,
-    name: 'Class Reminder - 24h',
-    description: 'Remind clients about their class 24 hours before',
-    trigger: 'Class starts in 24 hours',
-    action: 'Send WhatsApp message',
-    template: 'class_reminder_24h',
-    status: 'paused',
-    lastRun: '2 days ago',
-    runsToday: 0,
-    successRate: 99,
-  },
-  {
-    id: 5,
-    name: 'Payment Overdue Alert',
-    description: 'Notify when payment is overdue by 3 days',
-    trigger: 'Payment overdue 3 days',
-    action: 'Send WhatsApp + Email',
-    template: 'payment_overdue',
-    status: 'active',
-    lastRun: '4 hours ago',
-    runsToday: 3,
-    successRate: 100,
-  },
-]
-
-// Summary stats
-const automationStats = {
-  totalRules: 5,
-  activeRules: 4,
-  todayExecutions: 28,
-  successRate: 98,
-}
 
 export default function AutomationCenterPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused'>('all')
 
-  const filteredRules = automationRules.filter(
+  const filteredRules = MOCK_AUTOMATION_RULES.filter(
     (rule) => statusFilter === 'all' || rule.status === statusFilter
   )
 
@@ -157,7 +87,7 @@ export default function AutomationCenterPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-white/80 text-body-sm">Today's Executions</p>
-              <p className="text-3xl font-semibold mt-1">{automationStats.todayExecutions}</p>
+              <p className="text-3xl font-semibold mt-1">{MOCK_AUTOMATION_RULES.reduce((sum, r) => sum + r.runsToday, 0)}</p>
             </div>
             <Zap className="h-8 w-8 text-white/50" />
           </div>
@@ -166,7 +96,7 @@ export default function AutomationCenterPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-body-sm text-text-secondary">Active Rules</p>
-              <p className="text-3xl font-semibold text-text-primary">{automationStats.activeRules}</p>
+              <p className="text-3xl font-semibold text-text-primary">{MOCK_AUTOMATION_RULES.filter(r => r.status === 'active').length}</p>
             </div>
             <Play className="h-8 w-8 text-status-success/50" />
           </div>
@@ -175,7 +105,7 @@ export default function AutomationCenterPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-body-sm text-text-secondary">Success Rate</p>
-              <p className="text-3xl font-semibold text-status-success">{automationStats.successRate}%</p>
+              <p className="text-3xl font-semibold text-status-success">{Math.round(MOCK_AUTOMATION_RULES.reduce((sum, r) => sum + r.successRate, 0) / MOCK_AUTOMATION_RULES.length)}%</p>
             </div>
             <CheckCircle className="h-8 w-8 text-status-success/50" />
           </div>
@@ -184,7 +114,7 @@ export default function AutomationCenterPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-body-sm text-text-secondary">Total Rules</p>
-              <p className="text-3xl font-semibold text-text-primary">{automationStats.totalRules}</p>
+              <p className="text-3xl font-semibold text-text-primary">{MOCK_AUTOMATION_RULES.length}</p>
             </div>
             <Settings className="h-8 w-8 text-sage/50" />
           </div>
@@ -197,11 +127,10 @@ export default function AutomationCenterPage() {
           <button
             key={status}
             onClick={() => setStatusFilter(status)}
-            className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all capitalize ${
-              statusFilter === status
+            className={`px-4 py-2 rounded-full text-body-sm font-medium transition-all capitalize ${statusFilter === status
                 ? 'bg-sage text-white'
                 : 'bg-white text-text-secondary hover:bg-sage-tint'
-            }`}
+              }`}
           >
             {status}
           </button>
@@ -218,12 +147,10 @@ export default function AutomationCenterPage() {
             <Card key={rule.id} className="hover:shadow-card-hover transition-shadow">
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-4">
-                  <div className={`p-3 rounded-xl ${
-                    rule.status === 'active' ? 'bg-status-success/10' : 'bg-sand'
-                  }`}>
-                    <Zap className={`h-6 w-6 ${
-                      rule.status === 'active' ? 'text-status-success' : 'text-text-secondary'
-                    }`} />
+                  <div className={`p-3 rounded-xl ${rule.status === 'active' ? 'bg-status-success/10' : 'bg-sand'
+                    }`}>
+                    <Zap className={`h-6 w-6 ${rule.status === 'active' ? 'text-status-success' : 'text-text-secondary'
+                      }`} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -258,9 +185,8 @@ export default function AutomationCenterPage() {
 
                   {/* Success Rate */}
                   <div className="text-center w-16">
-                    <p className={`text-h3 ${
-                      rule.successRate >= 95 ? 'text-status-success' : 'text-status-warning'
-                    }`}>
+                    <p className={`text-h3 ${rule.successRate >= 95 ? 'text-status-success' : 'text-status-warning'
+                      }`}>
                       {rule.successRate}%
                     </p>
                     <p className="text-body-sm text-text-secondary">Success</p>

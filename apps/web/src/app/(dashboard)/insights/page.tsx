@@ -18,58 +18,13 @@ import {
   Target,
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button, Avatar } from '@/components/ui'
+import {
+  MOCK_CHURN_RISK,
+  MOCK_CAPACITY_SUGGESTIONS,
+  MOCK_REVENUE_FORECAST,
+  MOCK_INSIGHTS_SUMMARY,
+} from '@/lib/mock-data'
 
-// Churn risk predictions
-const churnRiskClients = [
-  { id: 1, name: 'Riya Sharma', risk: 85, reason: 'No attendance in 21 days', lastClass: '2025-12-12', ltv: 45000 },
-  { id: 2, name: 'Vikram Joshi', risk: 72, reason: 'Payment overdue + reduced attendance', lastClass: '2025-12-28', ltv: 32000 },
-  { id: 3, name: 'Amit Kumar', risk: 68, reason: 'Attendance dropped 60% this month', lastClass: '2025-12-30', ltv: 28000 },
-  { id: 4, name: 'Priya Menon', risk: 55, reason: 'Membership expires, no renewal signal', lastClass: '2026-01-01', ltv: 36000 },
-]
-
-// Capacity optimization suggestions
-const capacitySuggestions = [
-  {
-    id: 1,
-    type: 'expand',
-    title: 'Add another Morning Flow class',
-    reason: '94% occupancy with 8-person waitlist',
-    impact: 'Estimated ₹24,000/month additional revenue',
-    confidence: 92,
-  },
-  {
-    id: 2,
-    type: 'optimize',
-    title: 'Move Meditation from 4 PM to 6:30 PM',
-    reason: 'Current 54% occupancy, evening slots have higher demand',
-    impact: 'Expected 25% occupancy increase',
-    confidence: 78,
-  },
-  {
-    id: 3,
-    type: 'reduce',
-    title: 'Consider merging Thursday Restorative classes',
-    reason: 'Two classes at 45% and 52% occupancy',
-    impact: 'Reduce instructor costs by ₹8,000/month',
-    confidence: 65,
-  },
-]
-
-// Revenue forecasting
-const revenueForecast = {
-  current: 245000,
-  projected: 285000,
-  growth: 16,
-  factors: ['Seasonal uptick', 'New Year resolutions', 'Recent marketing campaign'],
-}
-
-// Key metrics summary
-const insightsSummary = {
-  atRiskClients: 4,
-  atRiskRevenue: 141000,
-  optimizationOpportunities: 3,
-  estimatedGain: 32000,
-}
 
 export default function InsightsHubPage() {
   const [selectedTab, setSelectedTab] = useState<'churn' | 'capacity' | 'revenue'>('churn')
@@ -104,10 +59,10 @@ export default function InsightsHubPage() {
             <div>
               <p className="text-body-sm text-status-error">At-Risk Clients</p>
               <p className="text-3xl font-semibold text-status-error mt-1">
-                {insightsSummary.atRiskClients}
+                {MOCK_INSIGHTS_SUMMARY.atRiskClients}
               </p>
               <p className="text-body-sm text-text-secondary mt-1">
-                ₹{(insightsSummary.atRiskRevenue / 1000).toFixed(0)}k at risk
+                ₹{(MOCK_INSIGHTS_SUMMARY.atRiskRevenue / 1000).toFixed(0)}k at risk
               </p>
             </div>
             <AlertTriangle className="h-8 w-8 text-status-error/50" />
@@ -119,7 +74,7 @@ export default function InsightsHubPage() {
             <div>
               <p className="text-body-sm text-status-success">Revenue Forecast</p>
               <p className="text-3xl font-semibold text-status-success mt-1">
-                +{revenueForecast.growth}%
+                +{MOCK_REVENUE_FORECAST.growth}%
               </p>
               <p className="text-body-sm text-text-secondary mt-1">Next month</p>
             </div>
@@ -132,7 +87,7 @@ export default function InsightsHubPage() {
             <div>
               <p className="text-body-sm text-text-secondary">Optimization Opportunities</p>
               <p className="text-3xl font-semibold text-text-primary mt-1">
-                {insightsSummary.optimizationOpportunities}
+                {MOCK_INSIGHTS_SUMMARY.optimizationOpportunities}
               </p>
               <p className="text-body-sm text-text-secondary mt-1">Capacity suggestions</p>
             </div>
@@ -145,7 +100,7 @@ export default function InsightsHubPage() {
             <div>
               <p className="text-body-sm text-sage-deep">Estimated Gain</p>
               <p className="text-3xl font-semibold text-sage-deep mt-1">
-                ₹{(insightsSummary.estimatedGain / 1000).toFixed(0)}k
+                ₹{(MOCK_INSIGHTS_SUMMARY.estimatedGain / 1000).toFixed(0)}k
               </p>
               <p className="text-body-sm text-text-secondary mt-1">If all suggestions applied</p>
             </div>
@@ -166,11 +121,10 @@ export default function InsightsHubPage() {
             <button
               key={tab.id}
               onClick={() => setSelectedTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-body-sm font-medium transition-all ${
-                selectedTab === tab.id
-                  ? 'bg-sage text-white'
-                  : 'text-text-secondary hover:bg-sage-tint'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-body-sm font-medium transition-all ${selectedTab === tab.id
+                ? 'bg-sage text-white'
+                : 'text-text-secondary hover:bg-sage-tint'
+                }`}
             >
               <Icon className="h-4 w-4" />
               {tab.label}
@@ -195,7 +149,7 @@ export default function InsightsHubPage() {
             </div>
           </Card>
 
-          {churnRiskClients.map((client) => (
+          {MOCK_CHURN_RISK.map((client: any) => (
             <Card key={client.id} className="hover:shadow-card-hover transition-shadow">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -226,9 +180,8 @@ export default function InsightsHubPage() {
                     </div>
                     <div className="w-full h-2 bg-sage-tint rounded-full">
                       <div
-                        className={`h-full rounded-full ${
-                          client.risk >= 80 ? 'bg-status-error' : 'bg-status-warning'
-                        }`}
+                        className={`h-full rounded-full ${client.risk >= 80 ? 'bg-status-error' : 'bg-status-warning'
+                          }`}
                         style={{ width: `${client.risk}%` }}
                       />
                     </div>
@@ -261,14 +214,13 @@ export default function InsightsHubPage() {
 
       {selectedTab === 'capacity' && (
         <div className="space-y-4">
-          {capacitySuggestions.map((suggestion) => (
+          {MOCK_CAPACITY_SUGGESTIONS.map((suggestion: any) => (
             <Card key={suggestion.id} className="hover:shadow-card-hover transition-shadow">
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-4">
-                  <div className={`p-3 rounded-xl ${
-                    suggestion.type === 'expand' ? 'bg-status-success/10' :
+                  <div className={`p-3 rounded-xl ${suggestion.type === 'expand' ? 'bg-status-success/10' :
                     suggestion.type === 'optimize' ? 'bg-status-info/10' : 'bg-status-warning/10'
-                  }`}>
+                    }`}>
                     {suggestion.type === 'expand' ? (
                       <TrendingUp className="h-6 w-6 text-status-success" />
                     ) : suggestion.type === 'optimize' ? (
@@ -310,14 +262,14 @@ export default function InsightsHubPage() {
               <div className="mt-6 text-center">
                 <p className="text-body-sm text-text-secondary">Current Monthly</p>
                 <p className="text-2xl font-semibold text-text-primary">
-                  ₹{(revenueForecast.current / 1000).toFixed(0)}k
+                  ₹{(MOCK_REVENUE_FORECAST.current / 1000).toFixed(0)}k
                 </p>
                 <div className="flex items-center justify-center gap-2 mt-4">
                   <TrendingUp className="h-6 w-6 text-status-success" />
-                  <span className="text-h2 text-status-success">+{revenueForecast.growth}%</span>
+                  <span className="text-h2 text-status-success">+{MOCK_REVENUE_FORECAST.growth}%</span>
                 </div>
                 <p className="text-body-sm text-text-secondary mt-2">
-                  Projected: ₹{(revenueForecast.projected / 1000).toFixed(0)}k
+                  Projected: ₹{(MOCK_REVENUE_FORECAST.projected / 1000).toFixed(0)}k
                 </p>
               </div>
             </Card>
@@ -325,7 +277,7 @@ export default function InsightsHubPage() {
             <Card>
               <CardHeader title="Growth Factors" />
               <div className="mt-4 space-y-3">
-                {revenueForecast.factors.map((factor, index) => (
+                {MOCK_REVENUE_FORECAST.factors.map((factor: any, index: number) => (
                   <div key={index} className="flex items-center gap-3 p-3 bg-sage-tint/50 rounded-lg">
                     <Sparkles className="h-4 w-4 text-sage-deep" />
                     <span className="text-body text-text-primary">{factor}</span>

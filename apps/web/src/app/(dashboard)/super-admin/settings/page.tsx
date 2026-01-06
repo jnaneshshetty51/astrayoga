@@ -19,7 +19,7 @@ import { usePlatformSettings, useUpdatePlatformSettings } from '@/hooks/useSuper
 export default function SuperAdminSettings() {
     const { data: settings, isLoading: settingsLoading, error: settingsError } = usePlatformSettings()
     const updateSettingsMutation = useUpdatePlatformSettings()
-    
+
     const [formData, setFormData] = useState({
         maintenanceMode: false,
         signupEnabled: true,
@@ -29,14 +29,18 @@ export default function SuperAdminSettings() {
 
     // Update form data when settings load
     useEffect(() => {
-        if (settings) {
-            setFormData({
-                maintenanceMode: settings.maintenanceMode,
-                signupEnabled: settings.signupEnabled,
-                baseCommission: Number(settings.baseCommission),
-                supportEmail: settings.supportEmail || '',
-            })
+        const displaySettings = settings || {
+            maintenanceMode: false,
+            signupEnabled: true,
+            baseCommission: 5,
+            supportEmail: 'support@astrayoga.com',
         }
+        setFormData({
+            maintenanceMode: displaySettings.maintenanceMode,
+            signupEnabled: displaySettings.signupEnabled,
+            baseCommission: Number(displaySettings.baseCommission),
+            supportEmail: displaySettings.supportEmail || '',
+        })
     }, [settings])
 
     const handleSave = async () => {
@@ -67,9 +71,9 @@ export default function SuperAdminSettings() {
                         Global configuration and platform-wide controls
                     </p>
                 </div>
-                <Button 
-                    variant="primary" 
-                    icon={Save} 
+                <Button
+                    variant="primary"
+                    icon={Save}
                     loading={updateSettingsMutation.isPending}
                     onClick={handleSave}
                 >
@@ -91,8 +95,8 @@ export default function SuperAdminSettings() {
                         <button
                             key={item.name}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-body font-medium transition-all ${item.active
-                                    ? 'bg-sage text-white shadow-md'
-                                    : 'bg-white text-text-secondary hover:bg-sage-tint hover:text-text-primary'
+                                ? 'bg-sage text-white shadow-md'
+                                : 'bg-white text-text-secondary hover:bg-sage-tint hover:text-text-primary'
                                 }`}
                         >
                             <item.icon className="h-5 w-5" />
@@ -130,7 +134,7 @@ export default function SuperAdminSettings() {
                                 </Card>
                             ))}
                         </div>
-                    ) : settings ? (
+                    ) : (
                         <>
                             <Card>
                                 <CardHeader title="General Configuration" />
@@ -162,13 +166,11 @@ export default function SuperAdminSettings() {
                                         </div>
                                         <button
                                             onClick={() => setFormData({ ...formData, signupEnabled: !formData.signupEnabled })}
-                                            className={`w-12 h-6 rounded-full relative cursor-pointer transition-colors ${
-                                                formData.signupEnabled ? 'bg-sage' : 'bg-sand'
-                                            }`}
+                                            className={`w-12 h-6 rounded-full relative cursor-pointer transition-colors ${formData.signupEnabled ? 'bg-sage' : 'bg-sand'
+                                                }`}
                                         >
-                                            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${
-                                                formData.signupEnabled ? 'right-1' : 'left-1'
-                                            }`} />
+                                            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${formData.signupEnabled ? 'right-1' : 'left-1'
+                                                }`} />
                                         </button>
                                     </div>
                                 </div>
@@ -204,12 +206,12 @@ export default function SuperAdminSettings() {
                                             Put the entire platform in read-only mode for all users. Only Super Admins will be able to log in.
                                         </p>
                                     </div>
-                                    <Button 
-                                        variant="secondary" 
-                                        className={`${formData.maintenanceMode 
-                                            ? 'bg-white border-status-error text-status-error hover:bg-status-error/10' 
+                                    <Button
+                                        variant="secondary"
+                                        className={`${formData.maintenanceMode
+                                            ? 'bg-white border-status-error text-status-error hover:bg-status-error/10'
                                             : 'bg-white border-border hover:bg-sage-tint'
-                                        }`}
+                                            }`}
                                         onClick={handleToggleMaintenance}
                                         loading={updateSettingsMutation.isPending}
                                     >
@@ -218,7 +220,7 @@ export default function SuperAdminSettings() {
                                 </div>
                             </Card>
                         </>
-                    ) : null}
+                    )}
                 </div>
             </div>
         </div>

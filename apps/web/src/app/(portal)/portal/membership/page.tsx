@@ -17,54 +17,12 @@ import { useCurrentMembership, useMembershipPlans, useRenewMembership } from '@/
 import { PaymentButton, PaymentHistory } from '@/components/payments'
 import { SkeletonCard } from '@/components/ui'
 import { Loader2 } from 'lucide-react'
+import {
+  MOCK_CLIENT_INFO,
+  MOCK_CLIENT_MEMBERSHIP_PLANS,
+  MOCK_CLIENT_PAYMENT_HISTORY
+} from '@/lib/mock-data'
 
-// Mock membership data
-const currentMembership = {
-  plan: 'Premium Monthly',
-  price: 4500,
-  startDate: '2026-01-01',
-  endDate: '2026-01-31',
-  daysRemaining: 29,
-  autoRenew: true,
-  features: ['Unlimited classes', 'Priority booking', 'Free guest pass/month', 'Locker access'],
-}
-
-// Available plans
-const availablePlans = [
-  {
-    id: 1,
-    name: 'Basic',
-    price: 2500,
-    period: 'month',
-    features: ['8 classes/month', 'Standard booking', 'Access to all class types'],
-    popular: false,
-  },
-  {
-    id: 2,
-    name: 'Premium Monthly',
-    price: 4500,
-    period: 'month',
-    features: ['Unlimited classes', 'Priority booking', 'Free guest pass/month', 'Locker access'],
-    popular: true,
-    current: true,
-  },
-  {
-    id: 3,
-    name: 'Premium Quarterly',
-    price: 12000,
-    period: 'quarter',
-    savings: 1500,
-    features: ['Unlimited classes', 'Priority booking', 'Free guest pass/month', 'Locker access', '2 free workshops'],
-    popular: false,
-  },
-]
-
-// Payment history
-const paymentHistory = [
-  { id: 1, date: '2026-01-01', amount: 4500, plan: 'Premium Monthly', status: 'paid' },
-  { id: 2, date: '2025-12-01', amount: 4500, plan: 'Premium Monthly', status: 'paid' },
-  { id: 3, date: '2025-11-01', amount: 4500, plan: 'Premium Monthly', status: 'paid' },
-]
 
 export default function MembershipPage() {
   const [showRenewModal, setShowRenewModal] = useState(false)
@@ -115,7 +73,7 @@ export default function MembershipPage() {
           <Loader2 className="h-8 w-8 text-sage animate-spin mx-auto mb-4" />
           <p className="text-body text-text-secondary">Loading membership...</p>
         </Card>
-      ) : membershipData ? (
+      ) : (membershipData || MOCK_CLIENT_INFO) ? (
         <Card className="bg-gradient-to-br from-sage-deep to-sage text-white overflow-hidden relative">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -124,12 +82,12 @@ export default function MembershipPage() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-white/80 text-body-sm">Current Plan</p>
-                <h2 className="text-2xl font-semibold mt-1">{membershipData.plan}</h2>
+                <h2 className="text-2xl font-semibold mt-1">{membershipData?.plan || MOCK_CLIENT_INFO.plan}</h2>
                 <div className="flex items-center gap-2 mt-2">
                   <Badge variant="success" size="sm" className="bg-white/20 text-white">
                     Active
                   </Badge>
-                  {(currentMembership as any).autoRenew && (
+                  {(membershipData?.autoRenew || true) && (
                     <Badge variant="neutral" size="sm" className="bg-white/20 text-white">
                       Auto-renew
                     </Badge>
@@ -138,7 +96,7 @@ export default function MembershipPage() {
               </div>
               <div className="text-right">
                 <p className="text-white/80 text-body-sm">Monthly</p>
-                <p className="text-3xl font-semibold">₹{(currentMembership as any).price.toLocaleString()}</p>
+                <p className="text-3xl font-semibold">₹{(membershipData?.price || 4500).toLocaleString()}</p>
               </div>
             </div>
 
@@ -146,12 +104,12 @@ export default function MembershipPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-white/70 text-body-sm">Valid Until</p>
-                  <p className="text-body font-medium">{(currentMembership as any).endDate}</p>
+                  <p className="text-body font-medium">{membershipData?.endDate || MOCK_CLIENT_INFO.validUntil}</p>
                 </div>
                 <div>
                   <p className="text-white/70 text-body-sm">Days Remaining</p>
-                  <p className={`text-body font-medium ${(currentMembership as any).daysRemaining <= 7 ? 'text-status-warning' : ''}`}>
-                    {(currentMembership as any).daysRemaining} days
+                  <p className={`text-body font-medium ${(membershipData?.daysRemaining || MOCK_CLIENT_INFO.daysRemaining) <= 7 ? 'text-status-warning' : ''}`}>
+                    {membershipData?.daysRemaining || MOCK_CLIENT_INFO.daysRemaining} days
                   </p>
                 </div>
               </div>
@@ -162,7 +120,7 @@ export default function MembershipPage() {
                 variant="secondary"
                 className="flex-1 bg-white text-sage-deep hover:bg-white/90"
                 onClick={() => {
-                  setSelectedPlan(currentMembership?.planId || null)
+                  setSelectedPlan(currentMembership?.planId || 'p2')
                   setShowRenewModal(true)
                 }}
               >
@@ -185,11 +143,11 @@ export default function MembershipPage() {
       )}
 
       {/* Features */}
-      {membershipData && (
+      {(membershipData || MOCK_CLIENT_INFO) && (
         <Card>
           <CardHeader title="Your Benefits" icon={<Star className="h-5 w-5 text-sage-deep" />} />
           <div className="mt-4 grid grid-cols-2 gap-3">
-            {membershipData.features.map((feature, index) => (
+            {(membershipData?.features || ['Unlimited classes', 'Priority booking', 'Free guest pass/month', 'Locker access']).map((feature, index) => (
               <div key={index} className="flex items-center gap-2 p-3 bg-sand rounded-lg">
                 <CheckCircle className="h-5 w-5 text-status-success" />
                 <span className="text-body text-text-primary">{feature}</span>
@@ -200,12 +158,12 @@ export default function MembershipPage() {
       )}
 
       {/* Available Plans */}
-      {plans && plans.length > 0 && (
+      {(plans && plans.length > 0 ? plans : MOCK_CLIENT_MEMBERSHIP_PLANS) && (
         <div>
           <h2 className="text-h3 text-text-primary mb-4">Available Plans</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {plans.map((plan: any) => {
-              const isCurrentPlan = currentMembership?.planId === plan.id
+            {(plans && plans.length > 0 ? plans : MOCK_CLIENT_MEMBERSHIP_PLANS).map((plan: any) => {
+              const isCurrentPlan = (currentMembership?.planId || 'p2') === plan.id
               return (
                 <Card
                   key={plan.id}
@@ -251,11 +209,11 @@ export default function MembershipPage() {
                   </div>
 
                   <Button
-                    variant={plan.current ? 'secondary' : 'primary'}
+                    variant={isCurrentPlan ? 'secondary' : 'primary'}
                     className="w-full mt-4"
-                    disabled={plan.current}
+                    disabled={isCurrentPlan}
                   >
-                    {plan.current ? 'Current Plan' : 'Select Plan'}
+                    {isCurrentPlan ? 'Current Plan' : 'Select Plan'}
                   </Button>
                 </Card>
               )

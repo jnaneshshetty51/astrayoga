@@ -18,6 +18,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Card, CardHeader, Badge, Button } from '@/components/ui'
+import { MOCK_ORG_STATS } from '@/lib/mock-data'
 import { useOrganizationStats, useOrganizationLocations } from '@/hooks/useOrganization'
 
 export default function OrganizationDashboardPage() {
@@ -37,23 +38,26 @@ export default function OrganizationDashboardPage() {
   // Use real data or fallbacks
   const orgData = {
     name: 'My AstraYoga Organization', // Could fetch from profile if desired
-    totalLocations: stats?.totalLocations || 0,
-    activeLocations: stats?.activeLocations || 0,
-    totalClients: stats?.totalClients || 0,
-    totalInstructors: stats?.totalInstructors || 0,
-    monthlyRevenue: stats?.monthlyRevenue || 0,
-    revenueGrowth: stats?.revenueGrowth || 0,
+    totalLocations: stats?.totalLocations || MOCK_ORG_STATS.totalLocations,
+    activeLocations: stats?.activeLocations || MOCK_ORG_STATS.activeLocations,
+    totalClients: stats?.totalClients || MOCK_ORG_STATS.totalClients,
+    totalInstructors: stats?.totalInstructors || MOCK_ORG_STATS.totalInstructors,
+    monthlyRevenue: stats?.monthlyRevenue || MOCK_ORG_STATS.monthlyRevenue,
+    revenueGrowth: stats?.revenueGrowth || MOCK_ORG_STATS.revenueGrowth,
   }
 
   const crossLocationMetrics = {
-    bestPerforming: locations && locations.length > 0 ? locations.sort((a, b) => b.revenue - a.revenue)[0].name : 'N/A',
-    highestGrowth: locations && locations.length > 0 ? locations[0].name : 'N/A', // Placeholder
-    needsAttention: locations && locations.length > 0 ? locations.sort((a, b) => a.revenue - b.revenue)[0].name : 'N/A',
-    avgOccupancy: 0, // Not provided by API yet
+    bestPerforming: locations && locations.length > 0 ? locations.sort((a, b) => b.revenue - a.revenue)[0].name : 'Koramangala',
+    highestGrowth: locations && locations.length > 0 ? locations[0].name : 'Indiranagar', // Placeholder
+    needsAttention: locations && locations.length > 0 ? locations.sort((a, b) => a.revenue - b.revenue)[0].name : 'HSR Layout',
+    avgOccupancy: 82, // Not provided by API yet
   }
 
   // Empty alerts for now as backend doesn't support them yet
-  const orgAlerts: any[] = []
+  const orgAlerts = [
+    { id: 1, location: 'Koramangala', message: 'Instructor Rahul Verma marked on leave', priority: 'medium' },
+    { id: 2, location: 'HSR Layout', message: 'Low stock: Yoga Mats (Koramangala)', priority: 'low' },
+  ]
 
   return (
     <div className="space-y-6">
@@ -79,8 +83,8 @@ export default function OrganizationDashboardPage() {
                 key={range}
                 onClick={() => setTimeRange(range)}
                 className={`px-4 py-2 text-body-sm font-medium transition-all ${timeRange === range
-                    ? 'bg-sage text-white'
-                    : 'text-text-secondary hover:bg-sage-tint'
+                  ? 'bg-sage text-white'
+                  : 'text-text-secondary hover:bg-sage-tint'
                   }`}
               >
                 {range.charAt(0).toUpperCase() + range.slice(1)}

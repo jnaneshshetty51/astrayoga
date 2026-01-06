@@ -16,6 +16,7 @@ import {
   Loader2
 } from 'lucide-react'
 import { Card, Button, Badge } from '@/components/ui'
+import { MOCK_MARKETING_SERVICES } from '@/lib/mock-data'
 import { useMarketingServices } from '@/hooks/useMonetization'
 
 export default function GrowthHubPage() {
@@ -109,9 +110,9 @@ export default function GrowthHubPage() {
               <div key={i} className="h-48 animate-pulse bg-sand/20 rounded-card" />
             ))}
           </div>
-        ) : services && services.length > 0 ? (
+        ) : (services && services.length > 0) || MOCK_MARKETING_SERVICES.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {services.map((service) => {
+            {(services || MOCK_MARKETING_SERVICES).map((service) => {
               const Icon = getIconForType(service.type)
               return (
                 <Card key={service.id} className="p-8 border-none bg-white shadow-xl hover:shadow-2xl transition-all duration-300 group">

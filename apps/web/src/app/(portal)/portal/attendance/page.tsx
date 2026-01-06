@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Card, CardHeader, Badge, SkeletonCard, Skeleton } from '@/components/ui'
 import { useAttendanceHistory, useAttendanceStats } from '@/hooks/useAttendance'
+import { MOCK_CLIENT_ATTENDANCE, MOCK_CLIENT_ATTENDANCE_STATS } from '@/lib/mock-data'
 
 export default function AttendanceHistoryPage() {
   // Fetch attendance data
@@ -23,10 +24,11 @@ export default function AttendanceHistoryPage() {
 
   // Transform API data
   const attendanceHistory = useMemo(() => {
-    if (!attendanceData) return []
-    const items = Array.isArray(attendanceData) ? attendanceData : attendanceData.items || []
+    const items = attendanceData && (Array.isArray(attendanceData) ? attendanceData : attendanceData.items)
+      ? (Array.isArray(attendanceData) ? attendanceData : attendanceData.items)
+      : MOCK_CLIENT_ATTENDANCE
 
-    return items.map((attendance) => {
+    return items.map((attendance: any) => {
       const start = new Date(attendance.class.startTime);
       const timeDisplay = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
@@ -41,13 +43,13 @@ export default function AttendanceHistoryPage() {
     })
   }, [attendanceData])
 
-  const attendanceStats = stats ? {
-    totalClasses: stats.totalClasses,
-    attended: stats.attendedClasses,
-    missed: stats.totalClasses - stats.attendedClasses,
-    attendanceRate: Math.round(stats.attendanceRate),
-    streak: stats.streak,
-    thisMonth: attendanceHistory.filter(a => {
+  const attendanceStats = (stats || MOCK_CLIENT_ATTENDANCE_STATS) ? {
+    totalClasses: stats?.totalClasses || MOCK_CLIENT_ATTENDANCE_STATS.totalClasses,
+    attended: stats?.attendedClasses || MOCK_CLIENT_ATTENDANCE_STATS.attendedClasses,
+    missed: (stats?.totalClasses || MOCK_CLIENT_ATTENDANCE_STATS.totalClasses) - (stats?.attendedClasses || MOCK_CLIENT_ATTENDANCE_STATS.attendedClasses),
+    attendanceRate: Math.round(stats?.attendanceRate || MOCK_CLIENT_ATTENDANCE_STATS.attendanceRate),
+    streak: stats?.streak || MOCK_CLIENT_ATTENDANCE_STATS.streak,
+    thisMonth: attendanceHistory.filter((a: any) => {
       const date = new Date(a.date)
       const now = new Date()
       return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
@@ -69,7 +71,7 @@ export default function AttendanceHistoryPage() {
     }
 
     // Count attendance by month
-    attendanceHistory.forEach((record) => {
+    attendanceHistory.forEach((record: any) => {
       const date = new Date(record.date)
       const key = date.toLocaleDateString('en-US', { month: 'short' })
       if (months[key]) {
