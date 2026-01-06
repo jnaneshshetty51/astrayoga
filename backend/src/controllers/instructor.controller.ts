@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import prisma from '../config/database.js'
 import { AuthRequest } from '../middleware/auth.js'
+import { InstructorService } from '../services/instructor.service.js'
 
 export const getInstructors = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -43,7 +44,8 @@ export const getInstructorById = async (req: Request, res: Response, next: NextF
           },
           orderBy: { startTime: 'desc' },
         },
-      },
+        instructorProfile: true
+      } as any,
     })
 
     if (!instructor) {
@@ -68,49 +70,119 @@ export const getInstructorById = async (req: Request, res: Response, next: NextF
 export const getInstructorDashboardStats = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { userId: instructorId } = req
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const endOfToday = new Date()
-    endOfToday.setHours(23, 59, 59, 999)
+    if (!instructorId) throw new Error('Unauthorized')
 
-    const startOfWeek = new Date()
-    startOfWeek.setDate(today.getDate() - today.getDay())
-    startOfWeek.setHours(0, 0, 0, 0)
-
-    const [
-      todaysClasses,
-      weeklyClasses,
-    ] = await Promise.all([
-      prisma.class.findMany({
-        where: {
-          instructorId,
-          startTime: { gte: today, lte: endOfToday },
-        },
-        include: { _count: { select: { bookings: true } } }
-      }),
-      prisma.class.findMany({
-        where: {
-          instructorId,
-          startTime: { gte: startOfWeek, lte: endOfToday },
-        },
-      }),
-    ])
-
-    const weeklyEarnings = weeklyClasses.length * 500 // Assuming 500 per class for now
+    const stats = await InstructorService.getDashboardStats(instructorId)
 
     res.json({
       success: true,
-      stats: {
-        todaysClassCount: todaysClasses.length,
-        weeklyClassCount: weeklyClasses.length,
-        weeklyEarnings,
-        performance: {
-          rating: 4.8,
-          totalReviews: 96,
-          reliability: 98,
-          popularity: 85,
-        }
-      },
+      stats,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * Update instructor profile
+ */
+export const updateInstructorProfile = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { userId: instructorId } = req
+    if (!instructorId) throw new Error('Unauthorized')
+
+    const profile = await InstructorService.updateProfile(instructorId, req.body)
+
+    res.json({
+      success: true,
+      profile,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * Student Notes
+ */
+export const getStudentNotes = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { userId: instructorId } = req
+    const { studentId } = req.params
+    if (!instructorId) throw new Error('Unauthorized')
+
+    const notes = await InstructorService.getStudentNotes(instructorId, studentId)
+
+    res.json({
+      success: true,
+      notes,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const addStudentNote = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { userId: instructorId } = req
+    const { studentId } = req.params
+    const { content } = req.body
+    if (!instructorId) throw new Error('Unauthorized')
+
+    const note = await InstructorService.addStudentNote(instructorId, studentId, content)
+
+    res.json({
+      success: true,
+      note,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * Substitute Marketplace
+ */
+export const getSubstituteRequests = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const requests = await InstructorService.getSubstituteRequests()
+
+    res.json({
+      success: true,
+      requests,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const createSubstituteRequest = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { userId: instructorId } = req
+    const { classId, reason } = req.body
+    if (!instructorId) throw new Error('Unauthorized')
+
+    const request = await InstructorService.createSubstituteRequest(instructorId, classId, reason)
+
+    res.json({
+      success: true,
+      request,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const getSocialMediaPack = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { userId: instructorId } = req
+    if (!instructorId) throw new Error('Unauthorized')
+
+    const pack = await InstructorService.getSocialMediaPack(instructorId)
+
+    res.json({
+      success: true,
+      data: pack,
     })
   } catch (error) {
     next(error)

@@ -117,12 +117,59 @@ export class InstructorsService {
       totalReviews: number;
       reliability: number;
       popularity: number;
-    }
+    };
+    recentReviews?: any[];
   }> {
-    const response = await apiClient.get<{ success: boolean; stats: any }>(
+    const response = await apiClient.get<ApiResponse<any>>(
       API_CONFIG.ENDPOINTS.INSTRUCTOR.DASHBOARD_STATS
     );
-    return response.data.stats;
+    return response.data.data;
+  }
+
+  /**
+   * Student Notes
+   */
+  static async getStudentNotes(studentId: string): Promise<any[]> {
+    const response = await apiClient.get<ApiResponse<any[]>>(
+      `/api/instructors/student-notes/${studentId}`
+    );
+    return response.data.data;
+  }
+
+  static async addStudentNote(studentId: string, content: string): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>(
+      `/api/instructors/student-notes/${studentId}`,
+      { content }
+    );
+    return response.data.data;
+  }
+
+  /**
+   * Substitute Marketplace
+   */
+  static async getSubstituteRequests(): Promise<any[]> {
+    const response = await apiClient.get<ApiResponse<any[]>>(
+      '/api/instructors/substitute-requests'
+    );
+    return response.data.data;
+  }
+
+  static async createSubstituteRequest(classId: string, reason: string): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>(
+      '/api/instructors/substitute-requests',
+      { classId, reason }
+    );
+    return response.data.data;
+  }
+
+  /**
+   * Branding & Marketing
+   */
+  static async getSocialMediaPack(): Promise<any> {
+    const response = await apiClient.get<ApiResponse<any>>(
+      '/api/instructors/social-pack'
+    );
+    return response.data.data;
   }
 }
 

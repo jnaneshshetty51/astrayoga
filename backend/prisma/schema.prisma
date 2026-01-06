@@ -33,6 +33,15 @@ model User {
   bookings        Booking[]
   payments        Payment[]
   attendance      Attendance[]
+  // Instructor Relations
+  instructorProfile  InstructorProfile?
+  instructorReviews  Review[]            @relation("InstructorReviews")
+  givenReviews       Review[]            @relation("GivenReviews")
+  instructorNotes    InstructorNote[]    @relation("InstructorNotes")
+  studentNotes       InstructorNote[]    @relation("StudentNotes")
+  requestedSubs      SubstituteRequest[] @relation("RequestedSubs")
+  volunteeredSubs    SubstituteRequest[] @relation("VolunteeredSubs")
+
   instructorClasses Class[]    @relation("InstructorClasses")
   refreshTokens   RefreshToken[]
   auditLogs       AuditLog[]
@@ -133,6 +142,8 @@ model Class {
 
   bookings Booking[]
   attendance Attendance[]
+  reviews Review[]
+  substituteRequests SubstituteRequest[]
 
   @@index([locationId])
   @@index([instructorId])
@@ -419,3 +430,81 @@ enum WithdrawalStatus {
   COMPLETED
 }
 
+// --- Instructor Hub Models ---
+
+model InstructorProfile {
+  id              String   @id @default(uuid())
+  instructorId    String   @unique
+  instructor      User     @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  bio             String?
+  gallery         String[] // Array of image URLs
+  baseRate        Decimal  @default(500.00) @db.Decimal(10, 2)
+  bonusThreshold  Int      @default(80) // Percentage occupancy for bonus
+  bonusAmount     Decimal  @default(200.00) @db.Decimal(10, 2)
+  rating          Decimal  @default(5.0) @db.Decimal(2, 1)
+  totalReviews    Int      @default(0)
+  reliability     Int      @default(100) // Percentage
+  popularity      Int      @default(0) // Percentage
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([instructorId])
+}
+
+model Review {
+  id              String   @id @default(uuid())
+  classId         String
+  class           Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation("GivenReviews", fields: [userId], references: [id], onDelete: Cascade)
+  instructorId    String
+  instructor      User     @relation("InstructorReviews", fields: [instructorId], references: [id])
+  rating          Int
+  comment         String?
+  isAnonymous     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([instructorId])
+  @@index([classId])
+}
+
+model InstructorNote {
+  id              String   @id @default(uuid())
+  instructorId    String
+  instructor      User     @relation("InstructorNotes", fields: [instructorId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation("StudentNotes", fields: [userId], references: [id], onDelete: Cascade)
+  content         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([instructorId, userId])
+}
+
+model SubstituteRequest {
+  id              String   @id @default(uuid())
+  classId         String
+  class           Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  requesterId     String
+  requester       User     @relation("RequestedSubs", fields: [requesterId], references: [id])
+  volunteerId     String?
+  volunteer       User?    @relation("VolunteeredSubs", fields: [volunteerId], references: [id])
+  status          SubstituteStatus @default(OPEN)
+  reason          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([classId])
+  @@index([status])
+}
+
+enum SubstituteStatus {
+  OPEN
+  PENDING
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
+
+// Update User model relations
+// Note: I will need to update the User model in a separate chunk to add these relations.
