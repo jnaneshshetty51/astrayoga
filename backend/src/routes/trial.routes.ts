@@ -5,12 +5,12 @@ import {
   manualUpgrade,
   sendExpirationNotifications,
 } from '../controllers/trial.controller.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 
 // Apply authentication to all trial routes
-router.use(authenticateToken);
+router.use(authenticate);
 
 // Process expired trials (for cron jobs)
 router.post('/process-expired', processExpiredTrials);
